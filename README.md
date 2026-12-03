@@ -1,2 +1,218 @@
-# mpc-dj
-Touchscreen scratch instrument for standalone Gen2 MPCs.
+# MPC DJ · v1.0.0
+
+A touchscreen scratch instrument for standalone 64-bit MPCs, with a
+velocity-controlled platter, a performance crossfader, four Hot Cues, and
+Scratch Takes with stereo 24-bit WAV export. Bring your own audio.
+
+Use MPC OS 3.10.1 or later with External Plugin Support enabled for the
+documented no-root installation. This is a Gen2 release, not a desktop VST.
+The plugin can read local touchscreen events and open an ALSA MIDI output for
+sequencing. It stores bank metadata and user-created exports on device storage.
+The plugin itself does not change firmware or restart the MPC.
+
+This release keeps VST2 ID `VnRT` and all 171 parameters of the v0.6.5 build.
+It is independently maintained and is not an Akai or inMusic product.
+
+## Install or roll back
+
+Download the [ARM64 release ZIP](https://github.com/bigdoodah/mpc-dj/releases/download/v1.0.0/MPC-DJ-1.0.0-mpc-aarch64.zip).
+
+1. Unzip this archive. Copy only **VinylG2 - VST - MPC DJ** into **VST2 Plugins**
+   at the root of your USB drive or the MPC's user storage. On the Key 37 G2,
+   use USB if your SD slot is not reading.
+2. If you already have an **SC1000 Raw Touch** build installed, close the plugin
+   and move its whole folder somewhere outside all **VST2 Plugins** folders before
+   scanning. Keep it as your rollback copy. Both builds use the same VST2 ID
+   (**VnRT**), so don't leave both where the host scans. Copy any personal files
+   under the old **VST/samples** folder to the corresponding new folder as needed.
+   The separately identified stable plugin (**VnSC**) does not need to be moved.
+3. With **Preferences > Enhancements > External Plugin Support** enabled, rescan
+   or restart and choose **External Plugins > MPC DJ**. Use a new test project
+   for the first launch. To roll back, move MPC DJ out of the scan location
+   and restore the older Raw Touch folder.
+
+## Export a scratch take as WAV
+
+1. Record a Scratch Take and press **END**. Reopen **BANKS → TAKES**.
+2. Select **TAKE 1–4** and tap **EXPORT WAV**. The display shows the saved
+   filename or tells you if the take or its original source sample is missing.
+3. Find the stereo 24-bit WAV at **VST/samples/MPC DJ Exports** within the
+   installed plugin folder. In MPC DJ use **IMPORT → Samples → MPC DJ Exports**.
+   Install on a writable drive and keep the original sample in its take slot.
+
+This exports the saved Scratch Take as heard in PREVIEW, including its cuts and
+reverse moves. It does not bounce the MPC sequence, other tracks, or mixer FX.
+Record or bounce those separately on the MPC.
+
+## Record touchscreen controls as MIDI
+
+1. In **Standalone Mode**, open MPC DJ once. In **Preferences >
+   MIDI/Sync** enable **Track** for **SC1000 Touch MIDI / Scratch Capture**.
+   The name may be displayed as just **SC1000 Touch MIDI**.
+2. On the MPC DJ track, choose that port as **MIDI Input**. Use
+   **All** input channels (or **16**). Keep MIDI channel 16 for playback if
+   the track offers a channel override. Set the track's **Monitor** to **Off**
+   before arming it, so the live scratch isn't echoed back to the plugin.
+3. Turn off **Timing Correct (TC)**. Record with the MPC transport and use
+   the MPC DJ touchscreen. Rewind to before the first grab to replay.
+   Use the same loaded sample and slot. **Automation Write is not needed.**
+
+The track records Play, Stop, main Cue, Hot Cues 1–4, sample start, signed
+wheel speed, grab, lift/flick, and fader changes during the scratch. The
+motion writes are rate-limited, so this isn't a sample-accurate audio
+recording. The sequencer sees MIDI CC data rather than named automation
+lanes. Preserve the whole set of paired CCs and both contact edges when
+moving or copying an event group. Starting mid-gesture is not supported.
+
+On channel 16, CC 102–103 = start, 104–105 = speed, 106–107 = flick,
+108 = grab/lift, 109 = motor state, 110 = fader, and 111–117 = Play, Stop,
+Cue, and Hot Cues 1–4. Existing MIDI mappings are unchanged outside these
+new lane assignments. No VST MIDI-out routing, network, extra service,
+or computer is needed. The port uses the standalone system's ALSA sequencer
+and does not modify firmware. If the port cannot open, live scratching and
+Scratch Takes still work, and the previous VST automation output remains
+available. When the MIDI port opens, it takes over publication of new
+scratch motion to avoid recording the same pass twice.
+
+## Record a scratch take
+
+1. Load your source sample. In **BANKS > TAKES**, choose one of four slots.
+   Go back to **M7G** and tap **TAKE REC**. The first platter grab starts the
+   take. Scratch as usual, then hit **END** after the last motion or coast
+   you want to keep. END saves over the selected take. Each take is up to
+   about 12 seconds. An armed take with no scratch leaves the old take alone.
+2. On **BANKS > TAKES**, tap **PREVIEW** to listen. Tap **LEARN PAD**, then
+   press an unused MPC pad in Notes mode. You can also trigger the default
+   MIDI notes **96–99**. Existing Bank A, cue and cut assignments keep
+   priority. A conflicting note won't be learned.
+3. Record that **one pad hit** into an MPC sequence. Automation Write is not
+   needed. A Note On replays the entire take. The length of the note doesn't
+   cut it off. The next hit restarts it. **END** or the deck's **STOP** cancels
+   playback. The latest phrase takes priority if triggers overlap.
+
+The take remembers where the sample started, how it moved, and the cuts.
+It is a compact control trajectory, not a rendered WAV. Recording and
+sequencing are separate: capture the phrase first, then place its trigger
+on the grid. The project stores the take and its pad note. Keep the original
+sample and its slot available. Switching source while recording ends that
+take. Clip length is recorded in seconds rather than stretched to tempo.
+There is no individual-move editor in this version. If you want a different
+performance, record over that slot or use another one.
+
+The **Scratch Start**, **Scratch Motor**, **Scratch Speed**, **Scratch Flick**,
+**Scratch Cut**, and **Scratch Grab** automation lanes from v0.6.1 remain playable. New VST automation
+is published only when the MIDI port is unavailable and no take is recording. If rolling back to v0.6.1, open a project copy
+saved before adding any takes, as the older build cannot load the appended
+take data.
+
+## Streamlined controls
+
+The **TEST** and **WAVE** pages are removed. Use **M7G** to scratch and
+**IMPORT** to load samples. Cues and Scratch Takes are unchanged. **AUDIO**
+remains its own tab for crossfader cut-in. Legacy MIDI and host
+parameter IDs remain available for existing projects.
+
+The VST only opens the local touchscreen read-only and never grabs or injects
+input. The existing M7G XY control identifies the active deck and confirms that
+a touch started on it. The native reader then follows one contact using kernel
+timestamps and a signed angular path around the spindle. RAW motion follows the
+screen's physical clockwise and counterclockwise direction. While held, the
+record's playback rate follows the signed hand velocity, measured between
+touch updates. The audio and artwork follow the same rate. Slowing or reversing
+the finger changes playback speed, without a target-position catch-up. A
+stationary held finger stays silent after the movement settles. An intentional
+flick uses measured release speed and always-on friction. A tiny nudge
+still moves the platter under the finger but cannot start a roll. The release
+requires multiple agreeing samples and enough travel, and does not treat
+coordinates reported on the lift itself as motion. On an ordinary release,
+the platter parks with STOP active. With PLAY on it resumes at its set speed
+without a pitch climb, using the existing gain ramp to avoid a click.
+A slower lift during PLAY returns to the set speed instead of dragging
+the record toward zero. A deliberate backspin still coasts backward and
+hands back to PLAY as it nears zero, without a long near-silent transition.
+If MPC reports a touchscreen lift but evdev misses the release, a short
+grace period allows native UP to arrive before falling back to a clean
+release without invented momentum. A held finger with no lift signal
+remains grabbed. A second finger never takes over the platter.
+
+**Hardware status** — This build has not been tried on a physical Key 37 G2
+or Live III. Device access, exclusive touchscreen ownership, screen orientation,
+host XY pairing, and measured timing on real firmware are still unconfirmed.
+If the reader cannot claim an M7G gesture, host XY input still works and uses
+the same held-speed model and always-on momentum. Neither reference project verifies this
+plugin on a Key 37 G2.
+
+If a connected reader stays **RAW READY** after several clear platter swipes,
+the screen mapping may differ on that firmware. `VST/raw-touch.conf` defaults
+to `rotate=90` (a portrait-panel assumption from the earlier Key 37).
+For a landscape evdev panel, try `rotate=0`; 180 and 270 are also accepted.
+`invert_host_y=-1` (the default) learns the host's Y direction from a recent
+matching raw and host move. If the host fallback turns backward, set
+`invert_host_y=1` for bottom-to-top or `0` for top-to-bottom. This setting
+affects host alignment, not physical raw-touch clockwise/counterclockwise
+rotation. Restart the MPC after changing the file. Set `enabled=0` to use host XY
+only, or return to the unchanged stable plugin. Momentum remains on in either
+input path.
+
+Design references: **Pseudo X/Y pad for Akai MPC community plugins**, by L'Cronx
+(https://github.com/sunskiefer/Pseudo-X-Y-pad), demonstrates an evdev reader in
+a community plugin on Force. **mpc-addin-remote**, by Jacob Sabella
+(https://github.com/jacob-sabella/mpc-addin-remote), describes touchscreen
+discovery and panel orientation on the earlier MPC Key 37. This build does not
+include either add-in, their overlay, remote server, or input injection.
+
+## Play
+
+- **IMPORT** > Samples, Internal, USB/SD, Recent, or Favorite. Select a local
+  file, **Audition** if needed, and press **Load to Platter**. The deck starts
+  stopped and empty. WAV (PCM or float), MP3, M4A, FLAC, and the audio track
+  from MP4 all work with this one install. The limit is the first 45 seconds.
+- On **M7G**, grab the grooves at any angle and rock that section back and
+  forth. The initial touch does not jump the sample. The spindle has a small
+  quiet zone to avoid a false half-turn when crossing the center. To try the
+  release, flick backward over the grooves with PLAY on, then try a faster
+  flick with PLAY off. Press STOP to cancel the active coast and brake normally.
+- Default physical Bank A map is Notes, C major at C0 (Key 37 G2).
+  A01–A13 play one scratch per press, on the touchscreen or via MIDI.
+  Holding does not loop and lifting early does not cut off the scratch.
+  Press again to restart immediately. CC20 triggers once on each rising
+  edge. A14 is momentary CUT, A15 CUE,
+  and A16 HOLD CUE. Use **PATS > LEARN** if Live III or your chosen
+  Pad Perform layout sends different notes.
+- The four large **CUE** pads trigger on touch or MIDI Note On. Press **ARM** and
+  then a cue pad to store the current position. The default MIDI notes are
+  **60, 61, 62, and 63**, respectively. If Bank A or CUT Learn uses one of
+  those notes, the affected cue gets a free note in the **88–127** range.
+  The number under each pad shows its current assignment. Note Off never
+  retriggers a cue. The dedicated CC15–18 cue shortcuts still work.
+- MIDI **CC23** controls absolute platter angle. Map a wheel that sends
+  absolute values, not relative jog increments. One turn is 0–127, with
+  wraparound at the seam. Use **CC3** at 127 to grab and at 0 to let go.
+  **CC1** remains the existing scratch-velocity control by default.
+- MIDI **CC24** goes to a position in the loaded sample (0 = start,
+  127 = end). Waveform scratching and scrubbing are no longer on the screen.
+- FFmpeg is already in the plugin's `VST/bin` folder. It uses one decoder
+  thread and one filter thread during compressed-file import or audition. Its
+  job ends before the decoded PCM is used for playback. Scratching reads PCM
+  directly. WAV uses the built-in reader. No separate install is necessary.
+  See `third_party/ffmpeg` in the repository for the matching FFmpeg source;
+  the MPC only needs the plugin folder.
+
+## Build and source
+
+Get the complete corresponding source, skin assets, and offline decoder source from the
+[MPC DJ v1.0.0 source archive](https://github.com/bigdoodah/mpc-dj/releases/download/v1.0.0/MPC-DJ-1.0.0-source.zip).
+The following paths are inside that archive.
+
+- `ZIG=/path/to/zig ./build_sc1000.sh` builds an AArch64 Linux VST2 shared
+  object targeting glibc 2.17 with Zig 0.15.2. `python3 native/make_skin_m7g.py`
+  regenerates the native MPC skin (Pillow, NumPy, and DejaVu fonts). Run
+  `python3 native/make_phrase_skin.py` to add the take controls, then run
+  `python3 native/trim_performance_skin.py` to produce the shipped page layout.
+- The SC1000 Lab audio voice is adapted from rasteri/SC1000, itself based on
+  Mark Hills's xwax, and is licensed GPL-2.0-only. This combined plugin is
+  distributed under GPL-2.0-only. The original notices and text are under
+  `native/sc1000`. Independent MPC-origin files retain their MIT notices.
+  The source includes code, artwork generators, skin files, and test fixtures.
+- The bundled FFmpeg executable is built without network protocols, under
+  LGPL-2.1 or later. Its matching source and build information are included.
