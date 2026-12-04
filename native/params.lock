@@ -169,3 +169,14 @@ take_status
 take_info
 take_export
 take_export_status
+dj_profile
+dj_target
+dj_learn
+dj_clear
+dj_save
+dj_cancel
+dj_mode
+dj_sensitivity
+dj_invert
+dj_status
+dj_binding

@@ -87,9 +87,9 @@ def png_refs(obj):
 
 def write_source(where):
     with ZipFile(where,'w',ZIP_DEFLATED) as z:
-        top=('README.md','LICENSE','LICENSE-MIT','Build_Verification.txt','build_sc1000.sh','build_ffmpeg_arm64.sh','package_sc1000.py')
+        top=('README.md','LICENSE','LICENSE-MIT','Build_Verification.txt','build_sc1000.sh','build_ffmpeg_arm64.sh','build_catalog_release.sh','package_sc1000.py')
         paths=[ROOT/x for x in top]
-        for folder in ('native','tests'):
+        for folder in ('native','tests','docs','third_party'):
             paths.extend(p for p in sorted((ROOT/folder).rglob('*')) if p.is_file() and
                          not {'build','__pycache__'}.intersection(p.relative_to(ROOT).parts))
         for p in paths:
@@ -106,11 +106,12 @@ def main():
     vst=a.work/PLUG/'VST'
     (vst/'samples').mkdir(parents=True)
     shutil.copy2(a.binary,vst/BIN)
-    shutil.copy2(ROOT/'native/raw-touch.conf',vst/'raw-touch.conf')
+    for name in ('raw-touch.conf','dj-controller.conf.example'):
+        shutil.copy2(ROOT/'native'/name,vst/name)
     (vst/'samples/README.txt').write_text('Use IMPORT to load local audio. No demo audio is installed.\n')
-    meta={'name':'MPC DJ','manufacturer':'VinylG2','version':'1.0.0',
+    meta={'name':'MPC DJ','manufacturer':'VinylG2','version':'1.1.0',
           'format':'vst2','kind':'instrument','uid':'VnRT','file64':'VST/'+BIN,
-          'numInputs':0,'numOutputs':2,'description':'SC1000 scratch instrument with raw touchscreen input and Touch MIDI'}
+          'numInputs':0,'numOutputs':2,'description':'SC1000 scratch instrument with touchscreen input and DJ MIDI Learn'}
     (vst.parent/'plugin.json').write_text(json.dumps(meta,indent=2)+'\n')
     skin_src=ROOT/'native/skin_m7g'
     skin=vst.parent/'Plugin Skins';skin.mkdir()
@@ -118,9 +119,9 @@ def main():
     files={'TUI.json','Q-Links.json'} | set(png_refs(charts))
     for file in sorted(files): shutil.copy2(skin_src/file,skin/file)
     params=json.loads((ROOT/'native/params.json').read_text())
-    assert len(params)==171 and [x['key'] for x in params]==(ROOT/'native/params.lock').read_text().splitlines()
+    assert len(params)==182 and [x['key'] for x in params]==(ROOT/'native/params.lock').read_text().splitlines()
     if errors:=validate_skin(skin,params): raise ValueError('\n'.join(errors))
-    assert len(charts['pageData']['tabs'])==8
+    assert len(charts['pageData']['tabs'])==9
     shutil.copy2(ROOT/'README.md',a.work/'Install_and_Use.md')
     shutil.copy2(ROOT/'Build_Verification.txt',a.work/'Build_Verification.txt')
     shutil.copy2(skin_src/'preview_m7g.png',a.work/'Platter_Layout_Preview.png')

@@ -30,7 +30,7 @@ static void audio(AEffect *fx){float l[128],r[128],*out[]={l,r};fx->processRepla
 int main(int argc,char**argv){
  OK(argc==2);void*lib=dlopen(argv[1],RTLD_NOW);if(!lib){fprintf(stderr,"%s\n",dlerror());return 2;}
  AEffect*(*create)(Master)=dlsym(lib,"VSTPluginMain");OK(create);
- AEffect *fx=create(host);OK(fx&&fx->numParams==169);
+ AEffect *fx=create(host);OK(fx&&fx->numParams==182);
  /* Each distinct momentary press resets and notifies the host. */
  fx->setParameter(fx,75,1.f);audio(fx);
  OK(fabsf(fx->getParameter(fx,1)-1.f/7.f)<.02f);

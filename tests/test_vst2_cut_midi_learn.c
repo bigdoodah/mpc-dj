@@ -16,7 +16,7 @@ static void send(AEffect*a,int st,int note,int vel){Midi m={.type=1,.byteSize=si
 static int display(AEffect*a,int idx,const char*expected){char b[128]={0};a->dispatcher(a,7,idx,0,b,0);return strcmp(b,expected)==0;}
 static uint32_t check(const vs_project_snapshot*c){const uint8_t*p=(const uint8_t*)c;uint32_t x=2166136261u;for(size_t i=offsetof(vs_project_snapshot,bank);i<sizeof(*c);i++){x^=p[i];x*=16777619u;}return x;}
 int main(int argc,char**argv){T(argc==2);void*h=dlopen(argv[1],RTLD_NOW);T(h);AEffect*(*factory)(Master)=dlsym(h,"VSTPluginMain");T(factory);
- AEffect*a=factory(host);T(a && a->numParams==169);a->dispatcher(a,0,0,0,NULL,0);
+ AEffect*a=factory(host);T(a && a->numParams==182);a->dispatcher(a,0,0,0,NULL,0);
  a->setParameter(a,140,1.f);T(display(a,143,"WAITING FOR A14 NOTE ON"));
  send(a,0x90,83,100);T(display(a,143,"CUT LEARNED: NOTE 83"));T(a->getParameter(a,139)<.1f);
  send(a,0x90,83,100);T(a->getParameter(a,139)>.9f);

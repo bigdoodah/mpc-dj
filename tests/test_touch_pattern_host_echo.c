@@ -37,7 +37,7 @@ int main(int argc,char**argv){
  OK(argc==2);
  void*l=dlopen(argv[1],RTLD_NOW);if(!l){fprintf(stderr,"%s\n",dlerror());return 2;}
  AEffect*(*plugin)(Master)=dlsym(l,"VSTPluginMain");OK(plugin);
- AEffect*fx=plugin(host);OK(fx && fx->numParams==169);
+ AEffect*fx=plugin(host);OK(fx && fx->numParams==182);
  fx->dispatcher(fx,0,0,0,NULL,0);
  fx->setParameter(fx,10,1.0f); /* tempo 240 bpm */
  fx->setParameter(fx,75,1.f); /* direct momentary BABY button */

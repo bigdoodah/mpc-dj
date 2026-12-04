@@ -1,0 +1,19 @@
+# Illustrative profile ONLY; not a verified DJ2GO2 mapping.
+# action channel type number mode scale invert
+# type: cc, note, bend; modes: abs, twos, offset, sign
+# Channel 16 reserved for existing scratch capture playback.
+# Uncomment and replace numbers/channel with measured controller values.
+# jog 2 cc 50 twos 1.0 0
+# touch 2 note 51 abs 1.0 0
+# fader 2 cc 52 abs 1.0 0
+# play 2 note 53 abs 1.0 0
+# stop 2 note 54 abs 1.0 0
+# cue1 2 note 55 abs 1.0 0
+# cue2 2 note 56 abs 1.0 0
+# cue3 2 note 57 abs 1.0 0
+# cue4 2 note 58 abs 1.0 0
+
+# Optional v1.1.0 additions:
+# cue 2 note 94 abs 1.0 0
+# Absolute jogs with physical endpoints can use 'linear' instead of 'abs'.
+# Absolute pitch bend also supports 'linear'; other bend modes use wrapping.

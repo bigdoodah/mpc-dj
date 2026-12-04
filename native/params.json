@@ -1563,19 +1563,267 @@
     "automatable": false,
     "poll": false
   },
-  {"key": "auto_scratch_start", "name": "Scratch Start", "min": 0, "max": 1, "default": 0},
-  {"key": "auto_scratch_motor", "name": "Scratch Motor", "options": ["Off", "On"], "default": "Off"},
-  {"key": "auto_scratch_rate", "name": "Scratch Speed", "min": -6, "max": 6, "default": 0},
-  {"key": "auto_scratch_lift", "name": "Scratch Flick", "min": -6, "max": 6, "default": 0},
-  {"key": "auto_scratch_fader", "name": "Scratch Cut", "min": 0, "max": 100, "default": 100},
-  {"key": "auto_scratch_grab", "name": "Scratch Grab", "options": ["Off", "On"], "default": "Off"},
-  {"key": "take_arm", "name": "Arm Scratch Take", "options": ["Off", "On"], "default": "Off", "momentary": true, "automatable": false},
-  {"key": "take_end", "name": "End Scratch Take", "options": ["Off", "On"], "default": "Off", "momentary": true, "automatable": false},
-  {"key": "take_slot", "name": "Scratch Take", "options": ["1", "2", "3", "4"], "default": "1", "automatable": false},
-  {"key": "take_preview", "name": "Preview Take", "options": ["Off", "On"], "default": "Off", "momentary": true, "automatable": false},
-  {"key": "take_learn", "name": "Learn Take Pad", "options": ["Off", "On"], "default": "Off", "momentary": true, "automatable": false},
-  {"key": "take_status", "name": "Take Status", "min": 0, "max": 1, "default": 0, "display": "string", "automatable": false},
-  {"key": "take_info", "name": "Take Info", "min": 0, "max": 1, "default": 0, "display": "string", "automatable": false},
-  {"key":"take_export","name":"Export Take WAV","options":["Off","On"],"default":"Off","momentary":true,"automatable":false},
-  {"key":"take_export_status","name":"WAV Export Status","min":0,"max":1,"default":0,"display":"string","automatable":false}
+  {
+    "key": "auto_scratch_start",
+    "name": "Scratch Start",
+    "min": 0,
+    "max": 1,
+    "default": 0
+  },
+  {
+    "key": "auto_scratch_motor",
+    "name": "Scratch Motor",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off"
+  },
+  {
+    "key": "auto_scratch_rate",
+    "name": "Scratch Speed",
+    "min": -6,
+    "max": 6,
+    "default": 0
+  },
+  {
+    "key": "auto_scratch_lift",
+    "name": "Scratch Flick",
+    "min": -6,
+    "max": 6,
+    "default": 0
+  },
+  {
+    "key": "auto_scratch_fader",
+    "name": "Scratch Cut",
+    "min": 0,
+    "max": 100,
+    "default": 100
+  },
+  {
+    "key": "auto_scratch_grab",
+    "name": "Scratch Grab",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off"
+  },
+  {
+    "key": "take_arm",
+    "name": "Arm Scratch Take",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "take_end",
+    "name": "End Scratch Take",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "take_slot",
+    "name": "Scratch Take",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "default": "1",
+    "automatable": false
+  },
+  {
+    "key": "take_preview",
+    "name": "Preview Take",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "take_learn",
+    "name": "Learn Take Pad",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "take_status",
+    "name": "Take Status",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "automatable": false
+  },
+  {
+    "key": "take_info",
+    "name": "Take Info",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "automatable": false
+  },
+  {
+    "key": "take_export",
+    "name": "Export Take WAV",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "take_export_status",
+    "name": "WAV Export Status",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "automatable": false
+  },
+  {
+    "key": "dj_profile",
+    "name": "DJ Profile",
+    "options": [
+      "Profile 1",
+      "Profile 2",
+      "Profile 3",
+      "Profile 4"
+    ],
+    "default": "Profile 1",
+    "automatable": false
+  },
+  {
+    "key": "dj_target",
+    "name": "DJ Target",
+    "options": [
+      "Jog",
+      "Touch",
+      "Crossfader",
+      "Play",
+      "Stop",
+      "Cue 1",
+      "Cue 2",
+      "Cue 3",
+      "Cue 4",
+      "Cue"
+    ],
+    "default": "Jog",
+    "automatable": false
+  },
+  {
+    "key": "dj_learn",
+    "name": "DJ Learn",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj_clear",
+    "name": "DJ Clear",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj_save",
+    "name": "DJ Save",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj_cancel",
+    "name": "DJ Cancel",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj_mode",
+    "name": "Jog Format",
+    "options": [
+      "Absolute Wrap",
+      "Relative Twos",
+      "Relative Offset",
+      "Relative Sign",
+      "Absolute Linear"
+    ],
+    "default": "Absolute Wrap",
+    "automatable": false
+  },
+  {
+    "key": "dj_sensitivity",
+    "name": "Jog Sensitivity",
+    "min": 0.125,
+    "max": 8,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj_invert",
+    "name": "Jog Direction",
+    "options": [
+      "Normal",
+      "Reverse"
+    ],
+    "default": "Normal",
+    "automatable": false
+  },
+  {
+    "key": "dj_status",
+    "name": "Learn Status",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj_binding",
+    "name": "Assignment",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  }
 ]

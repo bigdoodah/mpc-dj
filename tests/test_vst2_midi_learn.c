@@ -21,7 +21,7 @@ static void send(AEffect*e,int status,int note,int vel){
 int main(int argc,char**argv){
  T(argc==2);void*h=dlopen(argv[1],RTLD_NOW);if(!h){fprintf(stderr,"dlopen: %s\n",dlerror());return 2;}
  AEffect*(*make)(Master)=dlsym(h,"VSTPluginMain");T(make);
- AEffect*a=make(host);T(a&&a->numParams==169);a->dispatcher(a,0,0,0,NULL,0);
+ AEffect*a=make(host);T(a&&a->numParams==182);a->dispatcher(a,0,0,0,NULL,0);
  a->setParameter(a,119,1.f);int notes[16]={60,62,64,65,67,69,71,72,74,76,77,79,81,83,84,86};
  for(int i=0;i<16;i++){send(a,0x90,notes[i],110);send(a,0x80,notes[i],0);}
  char b[64]={0};a->dispatcher(a,7,122,0,b,0);T(strcmp(b,"BANK A: LEARNED (16)")==0);

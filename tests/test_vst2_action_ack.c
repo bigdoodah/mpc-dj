@@ -34,7 +34,7 @@ int main(int argc,char**argv){
  CHECK(argc==2);
  void *lib=dlopen(argv[1],RTLD_NOW);if(!lib){fprintf(stderr,"%s\n",dlerror());return 2;}
  AEffect*(*create)(Master)=dlsym(lib,"VSTPluginMain");CHECK(create);
- AEffect *fx=create(host);CHECK(fx&&fx->numParams==169);
+ AEffect *fx=create(host);CHECK(fx&&fx->numParams==182);
  float ll[128],rr[128],*out[]={ll,rr};
  /* One press -> action once and one host-visible reset; no audio required. */
  fx->setParameter(fx,38,1.f);

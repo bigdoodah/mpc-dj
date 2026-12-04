@@ -21,14 +21,41 @@ cp LICENSE-MIT "$plug/LICENSE-MIT.txt"
 cat > "$plug/version.xml" <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <plugincontent version="1.0">
-    <version>1.0.0.0</version>
+    <version>1.1.0.0</version>
     <uiversion>0.1.0.0</uiversion>
 </plugincontent>
 XML
 cat > "$stage/pluginlist-entry.xml" <<'XML'
-<PLUGIN name="MPC DJ" descriptiveName="MPC DJ" format="VST" category="Synth" manufacturer="VinylG2" version="1.0.0" file="/nvme/VST2 Plugins/VinylG2 - VST - MPC DJ/VST/vinyl_scratch_g2_sc1000_raw-arm64.so" uid="566e5254" isInstrument="1" fileTime="0" infoUpdateTime="0" numInputs="0" numOutputs="2" isShell="0"/>
+<PLUGIN name="MPC DJ" descriptiveName="MPC DJ" format="VST" category="Synth" manufacturer="VinylG2" version="1.1.0" file="/nvme/VST2 Plugins/VinylG2 - VST - MPC DJ/VST/vinyl_scratch_g2_sc1000_raw-arm64.so" uid="566e5254" isInstrument="1" fileTime="0" infoUpdateTime="0" numInputs="0" numOutputs="2" isShell="0"/>
 XML
 python3 "$catalog/tools/release.py" --so "$stage/$so" --skin "$plug" --entry "$stage/pluginlist-entry.xml" \
- --so-path "VST/$so" --version 1.0.0 --id mpc-dj --repo bigdoodah/mpc-dj --license GPL-2.0-only \
- --user-data VST/samples --about "Touchscreen scratch instrument with Touch MIDI and WAV export." -o dist
-python3 "$catalog/tools/catalog_check.py" dist/MPC-DJ-1.0.0-mpc-aarch64.zip --catalog --expect-id mpc-dj --expect-repo bigdoodah/mpc-dj
+ --so-path "VST/$so" --version 1.1.0 --id mpc-dj --repo bigdoodah/mpc-dj --license GPL-2.0-only \
+ --user-data VST/samples --about "Touchscreen scratch instrument with controller MIDI Learn, Touch MIDI and WAV export." -o dist
+python3 - "$stage/base" <<'PYZIP'
+from pathlib import Path
+from zipfile import ZipFile
+import hashlib, sys
+stage = Path(sys.argv[1])
+f = Path("dist/MPC-DJ-1.1.0-mpc-aarch64.zip")
+tmp = f.with_suffix(".tmp")
+root = "MPC-DJ-1.1.0"
+hashes = {}
+with ZipFile(f) as src, ZipFile(tmp, "w") as out:
+    for entry in src.infolist():
+        path = entry.filename.removeprefix(root+"/")
+        if path == "SHA256SUMS":
+            continue
+        payload = src.read(entry)
+        if path == "INSTALL.md":
+            payload = payload.replace(b"Tested on an MPC Live III.", b"This v1.1.0 package has not been tested on a physical MPC.")
+        out.writestr(entry, payload)
+        if not entry.is_dir():
+            hashes[path] = hashlib.sha256(payload).hexdigest()
+    for name in ("Install_and_Use.md", "Build_Verification.txt", "COPYING-GPL-2.0.txt"):
+        out.write(stage/name, f"{root}/{name}", compress_type=8)
+        hashes[name] = hashlib.sha256((stage/name).read_bytes()).hexdigest()
+    out.writestr(f"{root}/SHA256SUMS", "".join(f"{h}  {p}\n" for p,h in sorted(hashes.items())))
+tmp.replace(f)
+PYZIP
+cp "$stage/base/Corresponding_Source.zip" dist/MPC-DJ-1.1.0-source.zip
+python3 "$catalog/tools/catalog_check.py" dist/MPC-DJ-1.1.0-mpc-aarch64.zip --catalog --expect-id mpc-dj --expect-repo bigdoodah/mpc-dj

@@ -1,17 +1,23 @@
-MPC DJ v1.0.0 (ARM64 Gen2, MPC OS 3.10.1+)
+MPC DJ v1.1.0 (ARM64 Gen2, target MPC OS 3.10.1+)
 
-The v0.6.5 engine, UI controls, internal project state format, plugin ID,
-and all 171 parameter positions are unchanged. The catalog release uses
-uiversion 0.1.0.0, and carries the offline FFmpeg decoder and license notices.
+The Linux test host compiled and exercised the VST2 plugin. The ARM64 package
+was cross-compiled with Zig 0.15.2 targeting aarch64-linux-gnu.2.17. No change
+to the SC1000 core, touchscreen input reader, or bundled FFmpeg decoder.
+VST2 ID VnRT, the first 171 parameters, project chunk format, Scratch Capture
+(CC 102-117 on channel 16), and skin version 0.1.0.0 are retained.
 
-Linux host checks: seven-button and scratch-gesture Touch MIDI round trip,
-saved take recall, empty-slot WAV handling, and sample-by-sample equality
-with Take Preview at the take's sample rate.
-Catalog checks: standard aarch64 release layout, checksums, and manifest passed.
-The automated check requires manual review of process launch and dynamic loading.
-FFmpeg is launched only for local audio decoding. The MIDI output opens the
-system ALSA library at runtime, falling back without the MIDI port if unavailable.
+Host regressions passed for both directions of v1.0.0 project recall, the
+legacy scratch/pad/cue/import/WAV flows, SC1000 voice parity and raw touch,
+MIDI Learn, profile persistence, external signed jog gestures, carry, and
+the existing Scratch Capture return stream.
 
-The prior development build's Play/Stop recording and replay were reported
-working by its operator. The final catalog ZIP has not been hardware-verified
-in this release workflow. No on-device CPU measurement was collected.
+The installer follows the v1 release layout. New MIDI Learn controls and
+their Q-Link page were checked structurally. The package contains the exact
+v1 decoder and its license notices; corresponding source and build scripts
+are shipped separately in the source ZIP.
+
+Hardware validation remains open. Test standalone install/scan, the DJ MIDI
+screen, the writable profile path, two-way motion and lift on real hardware,
+and the MPC route that records Scratch Capture without monitoring its return.
+No claim of compatibility with a named controller or of device CPU latency
+is made. Keep the v1.0.0 release for rollback.

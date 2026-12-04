@@ -55,7 +55,7 @@ int main(int argc,char**argv){
  if(!lib){fprintf(stderr,"dlopen %s\n",dlerror());return 2;}
  AEffect*(*open)(Master)=dlsym(lib,"VSTPluginMain");
  if(!open)return 2;
- AEffect*fx=open(host);if(!fx||fx->numParams!=169)return 2;
+ AEffect*fx=open(host);if(!fx||fx->numParams!=182)return 2;
  fx->dispatcher(fx,0,0,0,NULL,0); // effOpen starts display notification worker
  pump(fx,3200);
  struct timespec pause={0,230000000};nanosleep(&pause,NULL);

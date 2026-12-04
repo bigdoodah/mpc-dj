@@ -1,4 +1,4 @@
-# MPC DJ · v1.0.0
+# MPC DJ · v1.1.0
 
 A touchscreen scratch instrument for standalone 64-bit MPCs, with a
 velocity-controlled platter, a performance crossfader, four Hot Cues, and
@@ -10,24 +10,62 @@ The plugin can read local touchscreen events and open an ALSA MIDI output for
 sequencing. It stores bank metadata and user-created exports on device storage.
 The plugin itself does not change firmware or restart the MPC.
 
-This release keeps VST2 ID `VnRT` and all 171 parameters of the v0.6.5 build.
-It is independently maintained and is not an Akai or inMusic product.
+v1.1.0 keeps VST2 ID `VnRT`, the first 171 parameter indexes, Scratch
+Capture MIDI, and the project format. DJ MIDI Learn is optional. This is an
+independently maintained plugin, not an Akai or inMusic product.
 
 ## Install or roll back
 
-1. Unzip this archive. Copy only **VinylG2 - VST - MPC DJ** into **VST2 Plugins**
-   at the root of your USB drive or the MPC's user storage. On the Key 37 G2,
-   use USB if your SD slot is not reading.
-2. If you already have an **SC1000 Raw Touch** build installed, close the plugin
-   and move its whole folder somewhere outside all **VST2 Plugins** folders before
-   scanning. Keep it as your rollback copy. Both builds use the same VST2 ID
-   (**VnRT**), so don't leave both where the host scans. Copy any personal files
-   under the old **VST/samples** folder to the corresponding new folder as needed.
-   The separately identified stable plugin (**VnSC**) does not need to be moved.
-3. With **Preferences > Enhancements > External Plugin Support** enabled, rescan
-   or restart and choose **External Plugins > MPC DJ**. Use a new test project
-   for the first launch. To roll back, move MPC DJ out of the scan location
-   and restore the older Raw Touch folder.
+1. Save your project and back up the full v1.0.0 plugin folder, especially
+   **VST/samples**. Close MPC DJ before replacing it.
+2. Unzip the ARM64 install ZIP. Copy **portable/VinylG2 - VST - MPC DJ**
+   into **VST2 Plugins** at the root of your USB drive or the MPC's user
+   storage. Move the old MPC DJ folder outside all scan locations first,
+   then copy your own files into the new **VST/samples** folder.
+3. Enable **Preferences > Enhancements > External Plugin Support**.
+   Rescan or restart, then choose **External Plugins > MPC DJ**.
+   Try a copy of your project first.
+4. To roll back, remove v1.1.0 from the scan location and restore the v1.0.0
+   folder or download the original [v1.0.0 release](https://github.com/bigdoodah/mpc-dj/releases/tag/v1.0.0).
+   Both versions use **VnRT**, so do not scan them side by side.
+
+## Map a MIDI controller
+
+1. Enable the controller as a **Track** input in the MPC's MIDI settings,
+   then route it to the MPC DJ instrument track. For live mapping and playing,
+   make sure the track is monitoring the controller. Set the controller to a
+   channel from **1–15** and choose an otherwise unused input address.
+2. Open **DJ MIDI** on the plugin screen. Pick a profile and a control, tap
+   **LEARN**, then move the knob or press the button. The page shows the
+   assigned channel, CC, note, or pitch bend. **CLEAR** removes the selected
+   assignment. **CANCEL** exits Learn without changing it.
+3. For **Jog**, set **FORMAT** to match the controller. Try both directions,
+   then adjust **SENSITIVITY** and **NORMAL / REVERSE**. If the controller
+   sends a touch note or CC, assign **Touch** separately.
+4. Tap **SAVE PROFILE** and check for **Profile saved**. Use one of four
+   slots for each setup. The plugin opens on slot 1. Saved profiles are
+   device-local, not part of a project. To back them up, copy the hidden
+   `.mpc-dj-controller-*.conf` files from **VST/samples**.
+   The included `VST/dj-controller.conf.example` shows the optional manual
+   format. The original prototype file `VST/dj-controller.conf` is read
+   as the fallback for slot 1 until you save slot 1 from the screen.
+
+Supported jog input is 7-bit CC (absolute wrap, absolute linear, two's
+complement, offset binary, or sign magnitude) and 14-bit absolute pitch bend.
+Crossfaders accept CC or pitch bend. Touch, Play, Stop, main Cue, and Cue 1–4
+accept Notes or CC gates. Note On with zero velocity is a release. Use values
+64–127 to press and 0–63 to release a CC gate. Sensitivity and direction on this page apply to Jog. MIDI Learn learns the MIDI address, not the jog encoding.
+A dedicated touch signal gives immediate braking and a true lift. Without
+one, the first motion starts a grab and about 48 ms of inactivity infers the
+lift. Both use the same signed SC1000 speed and momentum model. A quiet stop
+or a single jump does not produce a flick.
+
+The mapper consumes only assigned messages outside of Learn. Other messages
+retain their original behavior, including Bank A and the existing CUT Learn.
+Use a dedicated controller channel and avoid learning a message you already
+use for Bank A on that channel. Channel 16 is always excluded from mapping
+and learning. There is no HID, SysEx, paired 14-bit CC/NRPN or automatic
+device detection. Profiles are user assignments, not verified factory presets.
 
 ## Export a scratch take as WAV
 
@@ -52,7 +90,12 @@ Record or bounce those separately on the MPC.
    the track offers a channel override. Set the track's **Monitor** to **Off**
    before arming it, so the live scratch isn't echoed back to the plugin.
 3. Turn off **Timing Correct (TC)**. Record with the MPC transport and use
-   the MPC DJ touchscreen. Rewind to before the first grab to replay.
+   the MPC DJ touchscreen. When a controller is connected, mapped gestures
+   and commands also feed Scratch Capture. For controller recording, the MPC
+   must forward the original controller input live while recording the return
+   port without monitoring channel 16 back into that track. If the track
+   cannot separate these routes, capture a Scratch Take or use the documented
+   touchscreen-only Scratch Capture route. Rewind to before the first grab to replay.
    Use the same loaded sample and slot. **Automation Write is not needed.**
 
 The track records Play, Stop, main Cue, Hot Cues 1–4, sample start, signed
@@ -133,8 +176,10 @@ grace period allows native UP to arrive before falling back to a clean
 release without invented momentum. A held finger with no lift signal
 remains grabbed. A second finger never takes over the platter.
 
-**Hardware status** — This build has not been tried on a physical Key 37 G2
-or Live III. Device access, exclusive touchscreen ownership, screen orientation,
+**Hardware status** — The v1.1.0 ZIP has not been run on a physical Key 37 G2
+or Live III. Verify standalone loading, the DJ MIDI page and touchscreen
+controls, controller routing in and out of the sequencer, and jog, touch,
+crossfader, transport, and cue behavior with real controllers. Device access, exclusive touchscreen ownership, screen orientation,
 host XY pairing, and measured timing on real firmware are still unconfirmed.
 If the reader cannot claim an M7G gesture, host XY input still works and uses
 the same held-speed model and always-on momentum. Neither reference project verifies this
@@ -202,7 +247,7 @@ include either add-in, their overlay, remote server, or input injection.
   object targeting glibc 2.17 with Zig 0.15.2. `python3 native/make_skin_m7g.py`
   regenerates the native MPC skin (Pillow, NumPy, and DejaVu fonts). Run
   `python3 native/make_phrase_skin.py` to add the take controls, then run
-  `python3 native/trim_performance_skin.py` to produce the shipped page layout.
+  `python3 native/trim_performance_skin.py` and `python3 native/dj_ui.py` to produce the shipped page layout.
 - The SC1000 Lab audio voice is adapted from rasteri/SC1000, itself based on
   Mark Hills's xwax, and is licensed GPL-2.0-only. This combined plugin is
   distributed under GPL-2.0-only. The original notices and text are under

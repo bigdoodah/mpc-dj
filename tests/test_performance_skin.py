@@ -3,10 +3,10 @@ from pathlib import Path
 p=Path(__file__).resolve().parents[1]/'native'
 ui=json.loads((p/'skin_m7g'/'TUI.json').read_text())
 params=json.loads((p/'params.json').read_text())
-assert len(params)==169
+assert len(params)==182
 assert [x['key'] for x in params[74:82]]==[f'pattern_tap{i}' for i in range(8)]
 assert all(x.get('momentary') and not x.get('automatable') for x in params[74:82])
-assert len(ui['pageData']['tabs'])==8
+assert len(ui['pageData']['tabs'])==9
 main=ui['pageData']['tabs'][0]['componentDefinition']['componentsData']
 named={entry['componentData']['name']:entry for entry in main}
 assert 'cue' in named
@@ -70,12 +70,12 @@ assert not {'reserved_117','cut_in'}.intersection(named)
 
 # A static full-size groove texture with a narrower, 80-step rotating label.
 import re
-record=named['WAV-synced SC1000 record']
+record=named['WAV-synced MPC DJ record']
 data=record['componentData']['data']
 assert data['numFrames']==80 and data['handleName']=='Parameter 46'
 assert record['componentData']['type']=='Image' and data['imageType']=='FilmStrip'
 assert Image.open(skin/data['image']).size==(96,7680)
-assert named['SC1000 vinyl grooves']['bounds']['bounds']=='28 32 532 532'
+assert named['MPC DJ vinyl grooves']['bounds']['bounds']=='28 32 532 532'
 assert main.index(record)<main.index(named['Vinyl XY scratch surface'])
 sheet=Image.open(skin/data['image']).convert('RGBA')
 assert sheet.getpixel((48,22))!=sheet.getpixel((48,96*40+22))
@@ -89,7 +89,7 @@ for i in range(1,5):
 assert params[151]['key']=='sample_position' and params[151]['automatable']
 qlinks=json.loads((skin/'Q-Links.json').read_text())
 tabs=ui['pageData']['tabs']
-assert [t['tabName'] for t in tabs]==['M7G','PATS','CUTS','LEARN','IMPORT','BANKS','TAKES','AUDIO']
+assert [t['tabName'] for t in tabs]==['M7G','PATS','CUTS','LEARN','IMPORT','BANKS','TAKES','AUDIO','DJ MIDI']
 rows=qlinks['Screen Mode Q-Links']['map']
 assert [(r['Tab'],r['SubTab']) for r in rows]==[(t['fnKeyIndex']+1,t['fnKeySubIndex']+1) for t in tabs]
 for m in [r['Q-Links'] for r in rows]+[qlinks['Program Mode Q-Links']]:
@@ -114,7 +114,7 @@ assert mark['componentData']['type']=='Image'
 assert mark['componentData']['data']['imageType']=='FilmStrip'
 assert record['bounds']['bounds']=='183 187 222 222'
 assert mark['bounds']['bounds']=='60 64 468 468'
-assert center(mark)==center(record)==center(named['SC1000 vinyl grooves'])==(294,298)
+assert center(mark)==center(record)==center(named['MPC DJ vinyl grooves'])==(294,298)
 print('PASS: centered display widget bounds and unchanged touch layering')
 
 assert named['take_arm']['componentData']['data']['handleName']=='Parameter 162'

@@ -37,7 +37,7 @@ int main(int argc,char **argv){
  OK(argc==2);
  void *lib=dlopen(argv[1],RTLD_NOW);if(!lib){fprintf(stderr,"dlopen: %s\n",dlerror());return 2;}
  AEffect*(*create)(Master)=dlsym(lib,"VSTPluginMain");OK(create);
- AEffect*f=create(master);OK(f&&f->numParams==169&&f->numOutputs==2&&(f->flags & (1<<5)));
+ AEffect*f=create(master);OK(f&&f->numParams==182&&f->numOutputs==2&&(f->flags & (1<<5)));
  /* Save plugin state and restore it in a second plugin instance. */
  f->setParameter(f,1,1.f); /* Tear */
  f->setParameter(f,7,.85f);
@@ -82,6 +82,6 @@ OK(initial>.01);
  g->dispatcher(g,1,0,0,NULL,0);
  f->dispatcher(f,1,0,0,NULL,0);
  dlclose(lib);
- puts("PASS: 169-param VST2, project chunk save/restore/checksum, delta-frame MIDI replay, Bank B slot trigger and CC patterns.");
+ puts("PASS: 182-param VST2, project chunk save/restore/checksum, delta-frame MIDI replay, Bank B slot trigger and CC patterns.");
  return 0;
 }

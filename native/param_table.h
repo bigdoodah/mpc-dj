@@ -1,6 +1,6 @@
 /* Generated from params.json. Do not edit manually. */
 #pragma once
-#define VS_PARAM_COUNT 171
+#define VS_PARAM_COUNT 182
 typedef struct {const char*key; const char*name; float minval,maxval,defval,default_norm; const char* const *choices; int nchoices,is_text,integer,momentary,automatable;} vs_param;
 static const char*const CHOICES_1[]={"Manual", "Baby", "Forward", "Chirp", "Transform", "Flare", "Crab", "Tear"};
 static const char*const CHOICES_2[]={"Off", "On"};
@@ -89,6 +89,14 @@ static const char*const CHOICES_164[]={"1", "2", "3", "4"};
 static const char*const CHOICES_165[]={"Off", "On"};
 static const char*const CHOICES_166[]={"Off", "On"};
 static const char*const CHOICES_169[]={"Off", "On"};
+static const char*const CHOICES_171[]={"Profile 1", "Profile 2", "Profile 3", "Profile 4"};
+static const char*const CHOICES_172[]={"Jog", "Touch", "Crossfader", "Play", "Stop", "Cue 1", "Cue 2", "Cue 3", "Cue 4", "Cue"};
+static const char*const CHOICES_173[]={"Off", "On"};
+static const char*const CHOICES_174[]={"Off", "On"};
+static const char*const CHOICES_175[]={"Off", "On"};
+static const char*const CHOICES_176[]={"Off", "On"};
+static const char*const CHOICES_177[]={"Absolute Wrap", "Relative Twos", "Relative Offset", "Relative Sign", "Absolute Linear"};
+static const char*const CHOICES_179[]={"Normal", "Reverse"};
 static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"slot","Record Slot",1.0f,8.0f,1.0f,0.0f,NULL,0,0,1,0,1},
  {"pattern","Scratch Pattern",0.0f,7.0f,0.0f,0.0f,CHOICES_1,8,0,1,0,1},
@@ -260,5 +268,16 @@ static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"take_status","Take Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
  {"take_info","Take Info",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
  {"take_export","Export Take WAV",0.0f,1.0f,0.0f,0.0f,CHOICES_169,2,0,1,1,0},
- {"take_export_status","WAV Export Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0}
+ {"take_export_status","WAV Export Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"dj_profile","DJ Profile",0.0f,3.0f,0.0f,0.0f,CHOICES_171,4,0,1,0,0},
+ {"dj_target","DJ Target",0.0f,9.0f,0.0f,0.0f,CHOICES_172,10,0,1,0,0},
+ {"dj_learn","DJ Learn",0.0f,1.0f,0.0f,0.0f,CHOICES_173,2,0,1,1,0},
+ {"dj_clear","DJ Clear",0.0f,1.0f,0.0f,0.0f,CHOICES_174,2,0,1,1,0},
+ {"dj_save","DJ Save",0.0f,1.0f,0.0f,0.0f,CHOICES_175,2,0,1,1,0},
+ {"dj_cancel","DJ Cancel",0.0f,1.0f,0.0f,0.0f,CHOICES_176,2,0,1,1,0},
+ {"dj_mode","Jog Format",0.0f,4.0f,0.0f,0.0f,CHOICES_177,5,0,1,0,0},
+ {"dj_sensitivity","Jog Sensitivity",0.125f,8.0f,1.0f,0.1111111111111111f,NULL,0,0,0,0,0},
+ {"dj_invert","Jog Direction",0.0f,1.0f,0.0f,0.0f,CHOICES_179,2,0,1,0,0},
+ {"dj_status","Learn Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"dj_binding","Assignment",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0}
 };

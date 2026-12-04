@@ -33,7 +33,7 @@ int main(int argc,char**argv){
  OK(argc==2);
  void*lib=dlopen(argv[1],RTLD_NOW);if(!lib){fprintf(stderr,"%s\n",dlerror());return 2;}
  AEffect*(*open_plugin)(Master)=dlsym(lib,"VSTPluginMain");OK(open_plugin);
- AEffect *fx=open_plugin(host);OK(fx && fx->numParams==169);
+ AEffect *fx=open_plugin(host);OK(fx && fx->numParams==182);
  fx->dispatcher(fx,0,0,0,NULL,0);
  fx->setParameter(fx,10,1.0f); /* 240 BPM, ~11,025 sample frames */
  fx->setParameter(fx,75,1.f); /* Baby touchscreen */

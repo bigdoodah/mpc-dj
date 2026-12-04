@@ -94,6 +94,7 @@ typedef struct {
     double last_wave_frame;
     float touch_x,touch_y;
     double audio_clock;  /* rendered frame count, used to time platter-angle gestures */
+    int dj_held;
     int raw_held; /* kernel-confirmed contact, not the host XY idle heuristic */
     int xy_pending; /* bit mask of X/Y awaiting one coalesced XYPad move */
     double xy_at;
@@ -328,7 +329,7 @@ static inline void reset_voice(deck_t *d){
     d->carry_active=d->carry_prime=0;
 }
 static inline void clear_grip(deck_t *d){
-    d->platter=(VSPlatter){0};d->hand=(VSHandVelocity){0};d->raw_held=0;d->replay_grab=0;d->xy_pending=0;d->slip_left=0;
+    d->platter=(VSPlatter){0};d->hand=(VSHandVelocity){0};d->raw_held=0;d->dj_held=0;d->replay_grab=0;d->xy_pending=0;d->slip_left=0;
     d->carry_active=d->carry_prime=0;
     d->wave_control=d->wave_seek_seen=d->scratch_control=0;
 }
@@ -909,6 +910,7 @@ static void apply_xy_motion(deck_t*d,double motion,double dt,int grab,int geomet
  * write so a split lift reset cannot masquerade as a large angular flick. */
 static void apply_pending_xy(deck_t *d){
     if(!d->xy_pending)return;
+    if(d->dj_held){d->xy_pending=0;return;}
     const double now=clock_seconds(d);
     const int x_center=fabsf(d->touch_x-.5f)<.001f, y_center=fabsf(d->touch_y-.5f)<.001f;
     if(d->platter.held && now-d->xy_at<.010 &&
@@ -972,6 +974,36 @@ void vs_raw_platter(void *inst,int event,double x,double y,double t){
         d->raw_held=0;
         d->quantum=0;
     }
+}
+void vs_dj_fader(void*inst,double position){
+    deck_t*d=inst;d->crossfade=clampf((float)position,0,1);
+}
+/* External MIDI uses the same signed velocity and release evidence as raw touch. */
+int vs_dj_grab(void *inst){
+    deck_t*d=inst;if(d->pattern||d->hold_cue||d->touch||d->raw_held)return 0;
+    if(d->dj_held)return 1;
+    clear_grip(d);double now=clock_seconds(d);
+    vs_platter_move(&d->platter,0.,d->head,now,1,d->motor);
+    d->dj_held=1;apply_xy_motion(d,0.,0.,1,0);return 1;
+}
+void vs_dj_delta(void*inst,double delta){
+    deck_t*d=inst;if(!d->dj_held||!d->platter.held||!isfinite(delta))return;
+    if(delta==0.)return;
+    delta=fmax(-.49,fmin(.49,delta));
+    double now=clock_seconds(d),dt=now-d->platter.last;
+    /* Multiple MIDI ticks can have the same VST block offset. Bound the
+     * measured interval like the raw platter, without carrying position debt. */
+    dt=fmax(.004,dt);
+    d->platter.angle=vs_turn_wrap(d->platter.angle+delta);d->platter.last=now;
+    d->platter.last_motion=now;
+    vs_platter_stroke(&d->platter,delta,.4,now,dt);
+    apply_xy_motion(d,delta,dt,0,0);
+}
+void vs_dj_release(void*inst,int coast){
+    deck_t*d=inst;if(!d->dj_held)return;
+    double now=clock_seconds(d);double rate=coast?vs_platter_xy_flick(&d->platter,now):0.;
+    vs_platter_end(&d->platter);d->platter.last=d->platter.last_motion=now;
+    d->platter.xy_release_rps=rate;d->dj_held=0;d->quantum=0;
 }
 static void set_param(void*inst,const char*k,const char*v){
     deck_t*d=(deck_t*)inst;if(!d||!k||!v)return;
@@ -1360,7 +1392,7 @@ static void render_chunk(deck_t*d,float*out,int frames){
         if(pattern!=d->last_pattern){
             if(pattern){
                 vs_platter_end(&d->platter);
-                d->raw_held=d->replay_grab=0;
+                d->raw_held=d->dj_held=d->replay_grab=0;
                 d->platter.release=0;
                 d->pad_gain=0.f;
             }else{
@@ -1375,7 +1407,7 @@ static void render_chunk(deck_t*d,float*out,int frames){
             }
             d->last_pattern=pattern;
         }
-        if(d->platter.held&&!d->raw_held&&!d->replay_grab&&!d->touch&&d->audio_clock>grip_timeout){
+        if(d->platter.held&&!d->raw_held&&!d->dj_held&&!d->replay_grab&&!d->touch&&d->audio_clock>grip_timeout){
             vs_platter_end(&d->platter);
             /* Infer a lift only from a sustained, fast XY stroke.
              * Taking the last moving value avoids friction before lift. */
