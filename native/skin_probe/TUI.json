@@ -1,0 +1,536 @@
+{
+  "pageData": {
+    "version": 1,
+    "componentDefinitions": {
+      "version": 2,
+      "importFiles": [],
+      "localComponentDefinitions": []
+    },
+    "replacementStrings": [
+      {
+        "key": "Parameter 1",
+        "value": [
+          "Manual",
+          "Baby",
+          "Forward",
+          "Chirp",
+          "Transform",
+          "Flare",
+          "Crab",
+          "Tear"
+        ]
+      },
+      {
+        "key": "Parameter 2",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 3",
+        "value": [
+          "33",
+          "45"
+        ]
+      },
+      {
+        "key": "Parameter 5",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 8",
+        "value": [
+          "Sharp",
+          "Smooth"
+        ]
+      },
+      {
+        "key": "Parameter 9",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 11",
+        "value": [
+          "Off",
+          "On"
+        ]
+      }
+    ],
+    "info": {
+      "version": 1,
+      "type": "CompleteDescription"
+    },
+    "tabs": [
+      {
+        "version": 1,
+        "tabName": "VINYL",
+        "fnKeyIndex": 0,
+        "fnKeySubIndex": 0,
+        "componentDefinition": {
+          "version": 2,
+          "actions": [],
+          "backgroundData": {
+            "version": 1,
+            "focussed": {
+              "version": 1,
+              "colour": "ff151d24",
+              "image": "vinyl_panel.png"
+            },
+            "unfocussed": {
+              "version": 1,
+              "colour": "ff151d24",
+              "image": "vinyl_panel.png"
+            }
+          },
+          "ignoreMousePresses": false,
+          "disableCoarseDataWheel": false,
+          "componentsData": [
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Vinyl touch angle",
+                "type": "Knob",
+                "data": {
+                  "version": 4,
+                  "knobType": "RotatingImage",
+                  "foregroundImage": "vinyl_record.png",
+                  "backgroundImage": "vinyl_rim.png",
+                  "imageScale": 1.0,
+                  "dragOrientation": "AbsoluteRotaryKnob",
+                  "handleName": "Parameter 12"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "56 29 540 540"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Grab record toggle",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "grab_record_on.png",
+                  "offImage": "grab_record_off.png",
+                  "buttonId": 1,
+                  "numButtonsInGroup": 1,
+                  "handleName": "Parameter 5",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "701 83 186 52"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Motor toggle",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "motor_on_on.png",
+                  "offImage": "motor_on_off.png",
+                  "buttonId": 1,
+                  "numButtonsInGroup": 1,
+                  "handleName": "Parameter 2",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1004 83 186 52"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Cut crossfader",
+                "type": "Slider",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 7"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "700 249 467 76"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Manual scratch speed",
+                "type": "Knob",
+                "data": {
+                  "version": 5,
+                  "knobType": "GenericLegacy",
+                  "polarity": "UniPolar",
+                  "dragOrientation": "Vertical",
+                  "handleName": "Parameter 6"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "727 375 132 110"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Scratch pattern",
+                "type": "Knob",
+                "data": {
+                  "version": 5,
+                  "knobType": "GenericLegacy",
+                  "polarity": "UniPolar",
+                  "dragOrientation": "Vertical",
+                  "handleName": "Parameter 1"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "945 375 132 110"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Fader curve",
+                "type": "Knob",
+                "data": {
+                  "version": 5,
+                  "knobType": "GenericLegacy",
+                  "polarity": "UniPolar",
+                  "dragOrientation": "Vertical",
+                  "handleName": "Parameter 8"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "727 495 132 100"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Hamster fader",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "hamster_on.png",
+                  "offImage": "hamster_off.png",
+                  "buttonId": 1,
+                  "numButtonsInGroup": 1,
+                  "handleName": "Parameter 9",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "994 495 186 52"
+              }
+            }
+          ]
+        },
+        "qlinkBoundsData": []
+      },
+      {
+        "version": 1,
+        "tabName": "PATTERNS",
+        "fnKeyIndex": 1,
+        "fnKeySubIndex": 0,
+        "componentDefinition": {
+          "version": 2,
+          "actions": [],
+          "backgroundData": {
+            "version": 1,
+            "focussed": {
+              "version": 1,
+              "colour": "ff16222d",
+              "image": ""
+            },
+            "unfocussed": {
+              "version": 1,
+              "colour": "ff16222d",
+              "image": ""
+            }
+          },
+          "ignoreMousePresses": false,
+          "disableCoarseDataWheel": false,
+          "componentsData": [
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Pattern",
+                "type": "Knob",
+                "data": {
+                  "version": 5,
+                  "knobType": "GenericLegacy",
+                  "polarity": "UniPolar",
+                  "dragOrientation": "Vertical",
+                  "handleName": "Parameter 1"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "60 72 200 200"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Tempo",
+                "type": "Knob",
+                "data": {
+                  "version": 5,
+                  "knobType": "GenericLegacy",
+                  "polarity": "UniPolar",
+                  "dragOrientation": "Vertical",
+                  "handleName": "Parameter 10"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "328 72 200 200"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Motor pitch",
+                "type": "Knob",
+                "data": {
+                  "version": 5,
+                  "knobType": "GenericLegacy",
+                  "polarity": "UniPolar",
+                  "dragOrientation": "Vertical",
+                  "handleName": "Parameter 4"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "596 72 200 200"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Record slot",
+                "type": "Knob",
+                "data": {
+                  "version": 5,
+                  "knobType": "GenericLegacy",
+                  "polarity": "UniPolar",
+                  "dragOrientation": "Vertical",
+                  "handleName": "Parameter 0"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "865 72 200 200"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Crossfader",
+                "type": "Slider",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 7"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "105 366 440 95"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "RPM",
+                "type": "Knob",
+                "data": {
+                  "version": 5,
+                  "knobType": "GenericLegacy",
+                  "polarity": "UniPolar",
+                  "dragOrientation": "Vertical",
+                  "handleName": "Parameter 3"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "645 370 145 145"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Scratch velocity",
+                "type": "Knob",
+                "data": {
+                  "version": 5,
+                  "knobType": "GenericLegacy",
+                  "polarity": "UniPolar",
+                  "dragOrientation": "Vertical",
+                  "handleName": "Parameter 6"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "900 370 145 145"
+              }
+            }
+          ]
+        },
+        "qlinkBoundsData": []
+      }
+    ]
+  }
+}

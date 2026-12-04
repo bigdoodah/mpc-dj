@@ -1,0 +1,1581 @@
+[
+  {
+    "key": "slot",
+    "name": "Record Slot",
+    "min": 1,
+    "max": 8,
+    "default": 1
+  },
+  {
+    "key": "pattern",
+    "name": "Scratch Pattern",
+    "options": [
+      "Manual",
+      "Baby",
+      "Forward",
+      "Chirp",
+      "Transform",
+      "Flare",
+      "Crab",
+      "Tear"
+    ],
+    "default": "Manual"
+  },
+  {
+    "key": "motor",
+    "name": "Motor",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off"
+  },
+  {
+    "key": "rpm",
+    "name": "RPM",
+    "options": [
+      "33",
+      "45",
+      "78"
+    ],
+    "default": "33"
+  },
+  {
+    "key": "pitch",
+    "name": "Pitch Percent",
+    "min": -20,
+    "max": 20,
+    "default": 0
+  },
+  {
+    "key": "touch",
+    "name": "Grab Record",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off"
+  },
+  {
+    "key": "scratch",
+    "name": "Scratch Velocity",
+    "min": -4,
+    "max": 4,
+    "default": 0
+  },
+  {
+    "key": "fader",
+    "name": "Crossfader",
+    "min": 0,
+    "max": 100,
+    "default": 100
+  },
+  {
+    "key": "curve",
+    "name": "Fader Cut",
+    "options": [
+      "Sharp",
+      "Smooth"
+    ],
+    "default": "Sharp"
+  },
+  {
+    "key": "hamster",
+    "name": "Reverse Fader",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off"
+  },
+  {
+    "key": "tempo",
+    "name": "Pattern BPM",
+    "min": 40,
+    "max": 240,
+    "default": 100
+  },
+  {
+    "key": "reset",
+    "name": "Return To Cue",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off"
+  },
+  {
+    "key": "platter",
+    "name": "Finger Angle (Experimental)",
+    "min": 0,
+    "max": 1,
+    "default": 0.5
+  },
+  {
+    "key": "browse_source",
+    "name": "Storage",
+    "options": [
+      "Samples",
+      "Internal",
+      "Removable",
+      "Recent"
+    ],
+    "default": "Samples"
+  },
+  {
+    "key": "browse_path",
+    "name": "Current Folder",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false
+  },
+  {
+    "key": "browse_page",
+    "name": "Page",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false
+  },
+  {
+    "key": "browse_status",
+    "name": "Load Status",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false
+  },
+  {
+    "key": "browse_selected",
+    "name": "Selected File",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false
+  },
+  {
+    "key": "browse_row1",
+    "name": "File 1",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "slot",
+    "automatable": false
+  },
+  {
+    "key": "browse_row2",
+    "name": "File 2",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "slot",
+    "automatable": false
+  },
+  {
+    "key": "browse_row3",
+    "name": "File 3",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "slot",
+    "automatable": false
+  },
+  {
+    "key": "browse_row4",
+    "name": "File 4",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "slot",
+    "automatable": false
+  },
+  {
+    "key": "browse_row5",
+    "name": "File 5",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "slot",
+    "automatable": false
+  },
+  {
+    "key": "browse_row6",
+    "name": "File 6",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "slot",
+    "automatable": false
+  },
+  {
+    "key": "browse_up",
+    "name": "Up Folder",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "debounce_ms": 200,
+    "automatable": false
+  },
+  {
+    "key": "browse_open",
+    "name": "Open Folder",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "debounce_ms": 200,
+    "automatable": false
+  },
+  {
+    "key": "browse_prev",
+    "name": "Prev Page",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "debounce_ms": 200,
+    "automatable": false
+  },
+  {
+    "key": "browse_next",
+    "name": "Next Page",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "debounce_ms": 200,
+    "automatable": false
+  },
+  {
+    "key": "browse_load",
+    "name": "Load To Slot",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "debounce_ms": 200,
+    "automatable": false
+  },
+  {
+    "key": "pitch_range",
+    "name": "Pitch Range",
+    "options": [
+      "8",
+      "16"
+    ],
+    "default": "8"
+  },
+  {
+    "key": "pitch_reset",
+    "name": "Reset Pitch",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "loaded_name",
+    "name": "Loaded File",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false
+  },
+  {
+    "key": "bank_number",
+    "name": "Bank Number",
+    "min": 1,
+    "max": 16,
+    "default": 1
+  },
+  {
+    "key": "bank_save",
+    "name": "Pack Bank",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_load",
+    "name": "Load Bank",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_status",
+    "name": "Bank Status",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false
+  },
+  {
+    "key": "deck_play",
+    "name": "Play Turntable",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "deck_stop",
+    "name": "Stop Turntable",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "test_tap",
+    "name": "Touch Test",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "test_count",
+    "name": "Touch Count",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string",
+    "type": "readout"
+  },
+  {
+    "key": "browse_pick1",
+    "name": "Select File 1",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "browse_pick2",
+    "name": "Select File 2",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "browse_pick3",
+    "name": "Select File 3",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "browse_pick4",
+    "name": "Select File 4",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "browse_pick5",
+    "name": "Select File 5",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "browse_pick6",
+    "name": "Select File 6",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "spin_phase",
+    "name": "Platter Spin",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_scrub",
+    "name": "Waveform Scrub",
+    "min": 0,
+    "max": 1,
+    "default": 0
+  },
+  {
+    "key": "touch_x",
+    "name": "Vinyl Touch X",
+    "min": 0,
+    "max": 1,
+    "default": 0.5,
+    "automatable": false
+  },
+  {
+    "key": "touch_y",
+    "name": "Vinyl Touch Y",
+    "min": 0,
+    "max": 1,
+    "default": 0.5,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_00",
+    "name": "Wave 01",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_01",
+    "name": "Wave 02",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_02",
+    "name": "Wave 03",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_03",
+    "name": "Wave 04",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_04",
+    "name": "Wave 05",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_05",
+    "name": "Wave 06",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_06",
+    "name": "Wave 07",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_07",
+    "name": "Wave 08",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_08",
+    "name": "Wave 09",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_09",
+    "name": "Wave 10",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_10",
+    "name": "Wave 11",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_11",
+    "name": "Wave 12",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_12",
+    "name": "Wave 13",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_13",
+    "name": "Wave 14",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_14",
+    "name": "Wave 15",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_15",
+    "name": "Wave 16",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_16",
+    "name": "Wave 17",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_17",
+    "name": "Wave 18",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_18",
+    "name": "Wave 19",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_19",
+    "name": "Wave 20",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_20",
+    "name": "Wave 21",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_21",
+    "name": "Wave 22",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_22",
+    "name": "Wave 23",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "wave_bin_23",
+    "name": "Wave 24",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap0",
+    "name": "Pattern Tap 0",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap1",
+    "name": "Pattern Tap 1",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap2",
+    "name": "Pattern Tap 2",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap3",
+    "name": "Pattern Tap 3",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap4",
+    "name": "Pattern Tap 4",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap5",
+    "name": "Pattern Tap 5",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap6",
+    "name": "Pattern Tap 6",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap7",
+    "name": "Pattern Tap 7",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "set_cue",
+    "name": "Set Cue",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "hold_cue",
+    "name": "Hold Cue",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": true
+  },
+  {
+    "key": "hot_store",
+    "name": "Hot Store",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "hot_cue1",
+    "name": "Hot Cue 1",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "hot_cue2",
+    "name": "Hot Cue 2",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "hot_cue3",
+    "name": "Hot Cue 3",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "hot_cue4",
+    "name": "Hot Cue 4",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "cue_info",
+    "name": "Cue Points",
+    "min": 0,
+    "max": 1,
+    "display": "string",
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "browse_quick1",
+    "name": "Quick 1",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "browse_quick2",
+    "name": "Quick 2",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "browse_quick3",
+    "name": "Quick 3",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "browse_quick4",
+    "name": "Quick 4",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "browse_quick5",
+    "name": "Quick 5",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "browse_quick6",
+    "name": "Quick 6",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "modwheel_mode",
+    "name": "Mod Wheel Assignment",
+    "options": [
+      "Scratch",
+      "Crossfader"
+    ],
+    "default": "Scratch",
+    "automatable": true
+  },
+  {
+    "key": "pattern_ext",
+    "name": "Extended Scratch Technique",
+    "options": [
+      "Manual",
+      "Baby",
+      "Forward",
+      "Chirp",
+      "Transform",
+      "Flare",
+      "Crab",
+      "Tear",
+      "Stab",
+      "Reverse Stab",
+      "2Click Flare",
+      "Orbit",
+      "Boomerang",
+      "Scribble"
+    ],
+    "default": "Manual",
+    "automatable": true
+  },
+  {
+    "key": "pattern_hold1",
+    "name": "Hold 01",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "pattern_hold2",
+    "name": "Hold 02",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "pattern_hold3",
+    "name": "Hold 03",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "pattern_hold4",
+    "name": "Hold 04",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "pattern_hold5",
+    "name": "Hold 05",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "pattern_hold6",
+    "name": "Hold 06",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "pattern_hold7",
+    "name": "Hold 07",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "pattern_hold8",
+    "name": "Hold 08",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "pattern_hold9",
+    "name": "Hold 09",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "pattern_hold10",
+    "name": "Hold 10",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "pattern_hold11",
+    "name": "Hold 11",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "pattern_hold12",
+    "name": "Hold 12",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "pattern_hold13",
+    "name": "Hold 13",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap8",
+    "name": "Pattern Tap 8",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap9",
+    "name": "Pattern Tap 9",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap10",
+    "name": "Pattern Tap 10",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap11",
+    "name": "Pattern Tap 11",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap12",
+    "name": "Pattern Tap 12",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap13",
+    "name": "Pattern Tap 13",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "reserved_117",
+    "name": "Reserved",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "cut_in",
+    "name": "Fader Cut-In",
+    "min": 0.5,
+    "max": 20,
+    "default": 3.5
+  },
+  {
+    "key": "bank_a_learn_start",
+    "name": "Start MIDI Learn",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_a_learn_cancel",
+    "name": "Cancel MIDI Learn",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_a_reset",
+    "name": "Reset MIDI Map",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_a_status",
+    "name": "Bank A MIDI Status",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note01",
+    "name": "Bank A Note 01",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note02",
+    "name": "Bank A Note 02",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note03",
+    "name": "Bank A Note 03",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note04",
+    "name": "Bank A Note 04",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note05",
+    "name": "Bank A Note 05",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note06",
+    "name": "Bank A Note 06",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note07",
+    "name": "Bank A Note 07",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note08",
+    "name": "Bank A Note 08",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note09",
+    "name": "Bank A Note 09",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note10",
+    "name": "Bank A Note 10",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note11",
+    "name": "Bank A Note 11",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note12",
+    "name": "Bank A Note 12",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note13",
+    "name": "Bank A Note 13",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note14",
+    "name": "Bank A Note 14",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note15",
+    "name": "Bank A Note 15",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_a_note16",
+    "name": "Bank A Note 16",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "cut_pad",
+    "name": "Bank A Cut",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": true
+  },
+  {
+    "key": "cut_learn_start",
+    "name": "Learn CUT (A14)",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "cut_learn_cancel",
+    "name": "Cancel CUT Learn",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "cut_learn_reset",
+    "name": "Reset CUT Note",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "cut_learn_status",
+    "name": "CUT MIDI Assignment",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "midi_cut_last",
+    "name": "Last MIDI Note",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "browse_audition",
+    "name": "Audition",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "browse_audition_stop",
+    "name": "Stop Audition",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "browse_pin",
+    "name": "Pin Folder",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "browse_favorite",
+    "name": "Open Favorite",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "browse_cursor",
+    "name": "Scroll Files",
+    "min": 1,
+    "max": 256,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "browse_crumb",
+    "name": "Places Path",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false
+  },
+  {
+    "key": "sample_position",
+    "name": "Sample Position",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": true
+  },
+  {
+    "key": "hot_midi1",
+    "name": "Cue 1 MIDI Note",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "hot_midi2",
+    "name": "Cue 2 MIDI Note",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "hot_midi3",
+    "name": "Cue 3 MIDI Note",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "hot_midi4",
+    "name": "Cue 4 MIDI Note",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {"key": "auto_scratch_start", "name": "Scratch Start", "min": 0, "max": 1, "default": 0},
+  {"key": "auto_scratch_motor", "name": "Scratch Motor", "options": ["Off", "On"], "default": "Off"},
+  {"key": "auto_scratch_rate", "name": "Scratch Speed", "min": -6, "max": 6, "default": 0},
+  {"key": "auto_scratch_lift", "name": "Scratch Flick", "min": -6, "max": 6, "default": 0},
+  {"key": "auto_scratch_fader", "name": "Scratch Cut", "min": 0, "max": 100, "default": 100},
+  {"key": "auto_scratch_grab", "name": "Scratch Grab", "options": ["Off", "On"], "default": "Off"},
+  {"key": "take_arm", "name": "Arm Scratch Take", "options": ["Off", "On"], "default": "Off", "momentary": true, "automatable": false},
+  {"key": "take_end", "name": "End Scratch Take", "options": ["Off", "On"], "default": "Off", "momentary": true, "automatable": false},
+  {"key": "take_slot", "name": "Scratch Take", "options": ["1", "2", "3", "4"], "default": "1", "automatable": false},
+  {"key": "take_preview", "name": "Preview Take", "options": ["Off", "On"], "default": "Off", "momentary": true, "automatable": false},
+  {"key": "take_learn", "name": "Learn Take Pad", "options": ["Off", "On"], "default": "Off", "momentary": true, "automatable": false},
+  {"key": "take_status", "name": "Take Status", "min": 0, "max": 1, "default": 0, "display": "string", "automatable": false},
+  {"key": "take_info", "name": "Take Info", "min": 0, "max": 1, "default": 0, "display": "string", "automatable": false},
+  {"key":"take_export","name":"Export Take WAV","options":["Off","On"],"default":"Off","momentary":true,"automatable":false},
+  {"key":"take_export_status","name":"WAV Export Status","min":0,"max":1,"default":0,"display":"string","automatable":false}
+]

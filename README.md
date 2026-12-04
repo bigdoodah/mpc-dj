@@ -15,8 +15,6 @@ It is independently maintained and is not an Akai or inMusic product.
 
 ## Install or roll back
 
-Download the [ARM64 release ZIP](https://github.com/bigdoodah/mpc-dj/releases/download/v1.0.0/MPC-DJ-1.0.0-mpc-aarch64.zip).
-
 1. Unzip this archive. Copy only **VinylG2 - VST - MPC DJ** into **VST2 Plugins**
    at the root of your USB drive or the MPC's user storage. On the Key 37 G2,
    use USB if your SD slot is not reading.
@@ -199,10 +197,6 @@ include either add-in, their overlay, remote server, or input injection.
   the MPC only needs the plugin folder.
 
 ## Build and source
-
-Get the complete corresponding source, skin assets, and offline decoder source from the
-[MPC DJ v1.0.0 source archive](https://github.com/bigdoodah/mpc-dj/releases/download/v1.0.0/MPC-DJ-1.0.0-source.zip).
-The following paths are inside that archive.
 
 - `ZIG=/path/to/zig ./build_sc1000.sh` builds an AArch64 Linux VST2 shared
   object targeting glibc 2.17 with Zig 0.15.2. `python3 native/make_skin_m7g.py`
