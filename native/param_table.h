@@ -1,0 +1,283 @@
+/* Generated from params.json. Do not edit manually. */
+#pragma once
+#define VS_PARAM_COUNT 182
+typedef struct {const char*key; const char*name; float minval,maxval,defval,default_norm; const char* const *choices; int nchoices,is_text,integer,momentary,automatable;} vs_param;
+static const char*const CHOICES_1[]={"Manual", "Baby", "Forward", "Chirp", "Transform", "Flare", "Crab", "Tear"};
+static const char*const CHOICES_2[]={"Off", "On"};
+static const char*const CHOICES_3[]={"33", "45", "78"};
+static const char*const CHOICES_5[]={"Off", "On"};
+static const char*const CHOICES_8[]={"Sharp", "Smooth"};
+static const char*const CHOICES_9[]={"Off", "On"};
+static const char*const CHOICES_11[]={"Off", "On"};
+static const char*const CHOICES_13[]={"Samples", "Internal", "Removable", "Recent"};
+static const char*const CHOICES_24[]={"Off", "On"};
+static const char*const CHOICES_25[]={"Off", "On"};
+static const char*const CHOICES_26[]={"Off", "On"};
+static const char*const CHOICES_27[]={"Off", "On"};
+static const char*const CHOICES_28[]={"Off", "On"};
+static const char*const CHOICES_29[]={"8", "16"};
+static const char*const CHOICES_30[]={"Off", "On"};
+static const char*const CHOICES_33[]={"Off", "On"};
+static const char*const CHOICES_34[]={"Off", "On"};
+static const char*const CHOICES_36[]={"Off", "On"};
+static const char*const CHOICES_37[]={"Off", "On"};
+static const char*const CHOICES_38[]={"Off", "On"};
+static const char*const CHOICES_40[]={"Off", "On"};
+static const char*const CHOICES_41[]={"Off", "On"};
+static const char*const CHOICES_42[]={"Off", "On"};
+static const char*const CHOICES_43[]={"Off", "On"};
+static const char*const CHOICES_44[]={"Off", "On"};
+static const char*const CHOICES_45[]={"Off", "On"};
+static const char*const CHOICES_74[]={"Off", "On"};
+static const char*const CHOICES_75[]={"Off", "On"};
+static const char*const CHOICES_76[]={"Off", "On"};
+static const char*const CHOICES_77[]={"Off", "On"};
+static const char*const CHOICES_78[]={"Off", "On"};
+static const char*const CHOICES_79[]={"Off", "On"};
+static const char*const CHOICES_80[]={"Off", "On"};
+static const char*const CHOICES_81[]={"Off", "On"};
+static const char*const CHOICES_82[]={"Off", "On"};
+static const char*const CHOICES_83[]={"Off", "On"};
+static const char*const CHOICES_84[]={"Off", "On"};
+static const char*const CHOICES_85[]={"Off", "On"};
+static const char*const CHOICES_86[]={"Off", "On"};
+static const char*const CHOICES_87[]={"Off", "On"};
+static const char*const CHOICES_88[]={"Off", "On"};
+static const char*const CHOICES_90[]={"Off", "On"};
+static const char*const CHOICES_91[]={"Off", "On"};
+static const char*const CHOICES_92[]={"Off", "On"};
+static const char*const CHOICES_93[]={"Off", "On"};
+static const char*const CHOICES_94[]={"Off", "On"};
+static const char*const CHOICES_95[]={"Off", "On"};
+static const char*const CHOICES_96[]={"Scratch", "Crossfader"};
+static const char*const CHOICES_97[]={"Manual", "Baby", "Forward", "Chirp", "Transform", "Flare", "Crab", "Tear", "Stab", "Reverse Stab", "2Click Flare", "Orbit", "Boomerang", "Scribble"};
+static const char*const CHOICES_98[]={"Off", "On"};
+static const char*const CHOICES_99[]={"Off", "On"};
+static const char*const CHOICES_100[]={"Off", "On"};
+static const char*const CHOICES_101[]={"Off", "On"};
+static const char*const CHOICES_102[]={"Off", "On"};
+static const char*const CHOICES_103[]={"Off", "On"};
+static const char*const CHOICES_104[]={"Off", "On"};
+static const char*const CHOICES_105[]={"Off", "On"};
+static const char*const CHOICES_106[]={"Off", "On"};
+static const char*const CHOICES_107[]={"Off", "On"};
+static const char*const CHOICES_108[]={"Off", "On"};
+static const char*const CHOICES_109[]={"Off", "On"};
+static const char*const CHOICES_110[]={"Off", "On"};
+static const char*const CHOICES_111[]={"Off", "On"};
+static const char*const CHOICES_112[]={"Off", "On"};
+static const char*const CHOICES_113[]={"Off", "On"};
+static const char*const CHOICES_114[]={"Off", "On"};
+static const char*const CHOICES_115[]={"Off", "On"};
+static const char*const CHOICES_116[]={"Off", "On"};
+static const char*const CHOICES_119[]={"Off", "On"};
+static const char*const CHOICES_120[]={"Off", "On"};
+static const char*const CHOICES_121[]={"Off", "On"};
+static const char*const CHOICES_139[]={"Off", "On"};
+static const char*const CHOICES_140[]={"Off", "On"};
+static const char*const CHOICES_141[]={"Off", "On"};
+static const char*const CHOICES_142[]={"Off", "On"};
+static const char*const CHOICES_145[]={"Off", "On"};
+static const char*const CHOICES_146[]={"Off", "On"};
+static const char*const CHOICES_147[]={"Off", "On"};
+static const char*const CHOICES_148[]={"Off", "On"};
+static const char*const CHOICES_157[]={"Off", "On"};
+static const char*const CHOICES_161[]={"Off", "On"};
+static const char*const CHOICES_162[]={"Off", "On"};
+static const char*const CHOICES_163[]={"Off", "On"};
+static const char*const CHOICES_164[]={"1", "2", "3", "4"};
+static const char*const CHOICES_165[]={"Off", "On"};
+static const char*const CHOICES_166[]={"Off", "On"};
+static const char*const CHOICES_169[]={"Off", "On"};
+static const char*const CHOICES_171[]={"Profile 1", "Profile 2", "Profile 3", "Profile 4"};
+static const char*const CHOICES_172[]={"Jog", "Touch", "Crossfader", "Play", "Stop", "Cue 1", "Cue 2", "Cue 3", "Cue 4", "Cue"};
+static const char*const CHOICES_173[]={"Off", "On"};
+static const char*const CHOICES_174[]={"Off", "On"};
+static const char*const CHOICES_175[]={"Off", "On"};
+static const char*const CHOICES_176[]={"Off", "On"};
+static const char*const CHOICES_177[]={"Absolute Wrap", "Relative Twos", "Relative Offset", "Relative Sign", "Absolute Linear"};
+static const char*const CHOICES_179[]={"Normal", "Reverse"};
+static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
+ {"slot","Record Slot",1.0f,8.0f,1.0f,0.0f,NULL,0,0,1,0,1},
+ {"pattern","Scratch Pattern",0.0f,7.0f,0.0f,0.0f,CHOICES_1,8,0,1,0,1},
+ {"motor","Motor",0.0f,1.0f,0.0f,0.0f,CHOICES_2,2,0,1,0,1},
+ {"rpm","RPM",0.0f,2.0f,0.0f,0.0f,CHOICES_3,3,0,1,0,1},
+ {"pitch","Pitch Percent",-20.0f,20.0f,0.0f,0.5f,NULL,0,0,0,0,1},
+ {"touch","Grab Record",0.0f,1.0f,0.0f,0.0f,CHOICES_5,2,0,1,0,1},
+ {"scratch","Scratch Velocity",-4.0f,4.0f,0.0f,0.5f,NULL,0,0,0,0,1},
+ {"fader","Crossfader",0.0f,100.0f,100.0f,1.0f,NULL,0,0,0,0,1},
+ {"curve","Fader Cut",0.0f,1.0f,0.0f,0.0f,CHOICES_8,2,0,1,0,1},
+ {"hamster","Reverse Fader",0.0f,1.0f,0.0f,0.0f,CHOICES_9,2,0,1,0,1},
+ {"tempo","Pattern BPM",40.0f,240.0f,100.0f,0.3f,NULL,0,0,0,0,1},
+ {"reset","Return To Cue",0.0f,1.0f,0.0f,0.0f,CHOICES_11,2,0,1,0,1},
+ {"platter","Finger Angle (Experimental)",0.0f,1.0f,0.5f,0.5f,NULL,0,0,0,0,1},
+ {"browse_source","Storage",0.0f,3.0f,0.0f,0.0f,CHOICES_13,4,0,1,0,1},
+ {"browse_path","Current Folder",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"browse_page","Page",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"browse_status","Load Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"browse_selected","Selected File",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"browse_row1","File 1",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"browse_row2","File 2",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"browse_row3","File 3",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"browse_row4","File 4",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"browse_row5","File 5",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"browse_row6","File 6",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"browse_up","Up Folder",0.0f,1.0f,0.0f,0.0f,CHOICES_24,2,0,1,1,0},
+ {"browse_open","Open Folder",0.0f,1.0f,0.0f,0.0f,CHOICES_25,2,0,1,1,0},
+ {"browse_prev","Prev Page",0.0f,1.0f,0.0f,0.0f,CHOICES_26,2,0,1,1,0},
+ {"browse_next","Next Page",0.0f,1.0f,0.0f,0.0f,CHOICES_27,2,0,1,1,0},
+ {"browse_load","Load To Slot",0.0f,1.0f,0.0f,0.0f,CHOICES_28,2,0,1,1,0},
+ {"pitch_range","Pitch Range",0.0f,1.0f,0.0f,0.0f,CHOICES_29,2,0,1,0,1},
+ {"pitch_reset","Reset Pitch",0.0f,1.0f,0.0f,0.0f,CHOICES_30,2,0,1,1,0},
+ {"loaded_name","Loaded File",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_number","Bank Number",1.0f,16.0f,1.0f,0.0f,NULL,0,0,1,0,1},
+ {"bank_save","Pack Bank",0.0f,1.0f,0.0f,0.0f,CHOICES_33,2,0,1,1,0},
+ {"bank_load","Load Bank",0.0f,1.0f,0.0f,0.0f,CHOICES_34,2,0,1,1,0},
+ {"bank_status","Bank Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"deck_play","Play Turntable",0.0f,1.0f,0.0f,0.0f,CHOICES_36,2,0,1,1,0},
+ {"deck_stop","Stop Turntable",0.0f,1.0f,0.0f,0.0f,CHOICES_37,2,0,1,1,0},
+ {"test_tap","Touch Test",0.0f,1.0f,0.0f,0.0f,CHOICES_38,2,0,1,1,0},
+ {"test_count","Touch Count",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"browse_pick1","Select File 1",0.0f,1.0f,0.0f,0.0f,CHOICES_40,2,0,1,1,0},
+ {"browse_pick2","Select File 2",0.0f,1.0f,0.0f,0.0f,CHOICES_41,2,0,1,1,0},
+ {"browse_pick3","Select File 3",0.0f,1.0f,0.0f,0.0f,CHOICES_42,2,0,1,1,0},
+ {"browse_pick4","Select File 4",0.0f,1.0f,0.0f,0.0f,CHOICES_43,2,0,1,1,0},
+ {"browse_pick5","Select File 5",0.0f,1.0f,0.0f,0.0f,CHOICES_44,2,0,1,1,0},
+ {"browse_pick6","Select File 6",0.0f,1.0f,0.0f,0.0f,CHOICES_45,2,0,1,1,0},
+ {"spin_phase","Platter Spin",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_scrub","Waveform Scrub",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,1},
+ {"touch_x","Vinyl Touch X",0.0f,1.0f,0.5f,0.5f,NULL,0,0,0,0,0},
+ {"touch_y","Vinyl Touch Y",0.0f,1.0f,0.5f,0.5f,NULL,0,0,0,0,0},
+ {"wave_bin_00","Wave 01",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_01","Wave 02",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_02","Wave 03",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_03","Wave 04",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_04","Wave 05",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_05","Wave 06",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_06","Wave 07",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_07","Wave 08",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_08","Wave 09",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_09","Wave 10",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_10","Wave 11",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_11","Wave 12",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_12","Wave 13",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_13","Wave 14",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_14","Wave 15",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_15","Wave 16",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_16","Wave 17",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_17","Wave 18",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_18","Wave 19",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_19","Wave 20",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_20","Wave 21",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_21","Wave 22",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_22","Wave 23",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"wave_bin_23","Wave 24",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"pattern_tap0","Pattern Tap 0",0.0f,1.0f,0.0f,0.0f,CHOICES_74,2,0,1,1,0},
+ {"pattern_tap1","Pattern Tap 1",0.0f,1.0f,0.0f,0.0f,CHOICES_75,2,0,1,1,0},
+ {"pattern_tap2","Pattern Tap 2",0.0f,1.0f,0.0f,0.0f,CHOICES_76,2,0,1,1,0},
+ {"pattern_tap3","Pattern Tap 3",0.0f,1.0f,0.0f,0.0f,CHOICES_77,2,0,1,1,0},
+ {"pattern_tap4","Pattern Tap 4",0.0f,1.0f,0.0f,0.0f,CHOICES_78,2,0,1,1,0},
+ {"pattern_tap5","Pattern Tap 5",0.0f,1.0f,0.0f,0.0f,CHOICES_79,2,0,1,1,0},
+ {"pattern_tap6","Pattern Tap 6",0.0f,1.0f,0.0f,0.0f,CHOICES_80,2,0,1,1,0},
+ {"pattern_tap7","Pattern Tap 7",0.0f,1.0f,0.0f,0.0f,CHOICES_81,2,0,1,1,0},
+ {"set_cue","Set Cue",0.0f,1.0f,0.0f,0.0f,CHOICES_82,2,0,1,1,0},
+ {"hold_cue","Hold Cue",0.0f,1.0f,0.0f,0.0f,CHOICES_83,2,0,1,0,1},
+ {"hot_store","Hot Store",0.0f,1.0f,0.0f,0.0f,CHOICES_84,2,0,1,0,0},
+ {"hot_cue1","Hot Cue 1",0.0f,1.0f,0.0f,0.0f,CHOICES_85,2,0,1,1,0},
+ {"hot_cue2","Hot Cue 2",0.0f,1.0f,0.0f,0.0f,CHOICES_86,2,0,1,1,0},
+ {"hot_cue3","Hot Cue 3",0.0f,1.0f,0.0f,0.0f,CHOICES_87,2,0,1,1,0},
+ {"hot_cue4","Hot Cue 4",0.0f,1.0f,0.0f,0.0f,CHOICES_88,2,0,1,1,0},
+ {"cue_info","Cue Points",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"browse_quick1","Quick 1",0.0f,1.0f,0.0f,0.0f,CHOICES_90,2,0,1,1,0},
+ {"browse_quick2","Quick 2",0.0f,1.0f,0.0f,0.0f,CHOICES_91,2,0,1,1,0},
+ {"browse_quick3","Quick 3",0.0f,1.0f,0.0f,0.0f,CHOICES_92,2,0,1,1,0},
+ {"browse_quick4","Quick 4",0.0f,1.0f,0.0f,0.0f,CHOICES_93,2,0,1,1,0},
+ {"browse_quick5","Quick 5",0.0f,1.0f,0.0f,0.0f,CHOICES_94,2,0,1,1,0},
+ {"browse_quick6","Quick 6",0.0f,1.0f,0.0f,0.0f,CHOICES_95,2,0,1,1,0},
+ {"modwheel_mode","Mod Wheel Assignment",0.0f,1.0f,0.0f,0.0f,CHOICES_96,2,0,1,0,1},
+ {"pattern_ext","Extended Scratch Technique",0.0f,13.0f,0.0f,0.0f,CHOICES_97,14,0,1,0,1},
+ {"pattern_hold1","Hold 01",0.0f,1.0f,0.0f,0.0f,CHOICES_98,2,0,1,0,0},
+ {"pattern_hold2","Hold 02",0.0f,1.0f,0.0f,0.0f,CHOICES_99,2,0,1,0,0},
+ {"pattern_hold3","Hold 03",0.0f,1.0f,0.0f,0.0f,CHOICES_100,2,0,1,0,0},
+ {"pattern_hold4","Hold 04",0.0f,1.0f,0.0f,0.0f,CHOICES_101,2,0,1,0,0},
+ {"pattern_hold5","Hold 05",0.0f,1.0f,0.0f,0.0f,CHOICES_102,2,0,1,0,0},
+ {"pattern_hold6","Hold 06",0.0f,1.0f,0.0f,0.0f,CHOICES_103,2,0,1,0,0},
+ {"pattern_hold7","Hold 07",0.0f,1.0f,0.0f,0.0f,CHOICES_104,2,0,1,0,0},
+ {"pattern_hold8","Hold 08",0.0f,1.0f,0.0f,0.0f,CHOICES_105,2,0,1,0,0},
+ {"pattern_hold9","Hold 09",0.0f,1.0f,0.0f,0.0f,CHOICES_106,2,0,1,0,0},
+ {"pattern_hold10","Hold 10",0.0f,1.0f,0.0f,0.0f,CHOICES_107,2,0,1,0,0},
+ {"pattern_hold11","Hold 11",0.0f,1.0f,0.0f,0.0f,CHOICES_108,2,0,1,0,0},
+ {"pattern_hold12","Hold 12",0.0f,1.0f,0.0f,0.0f,CHOICES_109,2,0,1,0,0},
+ {"pattern_hold13","Hold 13",0.0f,1.0f,0.0f,0.0f,CHOICES_110,2,0,1,0,0},
+ {"pattern_tap8","Pattern Tap 8",0.0f,1.0f,0.0f,0.0f,CHOICES_111,2,0,1,1,0},
+ {"pattern_tap9","Pattern Tap 9",0.0f,1.0f,0.0f,0.0f,CHOICES_112,2,0,1,1,0},
+ {"pattern_tap10","Pattern Tap 10",0.0f,1.0f,0.0f,0.0f,CHOICES_113,2,0,1,1,0},
+ {"pattern_tap11","Pattern Tap 11",0.0f,1.0f,0.0f,0.0f,CHOICES_114,2,0,1,1,0},
+ {"pattern_tap12","Pattern Tap 12",0.0f,1.0f,0.0f,0.0f,CHOICES_115,2,0,1,1,0},
+ {"pattern_tap13","Pattern Tap 13",0.0f,1.0f,0.0f,0.0f,CHOICES_116,2,0,1,1,0},
+ {"reserved_117","Reserved",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"cut_in","Fader Cut-In",0.5f,20.0f,3.5f,0.15384615384615385f,NULL,0,0,0,0,1},
+ {"bank_a_learn_start","Start MIDI Learn",0.0f,1.0f,0.0f,0.0f,CHOICES_119,2,0,1,1,0},
+ {"bank_a_learn_cancel","Cancel MIDI Learn",0.0f,1.0f,0.0f,0.0f,CHOICES_120,2,0,1,1,0},
+ {"bank_a_reset","Reset MIDI Map",0.0f,1.0f,0.0f,0.0f,CHOICES_121,2,0,1,1,0},
+ {"bank_a_status","Bank A MIDI Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note01","Bank A Note 01",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note02","Bank A Note 02",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note03","Bank A Note 03",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note04","Bank A Note 04",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note05","Bank A Note 05",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note06","Bank A Note 06",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note07","Bank A Note 07",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note08","Bank A Note 08",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note09","Bank A Note 09",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note10","Bank A Note 10",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note11","Bank A Note 11",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note12","Bank A Note 12",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note13","Bank A Note 13",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note14","Bank A Note 14",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note15","Bank A Note 15",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_a_note16","Bank A Note 16",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"cut_pad","Bank A Cut",0.0f,1.0f,0.0f,0.0f,CHOICES_139,2,0,1,0,1},
+ {"cut_learn_start","Learn CUT (A14)",0.0f,1.0f,0.0f,0.0f,CHOICES_140,2,0,1,1,0},
+ {"cut_learn_cancel","Cancel CUT Learn",0.0f,1.0f,0.0f,0.0f,CHOICES_141,2,0,1,1,0},
+ {"cut_learn_reset","Reset CUT Note",0.0f,1.0f,0.0f,0.0f,CHOICES_142,2,0,1,1,0},
+ {"cut_learn_status","CUT MIDI Assignment",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"midi_cut_last","Last MIDI Note",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"browse_audition","Audition",0.0f,1.0f,0.0f,0.0f,CHOICES_145,2,0,1,1,0},
+ {"browse_audition_stop","Stop Audition",0.0f,1.0f,0.0f,0.0f,CHOICES_146,2,0,1,1,0},
+ {"browse_pin","Pin Folder",0.0f,1.0f,0.0f,0.0f,CHOICES_147,2,0,1,1,0},
+ {"browse_favorite","Open Favorite",0.0f,1.0f,0.0f,0.0f,CHOICES_148,2,0,1,1,0},
+ {"browse_cursor","Scroll Files",1.0f,256.0f,1.0f,0.0f,NULL,0,0,1,0,0},
+ {"browse_crumb","Places Path",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"sample_position","Sample Position",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,1},
+ {"hot_midi1","Cue 1 MIDI Note",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"hot_midi2","Cue 2 MIDI Note",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"hot_midi3","Cue 3 MIDI Note",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"hot_midi4","Cue 4 MIDI Note",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"auto_scratch_start","Scratch Start",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,1},
+ {"auto_scratch_motor","Scratch Motor",0.0f,1.0f,0.0f,0.0f,CHOICES_157,2,0,1,0,1},
+ {"auto_scratch_rate","Scratch Speed",-6.0f,6.0f,0.0f,0.5f,NULL,0,0,0,0,1},
+ {"auto_scratch_lift","Scratch Flick",-6.0f,6.0f,0.0f,0.5f,NULL,0,0,0,0,1},
+ {"auto_scratch_fader","Scratch Cut",0.0f,100.0f,100.0f,1.0f,NULL,0,0,0,0,1},
+ {"auto_scratch_grab","Scratch Grab",0.0f,1.0f,0.0f,0.0f,CHOICES_161,2,0,1,0,1},
+ {"take_arm","Arm Scratch Take",0.0f,1.0f,0.0f,0.0f,CHOICES_162,2,0,1,1,0},
+ {"take_end","End Scratch Take",0.0f,1.0f,0.0f,0.0f,CHOICES_163,2,0,1,1,0},
+ {"take_slot","Scratch Take",0.0f,3.0f,0.0f,0.0f,CHOICES_164,4,0,1,0,0},
+ {"take_preview","Preview Take",0.0f,1.0f,0.0f,0.0f,CHOICES_165,2,0,1,1,0},
+ {"take_learn","Learn Take Pad",0.0f,1.0f,0.0f,0.0f,CHOICES_166,2,0,1,1,0},
+ {"take_status","Take Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"take_info","Take Info",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"take_export","Export Take WAV",0.0f,1.0f,0.0f,0.0f,CHOICES_169,2,0,1,1,0},
+ {"take_export_status","WAV Export Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"dj_profile","DJ Profile",0.0f,3.0f,0.0f,0.0f,CHOICES_171,4,0,1,0,0},
+ {"dj_target","DJ Target",0.0f,9.0f,0.0f,0.0f,CHOICES_172,10,0,1,0,0},
+ {"dj_learn","DJ Learn",0.0f,1.0f,0.0f,0.0f,CHOICES_173,2,0,1,1,0},
+ {"dj_clear","DJ Clear",0.0f,1.0f,0.0f,0.0f,CHOICES_174,2,0,1,1,0},
+ {"dj_save","DJ Save",0.0f,1.0f,0.0f,0.0f,CHOICES_175,2,0,1,1,0},
+ {"dj_cancel","DJ Cancel",0.0f,1.0f,0.0f,0.0f,CHOICES_176,2,0,1,1,0},
+ {"dj_mode","Jog Format",0.0f,4.0f,0.0f,0.0f,CHOICES_177,5,0,1,0,0},
+ {"dj_sensitivity","Jog Sensitivity",0.125f,8.0f,1.0f,0.1111111111111111f,NULL,0,0,0,0,0},
+ {"dj_invert","Jog Direction",0.0f,1.0f,0.0f,0.0f,CHOICES_179,2,0,1,0,0},
+ {"dj_status","Learn Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"dj_binding","Assignment",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0}
+};

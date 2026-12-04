@@ -1,0 +1,23 @@
+#ifndef VS_SCRATCH_MIDI_H
+#define VS_SCRATCH_MIDI_H
+#include <pthread.h>
+#include <stdatomic.h>
+#include <stdint.h>
+#define VS_MIDI_Q 512u
+enum {
+    VS_CC_START_HI=102,VS_CC_START_LO,VS_CC_RATE_HI,VS_CC_RATE_LO,
+    VS_CC_LIFT_HI,VS_CC_LIFT_LO,VS_CC_GRAB,VS_CC_MOTOR,VS_CC_FADER,
+    VS_CC_PLAY,VS_CC_STOP,VS_CC_CUE,VS_CC_HOT1,VS_CC_HOT2,VS_CC_HOT3,VS_CC_HOT4
+};
+typedef struct {
+    pthread_t worker;
+    _Atomic unsigned head, tail;
+    _Atomic int stop, ready, overflow;
+    int started;
+    uint8_t queue[VS_MIDI_Q][2];
+} VSMidiOut;
+void vs_midi_start(VSMidiOut*);
+void vs_midi_stop(VSMidiOut*);
+/* Producers are serialized by the existing VST control mutex. */
+int vs_midi_out(VSMidiOut*,const uint8_t*,unsigned);
+#endif

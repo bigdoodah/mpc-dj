@@ -1,0 +1,1071 @@
+/* Vinyl Scratch G2 - small independent VST2-to-engine bridge.
+ * Experimental fallback build for MPC Live III / Gen2, not Akai-tested.
+ * License: MIT (see project LICENSE).
+ */
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE 1
+#endif
+#include <stdint.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <math.h>
+#include <dlfcn.h>
+#include <pthread.h>
+#include <stdatomic.h>
+#include <time.h>
+#include "engine.h"
+#include "param_table.h"
+#include "vs_project_state.h"
+#include "sc1000/platter.h"
+#include "sc1000/automation.h"
+#include "sc1000/phrases.h"
+#include "scratch_midi.h"
+#include "raw_touch.h"
+#include "dj_mapping.h"
+extern int vs_dj_grab(void*);
+extern void vs_dj_delta(void*,double);
+extern void vs_dj_release(void*,int);
+extern void vs_dj_fader(void*,double);
+enum {
+    DJP_PROFILE=171,DJP_TARGET,DJP_LEARN,DJP_CLEAR,DJP_SAVE,DJP_CANCEL,
+    DJP_MODE,DJP_SENSITIVITY,DJP_INVERT,DJP_STATUS,DJP_BINDING
+};
+_Static_assert(DJP_BINDING+1==VS_PARAM_COUNT,"DJ parameter indexes changed");
+
+#define VS_RAW_NAME "MPC DJ"
+void vs_raw_platter(void*,int,double,double,double);
+
+typedef struct AEffect AEffect;
+typedef intptr_t (*audioMasterCallback)(AEffect*,int32_t,int32_t,intptr_t,void*,float);
+struct AEffect {
+    int32_t magic;
+    intptr_t (*dispatcher)(AEffect*,int32_t,int32_t,intptr_t,void*,float);
+    void (*process)(AEffect*,float**,float**,int32_t);
+    void (*setParameter)(AEffect*,int32_t,float);
+    float (*getParameter)(AEffect*,int32_t);
+    int32_t numPrograms,numParams,numInputs,numOutputs,flags;
+    intptr_t resvd1,resvd2;
+    int32_t initialDelay,realQualities,offQualities;
+    float ioRatio;
+    void *object,*user;
+    int32_t uniqueID,version;
+    void (*processReplacing)(AEffect*,float**,float**,int32_t);
+    void (*processDoubleReplacing)(AEffect*,double**,double**,int32_t);
+    char future[56];
+};
+typedef struct { int offset; unsigned char data[3]; } vs_midi_event;
+typedef struct {
+    mpc_engine_t const *api;
+    void *deck;
+    pthread_mutex_t lock;
+    audioMasterCallback master;
+    AEffect *fx;
+    VSRawReader raw;
+    VSMidiOut midi_out;
+    float midi_lane[VS_AUTO_COUNT];
+    unsigned midi_high[3],midi_start_parts;
+    int midi_held;
+    DJMap dj[DJ_PROFILES], dj_writes[DJ_PROFILES];
+    char dj_path[DJ_PROFILES][4096];
+    unsigned dj_pending,dj_revision;
+    int dj_slot,dj_target,dj_learn,dj_touch,dj_fader_dirty;
+    uint64_t dj_deadline;
+    char dj_status[24];
+    pthread_t display_thread;
+    _Atomic int display_stop;
+    int display_started;
+    float values[VS_PARAM_COUNT];
+    float auto_lane[VS_AUTO_COUNT],auto_echo[VS_AUTO_COUNT];
+    uint64_t auto_frames,auto_echo_until[VS_AUTO_COUNT],auto_rate_at,auto_fader_at;
+    unsigned auto_dirty;
+    unsigned long long auto_grab;
+    int auto_writing,auto_tail;
+    int sample_rate;
+    int block_size;
+    vs_midi_event events[256];
+    int event_count;
+    int refresh_pending;
+    int refresh_frames;
+    int refresh_repeats;
+    /* In the official MPC SDK, momentary controls reset AND notify their host.
+     * Defer the notification until after the host's setParameter callback;
+     * calling audioMasterAutomate reentrantly can trap the UI thread. */
+    _Atomic unsigned char pending_reset[VS_PARAM_COUNT];
+    _Atomic int pending_motor; /* -1 = no update, 0/1 = motor state */
+    _Atomic int pending_pattern; /* -1 = no change, otherwise legacy 0..7 */
+    int spin_frame, spin_elapsed; /* throttle display callbacks in audio-frame time */
+    _Atomic int expected_pattern_echo[2]; /* 1, 97: host may echo our UI indicator */
+    _Atomic uint64_t expected_pattern_echo_until[2];
+    unsigned char *phrase_chunk;
+    size_t phrase_cap;
+    vs_project_snapshot chunk; /* stable host-visible pointer for effGetChunk */
+} vs_instance;
+static _Thread_local vs_instance *auto_notify;
+static float clamp01(float v){return v<0?0:v>1?1:v;}
+static uint64_t mono_ms(void){
+    struct timespec t={0};
+    clock_gettime(CLOCK_MONOTONIC,&t);
+    return (uint64_t)t.tv_sec*1000ULL+(uint64_t)t.tv_nsec/1000000ULL;
+}
+static int echo_slot(int i){return i==1?0:(i==97?1:-1);}
+/* Host automation is an outbound DISPLAY update, not a user press. Its
+ * subsequent setParameter echo must not cancel the live scratch gate. */
+static void expect_host_echo(vs_instance *s,int i,float v){
+    int k=echo_slot(i);if(k<0)return;
+    atomic_store_explicit(&s->expected_pattern_echo_until[k],mono_ms()+350ULL,memory_order_relaxed);
+    atomic_store_explicit(&s->expected_pattern_echo[k],1+(int)lrintf(clamp01(v)*100000.f),memory_order_release);
+}
+static int consume_host_echo(vs_instance *s,int i,float v){
+    int k=echo_slot(i);if(k<0)return 0;
+    int expected=atomic_load_explicit(&s->expected_pattern_echo[k],memory_order_acquire);
+    if(expected<1 || expected!=1+(int)lrintf(clamp01(v)*100000.f))return 0;
+    if(mono_ms()>atomic_load_explicit(&s->expected_pattern_echo_until[k],memory_order_relaxed))return 0;
+    return atomic_compare_exchange_strong_explicit(&s->expected_pattern_echo[k],&expected,0,memory_order_acq_rel,memory_order_relaxed);
+}
+static const vs_param *param(int32_t i){return i>=0&&i<VS_PARAM_COUNT?&VS_PARAMS[i]:NULL;}
+static vs_instance *instance(AEffect *fx){return fx?(vs_instance*)fx->object:NULL;}
+static void get_string_locked(vs_instance *s,const char*k,char*out,size_t n){
+    if(!s||!k||!out||n<2)return;
+    out[0]=0;
+    if(!s->api->get_param(s->deck,k,out,(int)n))out[0]=0;
+}
+extern float vs_record_phase(const void *deck);
+/* Address exact filmstrip frames regardless of host frame rounding. */
+static int phase_frame(float phase){
+    int frame=(int)lrintf(phase*VS_PLATTER_FRAMES);
+    return frame>=VS_PLATTER_FRAMES?0:frame;
+}
+static float frame_value(int frame){return (float)frame/(VS_PLATTER_FRAMES-1);}
+static DJMap *dj_active(vs_instance*s){return &s->dj[s->dj_slot];}
+static float dj_value(vs_instance*s,int i){
+    DJBinding*b=&dj_active(s)->b[DJ_JOG];
+    switch(i){
+    case DJP_PROFILE:return (float)s->dj_slot/(DJ_PROFILES-1);
+    case DJP_TARGET:return (float)s->dj_target/(DJ_COUNT-1);
+    case DJP_MODE:return (float)(b->enabled?dj_mode(b):b->mode)/(DJ_MODES-1);
+    case DJP_SENSITIVITY:return clamp01((float)(b->scale-.125)/7.875f);
+    case DJP_INVERT:return (float)b->invert;
+    default:return 0.f;
+    }
+}
+static void dj_status(vs_instance*s,const char*text){
+    snprintf(s->dj_status,sizeof s->dj_status,"%s",text);
+    s->dj_revision++;
+    s->refresh_pending=1;
+    s->refresh_repeats=3;
+}
+static void dj_abort(vs_instance*s){
+    vs_dj_release(s->deck,0);
+    s->dj_touch=0;
+    s->dj_deadline=0;
+    dj_reset(dj_active(s));
+}
+static void dj_param(vs_instance*s,int i,float v){
+    DJMap*m=dj_active(s);
+    DJBinding*b=&m->b[DJ_JOG];
+    int next=s->dj_slot;
+    if(i==DJP_PROFILE)next=(int)lrintf(v*(DJ_PROFILES-1));
+    if(i==DJP_PROFILE&&next!=s->dj_slot){
+        dj_abort(s);s->dj_slot=next;dj_reset(dj_active(s));s->dj_learn=0;
+        dj_status(s,"Profile selected");
+    }else if(i==DJP_TARGET){
+        next=(int)lrintf(v*(DJ_COUNT-1));
+        if(next!=s->dj_target){s->dj_target=next;s->dj_learn=0;dj_status(s,"Control selected");}
+    }else if(i==DJP_MODE){
+        next=(int)lrintf(v*(DJ_MODES-1));
+        if(b->enabled&&b->type==DJ_BEND&&next!=DJ_LINEAR)next=DJ_ABS;
+        if(next!=b->mode){
+            dj_abort(s);b->mode=next;dj_status(s,"Format changed");
+        }
+    }else if(i==DJP_SENSITIVITY){
+        const double scale=.125+7.875*v;
+        if(fabs(b->scale-scale)>.00001){b->scale=scale;dj_status(s,"Sensitivity changed");}
+    }else if(i==DJP_INVERT){
+        next=v>.5f;
+        if(b->invert!=next){
+            dj_abort(s);b->invert=next;dj_status(s,"Direction changed");
+        }
+    }else if(v>.5f && i>=DJP_LEARN&&i<=DJP_CANCEL){
+        atomic_store_explicit(&s->pending_reset[i],1,memory_order_release);
+        if(i==DJP_LEARN){
+            dj_abort(s);s->dj_learn=1;dj_status(s,"Move / press control");
+        }else if(i==DJP_CLEAR){
+            dj_abort(s);s->dj_learn=0;m->b[s->dj_target].enabled=0;
+            dj_status(s,"Assignment cleared");
+        }else if(i==DJP_CANCEL){
+            s->dj_learn=0;dj_status(s,"Learn cancelled");
+        }else{
+            s->dj_learn=0;
+            s->dj_writes[s->dj_slot]=*m;
+            s->dj_pending|=1u<<s->dj_slot;
+            dj_status(s,"Saving profile...");
+        }
+    }
+}
+static void dj_display(vs_instance*s,int i,char*out,size_t n){
+    const DJBinding*b=&dj_active(s)->b[s->dj_target];
+    if(i==DJP_STATUS)snprintf(out,n,"%s",s->dj_status);
+    else if(i==DJP_BINDING){
+        if(!b->enabled)snprintf(out,n,"Not assigned");
+        else if(b->type==DJ_BEND)snprintf(out,n,"CH %d / Pitch bend",b->channel);
+        else snprintf(out,n,"CH %d / %s %d",b->channel,b->type==DJ_CC?"CC":"Note",b->number);
+    }else if(i==DJP_SENSITIVITY)snprintf(out,n,"%.2fx",dj_active(s)->b[DJ_JOG].scale);
+    else if(VS_PARAMS[i].nchoices){
+        int idx=(int)lrintf(dj_value(s,i)*(VS_PARAMS[i].nchoices-1));
+        snprintf(out,n,"%s",VS_PARAMS[i].choices[idx]);
+    }else out[0]=0;
+}
+static float engine_value_locked(vs_instance *s,int32_t i){
+    const vs_param *p=param(i);if(!p)return 0.f;
+    if(i>=DJP_PROFILE)return dj_value(s,i);
+    if(i>=VS_AUTO_FIRST&&i<VS_AUTO_FIRST+VS_AUTO_COUNT)return s->auto_lane[i-VS_AUTO_FIRST];
+    if(i==46)return frame_value(phase_frame(vs_record_phase(s->deck)));
+    if(p->momentary)return 0.f;
+    if(p->is_text){
+        if(!strncmp(p->key,"browse_row",10)){
+            char k[64],v[32];snprintf(k,sizeof(k),"%s_on",p->key);get_string_locked(s,k,v,sizeof(v));
+            return atof(v)>.5?1.f:0.f;
+        }
+        return 0.f;
+    }
+    char buf[128];get_string_locked(s,p->key,buf,sizeof(buf));
+    if(!buf[0])return clamp01((p->defval-p->minval)/(p->maxval-p->minval ? p->maxval-p->minval:1));
+    if(p->nchoices){
+        for(int j=0;j<p->nchoices;j++)if(!strcmp(buf,p->choices[j]))return p->nchoices==1?0.f:(float)j/(p->nchoices-1);
+        /* Some engine enum readouts use numeric labels. */
+        return 0.f;
+    }
+    float denom=p->maxval-p->minval;
+    return denom>0?clamp01(((float)atof(buf)-p->minval)/denom):0.f;
+}
+static void capture_command(vs_instance*s,int cc,int armed_cue){
+    const uint8_t message[]={(uint8_t)cc,armed_cue?126:127};
+    (void)vs_midi_out(&s->midi_out,message,1);
+}
+static void set_float(AEffect *fx,int32_t i,float v){
+    vs_instance *s=instance(fx);const vs_param *p=param(i);if(!s||!p)return;
+    if(!isfinite(v))return;
+    v=clamp01(v);
+    if(i>=DJP_PROFILE){
+        if(auto_notify==s)return;
+        pthread_mutex_lock(&s->lock);dj_param(s,i,v);pthread_mutex_unlock(&s->lock);return;
+    }
+    if(i==7&&auto_notify==s)return;
+    if(i>=VS_AUTO_FIRST&&i<VS_AUTO_FIRST+VS_AUTO_COUNT){
+        if(auto_notify==s)return;
+        const int k=i-VS_AUTO_FIRST;
+        pthread_mutex_lock(&s->lock);
+        if(!s->auto_writing && (s->auto_frames>=s->auto_echo_until[k] ||
+           fabsf(s->auto_echo[k]-v)>.00001f)){
+            s->auto_lane[k]=v;
+            s->auto_dirty|=VS_AUTO_BIT(k);
+        }
+        pthread_mutex_unlock(&s->lock);
+        return;
+    }
+    /* These are genuine read-only outputs for the native waveform/spinning
+     * display. A host automation echo must never be interpreted as a scratch. */
+    if(!strcmp(p->key,"spin_phase")||!strncmp(p->key,"wave_bin_",9)||!strcmp(p->key,"cue_info"))return;
+    char b[48];
+    if(p->is_text){
+        /* Browser row buttons are text readouts that can be tapped. */
+        if(!strncmp(p->key,"browse_row",10)){
+            pthread_mutex_lock(&s->lock);
+            s->api->set_param(s->deck,p->key,v>.5?"1":"0");
+            s->refresh_pending=1;
+            s->refresh_repeats=3;
+            pthread_mutex_unlock(&s->lock);
+        }
+        return;
+    }
+    if(p->nchoices){
+        int k=(int)lrintf(v*(p->nchoices-1));if(k<0)k=0;if(k>=p->nchoices)k=p->nchoices-1;
+        snprintf(b,sizeof(b),"%s",p->choices[k]);
+    }else{
+        float number=p->minval+v*(p->maxval-p->minval);
+        if(p->integer)snprintf(b,sizeof(b),"%.0f",number);
+        else snprintf(b,sizeof(b),"%.5f",number);
+    }
+    pthread_mutex_lock(&s->lock);
+    if((i==48||i==49) && s->raw.route.status &&
+       vs_rt_host(&s->raw.route,i-48,v,vs_rt_now(),vs_raw_platter,s->deck)){
+        pthread_mutex_unlock(&s->lock);
+        return;
+    }
+    /* Normalize fallback Y to the same upright screen convention as evdev.
+     * Keep the original host value intact for the raw mapping handshake. */
+    if(i==49 && (s->raw.route.invert_host_y==1 ||
+       (s->raw.route.invert_host_y<0&&s->raw.route.learned_y==2)))
+        snprintf(b,sizeof b,"%.5f",1.f-v);
+    /* The MPC host can echo our audioMasterAutomate readout updates back
+     * through setParameter(). The old code interpreted even the SAME value
+     * as a fresh technique-selection command, restarting the active technique from the cue and
+     * making responsive pattern pads sound dead after one gesture.
+     * Pattern selection is idempotent: do not mutate a running one-shot or phase
+     * when the requested pattern is already the engine's current pattern. */
+    if(consume_host_echo(s,i,v) ||
+       ((i==1 || i==97) && fabsf(v-engine_value_locked(s,i))<.0001f &&
+        !(i==1 && v<.0001f && engine_value_locked(s,97)>.55f))){
+        s->values[i]=v;
+        pthread_mutex_unlock(&s->lock);
+        return;
+    }
+    int pat_tap=-1;
+    if(!strncmp(p->key,"pattern_tap",11)){
+        char *end=NULL;
+        long k=strtol(p->key+11,&end,10);
+        if(end && !*end && k>=0 && k<=13) pat_tap=(int)k;
+    }
+    const int armed_cue=i>=85&&i<=88&&v>.5f&&engine_value_locked(s,84)>.5f;
+    s->api->set_param(s->deck,p->key,b);
+    int cc=-1;
+    if(v>.5f){
+        if(i==36)cc=VS_CC_PLAY;
+        if(i==37)cc=VS_CC_STOP;
+        if(i==11)cc=VS_CC_CUE;
+        if(i>=85&&i<=88)cc=VS_CC_HOT1+i-85;
+    }
+    if(cc>=0)capture_command(s,cc,armed_cue);
+    if(i==37&&v>.5f)dj_abort(s);
+    if(pat_tap>=0 && v>.5f && pat_tap<=7){
+        float newpat=engine_value_locked(s,1);
+        atomic_store_explicit(&s->pending_pattern,(int)lrintf(newpat*7.f),memory_order_release);
+    }
+    if(p->momentary && v>.5f){
+        /* Follow Scratchivision's proven pattern: press, spring back, then
+         * notify the MPC host on the next audio callback. A local reset alone
+         * is insufficient to reset the host's cached UI control state. */
+        s->api->set_param(s->deck,p->key,p->nchoices?p->choices[0]:"0");
+        s->values[i]=0.f;
+        atomic_store_explicit(&s->pending_reset[i],1,memory_order_release);
+        if(!strcmp(p->key,"deck_play")) atomic_store_explicit(&s->pending_motor,1,memory_order_release);
+        if(!strcmp(p->key,"deck_stop")) atomic_store_explicit(&s->pending_motor,0,memory_order_release);
+    }else s->values[i]=v;
+    /* Avoid rebuilding the entire GUI after each high-frequency scratch,
+     * crossfade or waveform drag. Only commands that change text/status
+     * require an extra display refresh. */
+    if((p->momentary && v>.5f && pat_tap<0 && strcmp(p->key,"reset") &&
+        strcmp(p->key,"deck_play") && strcmp(p->key,"deck_stop")) ||
+       !strcmp(p->key,"browse_source") ||
+       !strcmp(p->key,"slot") || !strcmp(p->key,"bank_number")){
+        s->refresh_pending=1;
+        s->refresh_repeats=3;
+    }
+    pthread_mutex_unlock(&s->lock);
+}
+static float get_float(AEffect *fx,int32_t i){
+    vs_instance *s=instance(fx);if(!s||!param(i))return 0.f;
+    pthread_mutex_lock(&s->lock);
+    float v=engine_value_locked(s,i);
+    pthread_mutex_unlock(&s->lock);
+    return v;
+}
+void vs_set_output_rate(void*,double);
+void vs_render_float(void*,float*,int);
+typedef struct { float values[VS_AUTO_COUNT]; unsigned mask; int begin,end; } VSAutoOut;
+static float norm_speed(double r){return clamp01((float)(.5+r/12.));}
+static void auto_emit(vs_instance*s,VSAutoOut*out,int k,float v){
+    s->auto_lane[k]=s->auto_echo[k]=out->values[k]=v;
+    s->auto_echo_until[k]=s->auto_frames+(uint64_t)s->sample_rate/12u;
+    out->mask|=VS_AUTO_BIT(k);
+}
+static VSAutoOut read_live_for_sequencer(vs_instance*s,const VSScratchState*q){
+    VSAutoOut out={0};
+    const float rate=norm_speed(q->rate),fader=clamp01((float)q->fader);
+    const uint64_t frame=s->auto_frames;
+    const unsigned cadence=(unsigned)s->sample_rate/60u;
+    if(q->held){
+        if(!s->auto_writing||q->grab!=s->auto_grab){
+            out.begin=!s->auto_writing;
+            s->auto_writing=1;
+            s->auto_tail=0;
+            s->auto_grab=q->grab;
+            /* Cache the exact sample cursor at the grab, not the moving
+             * cursor observed later at the end of this audio block. */
+            auto_emit(s,&out,VS_AUTO_START,clamp01((float)q->start));
+            auto_emit(s,&out,VS_AUTO_MOTOR,q->motor?1.f:0.f);
+            auto_emit(s,&out,VS_AUTO_RATE,rate);
+            auto_emit(s,&out,VS_AUTO_LIFT,.5f);
+            auto_emit(s,&out,VS_AUTO_FADER,fader);
+            auto_emit(s,&out,VS_AUTO_GRAB,1.f);
+            s->auto_rate_at=s->auto_fader_at=frame;
+        }else{
+            if(s->auto_lane[VS_AUTO_MOTOR]!=(q->motor?1.f:0.f))
+                auto_emit(s,&out,VS_AUTO_MOTOR,q->motor?1.f:0.f);
+            const float old=s->auto_lane[VS_AUTO_RATE];
+            const int edge=(rate==.5f && old!=.5f)||((rate-.5f)*(old-.5f)<0.f);
+            const uint64_t dt=frame-s->auto_rate_at;
+            if((dt>=cadence&&fabsf(rate-old)>.0008f)||
+               (edge&&dt>=cadence/2u&&fabsf(rate-old)>.0004f)){
+                auto_emit(s,&out,VS_AUTO_RATE,rate);
+                s->auto_rate_at=frame;
+            }
+            const float previous=s->auto_lane[VS_AUTO_FADER];
+            const int cut=(fader<=.01f)!=(previous<=.01f)||(fader>=.99f)!=(previous>=.99f);
+            if(fabsf(fader-previous)>.001f&&(frame-s->auto_fader_at>=cadence||cut)){
+                auto_emit(s,&out,VS_AUTO_FADER,fader);
+                s->auto_fader_at=frame;
+            }
+        }
+    }else if(s->auto_writing){
+        s->auto_writing=0;
+        s->auto_tail=q->carry;
+        out.end=1;
+        auto_emit(s,&out,VS_AUTO_LIFT,norm_speed(q->lift));
+        if(fabsf(fader-s->auto_lane[VS_AUTO_FADER])>.001f)
+            auto_emit(s,&out,VS_AUTO_FADER,fader);
+        auto_emit(s,&out,VS_AUTO_GRAB,0.f);
+    }else if(s->auto_tail){
+        s->auto_tail=q->carry;
+        if(fabsf(fader-s->auto_lane[VS_AUTO_FADER])>.001f &&
+           (frame-s->auto_fader_at>=cadence||fader<=.01f||fader>=.99f)){
+            auto_emit(s,&out,VS_AUTO_FADER,fader);
+            s->auto_fader_at=frame;
+        }
+    }
+    return out;
+}
+static void send_motion(vs_instance*s,const VSAutoOut*out){
+    if(!out->mask)return;
+    uint8_t data[22];unsigned n=0;
+    static const unsigned cc[]={VS_CC_START_HI,VS_CC_MOTOR,VS_CC_RATE_HI,
+                                VS_CC_LIFT_HI,VS_CC_FADER,VS_CC_GRAB};
+    for(int k=0;k<VS_AUTO_COUNT;k++)if(out->mask&VS_AUTO_BIT(k)){
+        const float v=out->values[k];
+        if(k==VS_AUTO_START||k==VS_AUTO_RATE||k==VS_AUTO_LIFT){
+            const unsigned limit=k==VS_AUTO_START?16383u:16382u; /* exact signed zero */
+            const unsigned q=(unsigned)lrintf(v*(float)limit);
+            data[n++]=cc[k];data[n++]=(uint8_t)(q>>7);
+            data[n++]=cc[k]+1;data[n++]=(uint8_t)(q&127);
+        }else{
+            data[n++]=cc[k];data[n++]=(uint8_t)lrintf(v*127.f);
+        }
+    }
+    (void)vs_midi_out(&s->midi_out,data,n/2);
+}
+static int receive_motion(vs_instance*s,const unsigned char*m){
+    const unsigned cc=m[1],v=m[2]&127u;
+    if(m[0]!=0xbf||cc<VS_CC_START_HI||cc>VS_CC_HOT4)return 0;
+    float *a=s->midi_lane;
+    if(cc<=VS_CC_LIFT_LO){
+        const unsigned k=(cc-VS_CC_START_HI)/2;
+        const unsigned lane=k==0?VS_AUTO_START:k==1?VS_AUTO_RATE:VS_AUTO_LIFT;
+        if((cc-VS_CC_START_HI)%2==0){
+            s->midi_high[k]=v;
+            if(k==0)s->midi_start_parts=1;
+        }else{
+            a[lane]=clamp01((float)(s->midi_high[k]*128+v)/(k==0?16383.f:16382.f));
+            if(k==0&&s->midi_start_parts==1)s->midi_start_parts=2;
+            if(k==1&&s->midi_held)vs_auto_apply(s->deck,a,VS_AUTO_BIT(VS_AUTO_RATE));
+        }
+    }else if(cc==VS_CC_GRAB){
+        if(v>=64){
+            if(s->midi_start_parts==2){
+                if(s->midi_held){a[VS_AUTO_GRAB]=0.f;a[VS_AUTO_LIFT]=.5f;
+                   vs_auto_apply(s->deck,a,VS_AUTO_BIT(VS_AUTO_GRAB));}
+                a[VS_AUTO_GRAB]=1.f;s->midi_held=1;
+                vs_auto_apply(s->deck,a,VS_AUTO_BIT(VS_AUTO_GRAB));
+            }
+            s->midi_start_parts=0;
+        }else{
+            a[VS_AUTO_GRAB]=0.f;s->midi_held=0;s->midi_start_parts=0;
+            vs_auto_apply(s->deck,a,VS_AUTO_BIT(VS_AUTO_GRAB));
+        }
+    }else if(cc==VS_CC_MOTOR){
+        a[VS_AUTO_MOTOR]=v>=64?1.f:0.f;
+        if(s->midi_held)vs_auto_apply(s->deck,a,VS_AUTO_BIT(VS_AUTO_MOTOR));
+    }else if(cc==VS_CC_FADER){
+        a[VS_AUTO_FADER]=(float)v/127.f;
+        vs_auto_apply(s->deck,a,VS_AUTO_BIT(VS_AUTO_FADER));
+    }else if(v>=64){
+        if(cc>=VS_CC_HOT1)s->api->set_param(s->deck,"hot_store",v==126?"On":"Off");
+        static const char*const commands[]={"deck_play","deck_stop","reset",
+            "hot_cue1","hot_cue2","hot_cue3","hot_cue4"};
+        s->api->set_param(s->deck,commands[cc-VS_CC_PLAY],"On");
+        if(cc==VS_CC_STOP){s->midi_held=0;s->midi_start_parts=0;dj_abort(s);}
+    }
+    return 1;
+}
+static int receive_dj(vs_instance*s,const unsigned char*m,uint64_t frame){
+    DJMap*map=dj_active(s);
+    if(s->dj_learn){
+        DJMessage q;
+        if(dj_message(m,&q)){
+            int a=s->dj_target;
+            if(!dj_kind_allowed(a,q.type))return 0;
+            if(a!=DJ_JOG&&a!=DJ_FADER&&!dj_down(&q)){
+                /* Do not mistake a release for the learning gesture, or
+                 * swallow a release from a different note already sounding. */
+                return 0;
+            }
+            int bound=dj_bind(map,a,&q);
+            if(bound==1){
+                if(a==DJ_JOG&&q.type==DJ_BEND&&map->b[a].mode!=DJ_LINEAR)
+                    map->b[a].mode=DJ_ABS;
+                s->dj_learn=0;dj_status(s,"Assigned / save profile");
+            }else if(!bound)dj_status(s,"Already assigned");
+            return 1; /* learning is not a performance trigger */
+        }
+    }
+    int action;double v;
+    if(!dj_decode(map,m,&action,&v))return 0;
+    if(action==DJ_TOUCH){
+        int down=v>0.;
+        if(down!=s->dj_touch){
+            s->dj_touch=down;s->dj_deadline=0;
+            if(down)vs_dj_grab(s->deck);else vs_dj_release(s->deck,1);
+        }
+    }else if(action==DJ_JOG){
+        if(v!=0.&&(!map->b[DJ_TOUCH].enabled||s->dj_touch)&&vs_dj_grab(s->deck)){
+            vs_dj_delta(s->deck,v);
+            if(!map->b[DJ_TOUCH].enabled)s->dj_deadline=frame+(uint64_t)(s->sample_rate*.048);
+        }
+    }else if(action==DJ_FADER){
+        vs_dj_fader(s->deck,v);s->dj_fader_dirty=1;
+    }else if(v>0.){
+        static const char*const keys[]={"deck_play","deck_stop","hot_cue1","hot_cue2","hot_cue3","hot_cue4","reset"};
+        static const int cc[]={VS_CC_PLAY,VS_CC_STOP,VS_CC_HOT1,VS_CC_HOT2,VS_CC_HOT3,VS_CC_HOT4,VS_CC_CUE};
+        const int k=action-DJ_PLAY;
+        int armed=action>=DJ_CUE1&&action<=DJ_CUE4&&engine_value_locked(s,84)>.5f;
+        if(action==DJ_STOP){
+            /* Must keep the Stop binding pressed until a real release. */
+            vs_dj_release(s->deck,0);s->dj_touch=0;s->dj_deadline=0;
+            map->b[DJ_JOG].previous=-1;
+        }
+        s->api->set_param(s->deck,keys[k],"On");
+        capture_command(s,cc[k],armed);
+        if(action==DJ_PLAY||action==DJ_STOP)
+            atomic_store_explicit(&s->pending_motor,action==DJ_PLAY,memory_order_release);
+    }
+    return 1;
+}
+static void render(AEffect *fx,float **input,float **output,int32_t frames){
+    (void)input;
+    vs_instance *s=instance(fx);if(!output||!output[0]||!output[1]||frames<=0)return;
+    if(!s){for(int32_t i=0;i<frames;i++)output[0][i]=output[1][i]=0;return;}
+    float block[256];int32_t pos=0;
+    pthread_mutex_lock(&s->lock);
+    if(s->raw.route.lift_at)
+        vs_rt_flush(&s->raw.route,vs_rt_now(),vs_raw_platter,s->deck);
+    if(s->auto_dirty){
+        vs_auto_apply(s->deck,s->auto_lane,s->auto_dirty);
+        s->auto_dirty=0;
+    }
+    int event_index=0;
+    while(pos<frames){
+        /* Replayed CC and pad events take effect at their host deltaFrames,
+         * instead of at the start of the whole process block. */
+        while(event_index<s->event_count && s->events[event_index].offset<=pos){
+            const unsigned char*m=s->events[event_index++].data;
+            if(!receive_motion(s,m)&&!receive_dj(s,m,s->auto_frames+pos))s->api->midi(s->deck,m,3);
+        }
+        uint64_t now=s->auto_frames+(uint64_t)pos;
+        if(s->dj_deadline&&now>=s->dj_deadline){vs_dj_release(s->deck,1);s->dj_deadline=0;}
+        int take=frames-pos>128?128:frames-pos;
+        if(s->dj_deadline&&s->dj_deadline-now<(uint64_t)take)take=(int)(s->dj_deadline-now);
+        if(event_index<s->event_count){
+            int delta=s->events[event_index].offset-pos;
+            if(delta>0&&delta<take)take=delta;
+        }
+        vs_render_float(s->deck,block,take);
+        for(int j=0;j<take;j++){
+            output[0][pos+j]=block[2*j];
+            output[1][pos+j]=block[2*j+1];
+        }
+        pos+=take;
+    }
+    /* Events beyond this buffer are preserved for the next call. */
+    int kept=0;
+    for(int i=event_index;i<s->event_count;i++){
+        vs_midi_event ev=s->events[i];ev.offset-=frames;
+        if(ev.offset<0)ev.offset=0;
+        s->events[kept++]=ev;
+    }
+    s->event_count=kept;
+    /* Send infrequent host redraw requests after control changes so value
+     * labels and asynchronous browser status have a chance to update. */
+    s->refresh_frames+=frames;
+    int ask=0;
+    if(s->refresh_pending && s->refresh_frames>=11025){
+        s->refresh_frames=0;
+        ask=1;
+        if(s->refresh_repeats>0)s->refresh_repeats--;
+        if(s->refresh_repeats==0)s->refresh_pending=0;
+    }
+    /* Publish the latest hand/transport phase on the audio clock. Publish updates
+     * on the same callback path as working MPC button acknowledgements,
+     * not from a thread that the host may ignore. No call under our lock. */
+    const int frame=phase_frame(vs_record_phase(s->deck));
+    const int pace=s->sample_rate>0?s->sample_rate:44100;
+    const int elapsed=s->spin_elapsed;
+    s->spin_elapsed=frames<pace-elapsed?elapsed+frames:pace;
+    int publish=-1, kick=0;
+    if(frame!=s->spin_frame &&
+       (s->spin_frame<0 || s->spin_elapsed>=pace/60)){
+        publish=frame;
+        kick=s->spin_frame>=0 && elapsed>=pace/5;
+        s->spin_frame=frame;
+        s->spin_elapsed=0;
+    }
+    s->auto_frames+=(uint64_t)frames;
+    VSScratchState scratch;
+    vs_auto_state(s->deck,&scratch);
+    VSAutoOut write=read_live_for_sequencer(s,&scratch);
+    float dj_fader=-1.f;
+    if(s->dj_fader_dirty){
+        float fader=clamp01((float)scratch.fader);
+        int cut=(fader<=.01f)!=(s->auto_lane[VS_AUTO_FADER]<=.01f)||
+                (fader>=.99f)!=(s->auto_lane[VS_AUTO_FADER]>=.99f);
+        if((write.mask&VS_AUTO_BIT(VS_AUTO_FADER))||cut||
+           s->auto_frames-s->auto_fader_at>=(uint64_t)s->sample_rate/60u){
+            if(!(write.mask&VS_AUTO_BIT(VS_AUTO_FADER))&&fabsf(fader-s->auto_lane[VS_AUTO_FADER])>.001f)
+                auto_emit(s,&write,VS_AUTO_FADER,fader);
+            s->auto_fader_at=s->auto_frames;s->dj_fader_dirty=0;dj_fader=fader;
+        }
+    }
+    const int midi_ready=atomic_load(&s->midi_out.ready)==1;
+    if(midi_ready)send_motion(s,&write);
+    pthread_mutex_unlock(&s->lock);
+    if(s->master){
+        if(write.mask&&!midi_ready){
+            /* Publish grab last, so seek/motor/speed are already known if
+             * the host recognizes recording of external VST2 automation. */
+            vs_instance *previous=auto_notify;auto_notify=s;
+            if(write.begin)for(int k=0;k<VS_AUTO_COUNT;k++)
+                s->master(fx,43,VS_AUTO_FIRST+k,0,NULL,0.f); /* audioMasterBeginEdit */
+            for(int k=0;k<VS_AUTO_COUNT;k++)
+                if(write.mask&VS_AUTO_BIT(k))
+                    s->master(fx,0,VS_AUTO_FIRST+k,0,NULL,write.values[k]);
+            if(write.end)for(int k=0;k<VS_AUTO_COUNT;k++)
+                s->master(fx,44,VS_AUTO_FIRST+k,0,NULL,0.f); /* audioMasterEndEdit */
+            auto_notify=previous;
+        }
+        /* Corresponds to SDK notifyHostParameterChanged() after resetting a
+         * trigger. Never call into the MPC host with our audio mutex held. */
+        for(int i=0;i<VS_PARAM_COUNT;i++){
+            if(atomic_exchange_explicit(&s->pending_reset[i],0,memory_order_acq_rel))
+                s->master(fx,0,i,0,NULL,0.f); /* audioMasterAutomate */
+        }
+        int motor=atomic_exchange_explicit(&s->pending_motor,-1,memory_order_acq_rel);
+        if(motor>=0)s->master(fx,0,2,0,NULL,(float)motor);
+        int pat=atomic_exchange_explicit(&s->pending_pattern,-1,memory_order_acq_rel);
+        if(pat>=0){float pv=(float)pat/7.f;expect_host_echo(s,1,pv);s->master(fx,0,1,0,NULL,pv);}
+        if(dj_fader>=0.f){
+            vs_instance*previous=auto_notify;auto_notify=s;
+            s->master(fx,0,7,0,NULL,dj_fader);
+            auto_notify=previous;
+        }
+        if(publish>=0)s->master(fx,0,46,0,NULL,frame_value(publish));
+        if(ask||kick)s->master(fx,42,0,0,NULL,0.f);
+    }
+}
+static void process(AEffect *fx,float **in,float **out,int32_t n){render(fx,in,out,n);}
+
+/* Low-rate browser/status notifications, separate from audio-timed
+ * platter publishing. Get a consistent snapshot, then release the lock
+ * before calling the host. */
+/* File IO runs after releasing the render mutex. */
+static void dj_flush(vs_instance*s){
+    for(int slot=0;slot<DJ_PROFILES;slot++){
+        unsigned bit=1u<<slot;DJMap profile;
+        pthread_mutex_lock(&s->lock);
+        int pending=(s->dj_pending&bit)!=0;
+        if(pending){s->dj_pending&=~bit;profile=s->dj_writes[slot];}
+        pthread_mutex_unlock(&s->lock);
+        if(!pending)continue;
+        int saved=dj_save(&profile,s->dj_path[slot]);
+        pthread_mutex_lock(&s->lock);
+        if(s->dj_slot==slot&&!strcmp(s->dj_status,"Saving profile..."))
+            dj_status(s,saved?"Profile saved":"Profile save failed");
+        pthread_mutex_unlock(&s->lock);
+    }
+}
+static void *vs_display_worker(void *arg){
+    vs_instance *s=(vs_instance*)arg;
+    float old_pattern=-1.f,old_hot_store=-1.f,old_extended=-1.f;
+    unsigned old_revision=UINT32_MAX,old_browser_revision=UINT32_MAX;
+    int old_raw=-1;
+    char old_cue_info[64]={0},old_take[128]={0};unsigned old_midi_rev=UINT32_MAX;
+    unsigned old_cut_rev=UINT32_MAX,old_dj_rev=UINT32_MAX;
+    const struct timespec sleep_for={0,24000000};
+    while(!atomic_load_explicit(&s->display_stop,memory_order_acquire)){
+        nanosleep(&sleep_for,NULL);
+        if(atomic_load_explicit(&s->display_stop,memory_order_acquire))break;
+        float wave[24]={0};unsigned revision=0,browser_rev=0,midi_rev=0,cut_rev=0;
+        float pattern=0.f,hot_store=0.f,extended=0.f;char cue_info[64]={0},take_state[128]={0},take_info[28]={0},export_status[64]={0};
+        pthread_mutex_lock(&s->lock);
+        VSTakeExport *export=vs_take_export_claim(s->deck);
+        char b[64];
+        get_string_locked(s,"waveform_revision",b,sizeof b);revision=(unsigned)strtoul(b,NULL,10);
+        get_string_locked(s,"browse_revision",b,sizeof b);browser_rev=(unsigned)strtoul(b,NULL,10);
+        get_string_locked(s,"bank_a_revision",b,sizeof b);midi_rev=(unsigned)strtoul(b,NULL,10);
+        get_string_locked(s,"midi_cut_revision",b,sizeof b);cut_rev=(unsigned)strtoul(b,NULL,10);
+        get_string_locked(s,"cue_info",cue_info,sizeof cue_info);
+        get_string_locked(s,"take_status",take_state,30);
+        get_string_locked(s,"take_info",take_info,sizeof take_info);
+        snprintf(take_state+strlen(take_state),sizeof take_state-strlen(take_state),"/%s",take_info);
+        get_string_locked(s,"take_export_status",export_status,sizeof export_status);
+        snprintf(take_state+strlen(take_state),sizeof take_state-strlen(take_state),"/%s",export_status);
+        pattern=engine_value_locked(s,1);
+        hot_store=engine_value_locked(s,84);
+        extended=engine_value_locked(s,97);
+        int raw_status=s->raw.route.status;
+        /* Expose active grabs on query without redrawing the deck per touch. */
+        if(raw_status==VS_RT_ACTIVE)raw_status=old_raw;
+        int redraw=revision!=old_revision;
+        if(redraw)for(int i=0;i<24;i++){
+            char key[32];snprintf(key,sizeof key,"wave_bin_%02d",i);
+            get_string_locked(s,key,b,sizeof b);wave[i]=clamp01(strtof(b,NULL));
+        }
+        pthread_mutex_unlock(&s->lock);
+        if(export){
+            char status[64];
+            vs_take_export_write(export,status); /* no deck lock or audio I/O */
+            pthread_mutex_lock(&s->lock);
+            vs_take_export_done(s->deck,status);
+            pthread_mutex_unlock(&s->lock);
+        }
+        dj_flush(s);
+        if(!s->master||!s->fx)continue;
+        unsigned dj_rev;
+        float dj_values[DJP_BINDING-DJP_PROFILE+1];
+        pthread_mutex_lock(&s->lock);
+        dj_rev=s->dj_revision;
+        if(dj_rev!=old_dj_rev)for(int i=DJP_PROFILE;i<=DJP_BINDING;i++)dj_values[i-DJP_PROFILE]=dj_value(s,i);
+        pthread_mutex_unlock(&s->lock);
+        if(dj_rev!=old_dj_rev){
+            old_dj_rev=dj_rev;
+            vs_instance*previous=auto_notify;auto_notify=s;
+            for(int i=DJP_PROFILE;i<=DJP_INVERT;i++)
+                if(!VS_PARAMS[i].momentary)s->master(s->fx,0,i,0,NULL,dj_values[i-DJP_PROFILE]);
+            s->master(s->fx,42,0,0,NULL,0.f);
+            auto_notify=previous;
+        }
+        if(old_pattern<0.f||fabsf(old_pattern-pattern)>.0001f){
+            old_pattern=pattern;expect_host_echo(s,1,pattern);s->master(s->fx,0,1,0,NULL,pattern);
+        }
+        if(old_extended<0.f||fabsf(old_extended-extended)>.0001f){
+            old_extended=extended;expect_host_echo(s,97,extended);s->master(s->fx,0,97,0,NULL,extended);
+        }
+        if(old_hot_store<0.f||fabsf(old_hot_store-hot_store)>.0001f){
+            old_hot_store=hot_store;s->master(s->fx,0,84,0,NULL,hot_store);
+        }
+        if(raw_status!=old_raw||browser_rev!=old_browser_revision||midi_rev!=old_midi_rev||
+           cut_rev!=old_cut_rev||strcmp(cue_info,old_cue_info)||strcmp(take_state,old_take)){
+            snprintf(old_take,sizeof old_take,"%s",take_state);
+            old_raw=raw_status;
+            old_cut_rev=cut_rev;
+            old_midi_rev=midi_rev;
+            old_browser_revision=browser_rev;
+            snprintf(old_cue_info,sizeof old_cue_info,"%s",cue_info);
+            s->master(s->fx,42,0,0,NULL,0.f);
+        }
+        if(redraw){
+            old_revision=revision;
+            for(int i=0;i<24;i++)s->master(s->fx,0,50+i,0,NULL,wave[i]);
+            s->master(s->fx,42,0,0,NULL,0.f); /* update loaded sample/readouts */
+        }
+
+    }
+    return NULL;
+}
+
+/* Stable state schema: only musical parameters, not browser gestures or
+ * transient touch/momentary buttons. Indexes are locked by params.lock. */
+static const int saved_controls[]={0,1,2,3,4,5,6,7,8,9,10,29,96,117,118};
+#define VS_OLD_N_SAVED 13
+#define VS_N_SAVED ((int)(sizeof(saved_controls)/sizeof(saved_controls[0])))
+static uint32_t chunk_checksum(const vs_project_snapshot *c){
+    const unsigned char *p=(const unsigned char*)c;
+    uint32_t x=2166136261u;
+    for(size_t i=offsetof(vs_project_snapshot,bank);i<sizeof(*c);i++){
+        x^=p[i];x*=16777619u;
+    }
+    return x;
+}
+static int chunk_valid(const vs_project_snapshot *c){
+    if(c->magic!=VS_SNAPSHOT_MAGIC || (c->version!=4u && c->version!=5u) ||
+       c->bytes!=sizeof(*c)||c->bank>16||c->checksum!=chunk_checksum(c))return 0;
+    if(c->version>=5u && (c->reserved_midi[0]>1u ||
+        (c->reserved_midi[0] && c->reserved_midi[1]>127u)))return 0;
+    for(int i=0;i<VS_SLOTS;i++){
+        if(!memchr(c->paths[i],0,VS_SOURCE_PATH_MAX))return 0;
+        if(c->paths[i][0] && c->paths[i][0]!='/')return 0;
+    }
+    for(int i=0;i<VS_N_SAVED;i++){
+        float v=c->controls[i];if(!isfinite(v)||v<0||v>1)return 0;
+    }
+    for(int i=0;i<VS_SLOTS;i++){
+        if(c->cue_bits[i]&~31u)return 0;
+        for(int j=0;j<5;j++)if(!isfinite(c->cue_frames[i][j])||
+              c->cue_frames[i][j]<0||c->cue_frames[i][j]>44100.0*45.0)return 0;
+    }
+    if(c->bank_a_custom>1u)return 0;
+    if(c->bank_a_custom){
+        uint8_t used[128]={0};
+        for(int i=0;i<16;i++){
+            if(c->bank_a_note[i]>127 || used[c->bank_a_note[i]])return 0;
+            used[c->bank_a_note[i]]=1;
+        }
+    }
+    return 1;
+}
+static int chunk_valid_v3(const vs_project_snapshot_v3*c){
+    if(c->magic!=VS_SNAPSHOT_MAGIC || (c->version!=2u&&c->version!=3u) ||
+       c->bytes!=sizeof(*c)||c->bank>16)return 0;
+    const unsigned char*p=(const unsigned char*)c;uint32_t x=2166136261u;
+    for(size_t i=offsetof(vs_project_snapshot_v3,bank);i<sizeof(*c);i++){
+        x^=p[i];x*=16777619u;
+    }
+    if(x!=c->checksum)return 0;
+    for(int i=0;i<VS_SLOTS;i++){
+        if(!memchr(c->paths[i],0,VS_SOURCE_PATH_MAX))return 0;
+        if(c->paths[i][0]&&c->paths[i][0]!='/')return 0;
+        if(c->cue_bits[i]&~31u)return 0;
+        for(int j=0;j<5;j++)if(!isfinite(c->cue_frames[i][j])||
+              c->cue_frames[i][j]<0||c->cue_frames[i][j]>44100.0*45.0)return 0;
+    }
+    for(int i=0;i<(c->version==2u?VS_OLD_N_SAVED:VS_N_SAVED);i++){
+        if(!isfinite(c->controls[i])||c->controls[i]<0||c->controls[i]>1)return 0;
+    }
+    return 1;
+}
+static int chunk_valid_v1(const vs_project_snapshot_v1*c){
+    if(c->magic!=VS_SNAPSHOT_MAGIC||c->version!=1u||
+       c->bytes!=sizeof(*c)||c->bank>16)return 0;
+    const unsigned char*p=(const unsigned char*)c;uint32_t x=2166136261u;
+    for(size_t i=offsetof(vs_project_snapshot_v1,bank);i<sizeof(*c);i++){
+        x^=p[i];x*=16777619u;
+    }
+    if(x!=c->checksum)return 0;
+    for(int i=0;i<VS_SLOTS;i++){
+        if(!memchr(c->paths[i],0,VS_SOURCE_PATH_MAX))return 0;
+        if(c->paths[i][0]&&c->paths[i][0]!='/')return 0;
+    }
+    for(int i=0;i<VS_OLD_N_SAVED;i++)if(!isfinite(c->controls[i])||
+         c->controls[i]<0||c->controls[i]>1)return 0;
+    return 1;
+}
+static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,void*ptr,float opt){
+    vs_instance *s=instance(fx);
+    switch(opcode){
+    case 0: /* effOpen; start AFTER the VST2 instance is initialised */
+        if(s&&!s->display_started){
+            vs_midi_start(&s->midi_out);
+            if(!s->raw.started)
+                vs_rt_start(&s->raw,&s->lock,s->raw.config,s->deck,vs_raw_platter);
+            atomic_store(&s->display_stop,0);
+            if(pthread_create(&s->display_thread,NULL,vs_display_worker,s)==0)
+                s->display_started=1;
+        }
+        return 1;
+    case 1: /* effClose */
+        if(s){
+            atomic_store_explicit(&s->display_stop,1,memory_order_release);
+            if(s->display_started)pthread_join(s->display_thread,NULL);
+            dj_flush(s);
+            vs_rt_stop(&s->raw);
+            vs_midi_stop(&s->midi_out);
+            pthread_mutex_lock(&s->lock);s->api->destroy(s->deck);pthread_mutex_unlock(&s->lock);
+            pthread_mutex_destroy(&s->lock);free(s->phrase_chunk);free(s);
+        }
+        free(fx);return 1;
+    case 2: return 1; /* effSetProgram */
+    case 3: return 0; /* effGetProgram */
+    case 4: return 1; /* effSetProgramName */
+    case 5: if(ptr){snprintf((char*)ptr,24,"Default");return 1;}return 0;
+    case 6: if(ptr){((char*)ptr)[0]=0;return 1;}return 0;
+    case 7: /* effGetParamDisplay */
+        if(ptr && s && param(index)){
+           pthread_mutex_lock(&s->lock);
+           char b[256];
+           if(index==39){
+               static const char*const status[]={"XY FALLBACK","RAW READY","RAW ACTIVE","RAW CONFIRMED"};
+               char test[96]={0};
+               get_string_locked(s,"test_count",test,sizeof test);
+               unsigned taps=0;char motor[8]="OFF";
+               (void)sscanf(test,"TAPS: %u  MOTOR: %7s",&taps,motor);
+               snprintf(b,sizeof b,"%s %c T%u",status[s->raw.route.status],!strcmp(motor,"ON")?'+':'-',taps);
+           }else if(index>=DJP_PROFILE)dj_display(s,index,b,sizeof b);
+           else get_string_locked(s,VS_PARAMS[index].key,b,sizeof(b));
+           if(!b[0])snprintf(b,sizeof(b),"%.2f",engine_value_locked(s,index));
+           snprintf((char*)ptr,24,"%.23s",b);
+           pthread_mutex_unlock(&s->lock);return 1;
+        }return 0;
+    case 8: /* effGetParamName */
+        if(ptr && param(index)){snprintf((char*)ptr,16,"%.15s",VS_PARAMS[index].name);return 1;}return 0;
+    case 10: if(s){pthread_mutex_lock(&s->lock);s->sample_rate=(int)opt;vs_set_output_rate(s->deck,opt);pthread_mutex_unlock(&s->lock);}return 1;
+    case 11: if(s)s->block_size=(int)value;return 1;
+    case 12: return 1; /* effMainsChanged */
+    case 23: /* effGetChunk: saved inside MPC project by the host */
+        if(!s || !ptr)return 0;
+        pthread_mutex_lock(&s->lock);
+        memset(&s->chunk,0,sizeof s->chunk);
+        s->chunk.magic=VS_SNAPSHOT_MAGIC;
+        s->chunk.version=VS_SNAPSHOT_VERSION;
+        s->chunk.bytes=(uint32_t)sizeof s->chunk;
+        for(int i=0;i<VS_N_SAVED;i++)
+            s->chunk.controls[i]=engine_value_locked(s,saved_controls[i]);
+        /* Pattern presses are transient performances, not saved as a latch.
+         * Older projects still restore correctly; CC1 mode uses reserved slot 12. */
+        s->chunk.controls[1]=0.f;
+        vs_snapshot_sources(s->deck,&s->chunk);
+        s->chunk.checksum=chunk_checksum(&s->chunk);
+        const size_t n=vs_takes_pack(s->deck,NULL,0);
+        size_t total=sizeof s->chunk;
+        *(void**)ptr=&s->chunk;
+        if(n){
+            total+=n;
+            if(total>s->phrase_cap){
+                unsigned char*mem=realloc(s->phrase_chunk,total);
+                if(!mem){*(void**)ptr=NULL;pthread_mutex_unlock(&s->lock);return 0;}
+                s->phrase_chunk=mem;s->phrase_cap=total;
+            }
+            memcpy(s->phrase_chunk,&s->chunk,sizeof s->chunk);
+            vs_takes_pack(s->deck,s->phrase_chunk+sizeof s->chunk,n);
+            *(void**)ptr=s->phrase_chunk;
+        }
+        pthread_mutex_unlock(&s->lock);
+        return (intptr_t)total;
+    case 24: { /* effSetChunk: support both v0.2.6 and new cue-bearing snapshots */
+        if(!s||!ptr)return 0;
+        vs_project_snapshot restored;
+        const void *takes=NULL;size_t take_bytes=0;
+        if(value>=(intptr_t)sizeof(vs_project_snapshot)){
+            memcpy(&restored,ptr,sizeof restored);
+            if(!chunk_valid(&restored))return 0;
+            take_bytes=(size_t)value-sizeof restored;
+            takes=(const unsigned char*)ptr+sizeof restored;
+            if(!vs_takes_valid(takes,take_bytes))return 0;
+        }else if(value==(intptr_t)sizeof(vs_project_snapshot_v3)){
+            vs_project_snapshot_v3 old;
+            memcpy(&old,ptr,sizeof old);
+            if(!chunk_valid_v3(&old))return 0;
+            memset(&restored,0,sizeof restored);
+            restored.magic=VS_SNAPSHOT_MAGIC;
+            restored.version=old.version;
+            restored.bytes=sizeof restored;
+            restored.bank=old.bank;
+            memcpy(restored.controls,old.controls,sizeof old.controls);
+            memcpy(restored.paths,old.paths,sizeof old.paths);
+            memcpy(restored.cue_bits,old.cue_bits,sizeof old.cue_bits);
+            memcpy(restored.cue_frames,old.cue_frames,sizeof old.cue_frames);
+        }else if(value==(intptr_t)sizeof(vs_project_snapshot_v1)){
+            vs_project_snapshot_v1 old;
+            memcpy(&old,ptr,sizeof old);
+            if(!chunk_valid_v1(&old))return 0;
+            memset(&restored,0,sizeof restored);
+            restored.magic=VS_SNAPSHOT_MAGIC;
+            /* Preserve the source version so appended v3 audio settings
+             * are not overwritten by unused slots in a v1 snapshot. */
+            restored.version=1u;
+            restored.bytes=sizeof restored;
+            restored.bank=old.bank;
+            memcpy(restored.controls,old.controls,sizeof old.controls);
+            memcpy(restored.paths,old.paths,sizeof old.paths);
+        }else return 0;
+        for(int i=0;i<(restored.version>=3u?VS_N_SAVED:VS_OLD_N_SAVED);i++)
+            fx->setParameter(fx,saved_controls[i],restored.controls[i]);
+        pthread_mutex_lock(&s->lock);
+        vs_restore_sources(s->deck,&restored);
+        vs_takes_restore(s->deck,takes,take_bytes);
+        pthread_mutex_unlock(&s->lock);
+        return 1;
+    }
+    case 25: /* effProcessEvents: VstEvents then VstMidiEvent */
+        if(s && ptr){
+            const unsigned char *evs=(const unsigned char*)ptr;
+            int count=*(const int32_t*)evs;
+            if(count<0||count>256)return 0;
+            const unsigned char *const*events=(const unsigned char*const*)(evs+16);
+            pthread_mutex_lock(&s->lock);
+            for(int n=0;n<count;n++){
+                const unsigned char *e=events[n];if(!e||*(const int32_t*)e!=1)continue;
+                int32_t bytes=*(const int32_t*)(e+4);
+                if(bytes<27||s->event_count>=256)continue;
+                int delta=*(const int32_t*)(e+8);if(delta<0)delta=0;
+                int k=s->event_count++;
+                while(k>0&&s->events[k-1].offset>delta){s->events[k]=s->events[k-1];k--;}
+                s->events[k].offset=delta;
+                memcpy(s->events[k].data,e+24,3);
+            }
+            pthread_mutex_unlock(&s->lock);
+        }return 1;
+    case 26: return param(index) && VS_PARAMS[index].automatable ? 1:0;
+    case 29: if(ptr && index==0){snprintf((char*)ptr,24,"Default");return 1;}return 0;
+    case 35: return 2; /* kPlugCategSynth */
+    case 45: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
+    case 47: if(ptr){snprintf((char*)ptr,64,"VinylG2");return 1;}return 0;
+    case 48: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
+    case 49: return 1100;
+    case 51: /* effCanDo */
+        if(ptr){const char *q=(const char*)ptr;
+            if(!strcmp(q,"receiveVstEvents")||!strcmp(q,"receiveVstMidiEvent"))return 1;
+        }return 0;
+    case 52: return 0; /* effGetTailSize */
+    case 58: return 2400;
+    default: return 0;
+    }
+}
+__attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallback master){
+    if(!master)return NULL;
+    AEffect *fx=calloc(1,sizeof(*fx));vs_instance *s=calloc(1,sizeof(*s));
+    if(!fx||!s){free(fx);free(s);return NULL;}
+    atomic_init(&s->midi_out.head,0);
+    atomic_init(&s->midi_out.tail,0);
+    atomic_init(&s->midi_out.stop,0);
+    atomic_init(&s->midi_out.ready,0);
+    atomic_init(&s->midi_out.overflow,0);
+    s->api=mpc_engine();s->master=master;s->fx=fx;atomic_init(&s->display_stop,0);
+    atomic_init(&s->pending_motor,-1);
+    atomic_init(&s->pending_pattern,-1);
+    for(int i=0;i<VS_PARAM_COUNT;i++)atomic_init(&s->pending_reset[i],0);
+    if(pthread_mutex_init(&s->lock,NULL)){free(fx);free(s);return NULL;}
+    for(int i=0;i<DJ_PROFILES;i++)dj_init(&s->dj[i]);
+    snprintf(s->dj_status,sizeof s->dj_status,"Ready");
+    char sampledir[4096]={0};
+    Dl_info di={0};
+    if(dladdr((void*)VSTPluginMain,&di)&&di.dli_fname){
+        snprintf(sampledir,sizeof(sampledir),"%s",di.dli_fname);
+        char *slash=strrchr(sampledir,'/');if(slash){
+            size_t prefix=(size_t)(slash-sampledir);
+            if(prefix+sizeof("/raw-touch.conf")<=sizeof(s->raw.config)){
+                memcpy(s->raw.config,sampledir,prefix);
+                memcpy(s->raw.config+prefix,"/raw-touch.conf",sizeof("/raw-touch.conf"));
+            }
+            char djpath[4096];
+            for(int i=0;i<DJ_PROFILES;i++){
+                int n=snprintf(s->dj_path[i],sizeof s->dj_path[i],
+                               "%.*s/samples/.mpc-dj-controller-%d.conf",(int)prefix,sampledir,i+1);
+                if(n<0||(size_t)n>=sizeof s->dj_path[i])s->dj_path[i][0]=0;
+                int loaded=dj_load(&s->dj[i],s->dj_path[i]);
+                if(!loaded&&i==0&&prefix+sizeof("/dj-controller.conf")<=sizeof djpath){
+                    memcpy(djpath,sampledir,prefix);
+                    strcpy(djpath+prefix,"/dj-controller.conf");
+                    dj_load(&s->dj[0],djpath);
+                }
+            }
+            if(prefix+sizeof("/samples")<=sizeof sampledir)strcpy(slash,"/samples");
+            else sampledir[0]=0;
+        }
+        else snprintf(sampledir,sizeof(sampledir),"samples");
+    }
+    s->deck=s->api->create(sampledir[0]?sampledir:NULL);
+    if(!s->deck){pthread_mutex_destroy(&s->lock);free(fx);free(s);return NULL;}
+    fx->magic=0x56737450;
+    fx->dispatcher=dispatch;
+    fx->process=process;fx->processReplacing=render;
+    fx->setParameter=set_float;fx->getParameter=get_float;
+    fx->numPrograms=1;fx->numParams=VS_PARAM_COUNT;
+    fx->numInputs=0;fx->numOutputs=2;
+    fx->flags=(1<<4)|(1<<5)|(1<<8); /* replacing, program chunks, instrument */
+    fx->uniqueID=('V'<<24)|('n'<<16)|('R'<<8)|'T';
+    s->spin_frame=-1;
+    fx->version=1100;fx->object=s;fx->user=(void*)master;
+    for(int i=0;i<VS_PARAM_COUNT;i++)s->values[i]=VS_PARAMS[i].default_norm;
+    for(int i=0;i<VS_AUTO_COUNT;i++)s->auto_lane[i]=s->midi_lane[i]=VS_PARAMS[VS_AUTO_FIRST+i].default_norm;
+    s->sample_rate=44100;s->block_size=128;
+    return fx;
+}
