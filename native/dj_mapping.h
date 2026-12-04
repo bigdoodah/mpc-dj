@@ -29,7 +29,9 @@ static inline void dj_init(DJMap*m){
 static inline int dj_message(const unsigned char*m,DJMessage*q){
  int kind=m[0]&240,ch=(m[0]&15)+1,n=m[1]&127,v=m[2]&127;
  int t=kind==176?DJ_CC:(kind==128||kind==144)?DJ_NOTE:kind==224?DJ_BEND:-1;
- if(t<0||ch==16)return 0; /* entire legacy Touch MIDI channel is reserved */
+ /* Numark sends the physical crossfader as BF 08. Only an explicit
+  * crossfader mapping can claim it; Scratch Capture uses CC 102–117. */
+ if(t<0||(ch==16&&(t!=DJ_CC||n!=8)))return 0;
  int range=128;
  if(t==DJ_BEND){v=n+128*v;n=0;range=16384;}
  if(kind==128)v=0;
@@ -47,7 +49,7 @@ static inline int dj_match(const DJBinding*b,const DJMessage*q){
 }
 /* One MIDI address per action, one action per MIDI address. */
 static inline int dj_bind(DJMap*m,int a,const DJMessage*q){
- if(!dj_kind_allowed(a,q->type))return -1;
+ if(!dj_kind_allowed(a,q->type)||(q->channel==16&&(a!=DJ_FADER||q->type!=DJ_CC||q->number!=8)))return -1;
  for(int i=0;i<DJ_COUNT;i++)if(i!=a&&dj_match(&m->b[i],q))return 0;
  DJBinding*b=&m->b[a];
  b->enabled=1;b->channel=q->channel;b->type=q->type;b->number=q->number;
@@ -100,7 +102,7 @@ static inline int dj_load(DJMap*m,const char*path){
   }
   if(sscanf(line,"%23s %d %23s %d %23s %lf %d",action,&ch,type,&n,mode,&scale,&inv)!=7)continue;
   int a=dj_enum(action,dj_names,DJ_COUNT),t=dj_enum(type,dj_types,3),k=dj_enum(mode,dj_modes,DJ_MODES);
-  if(a<0||ch<1||ch>15||t<0||n<0||n>127||k<0||!isfinite(scale)||scale<=0||scale>100||inv<0||inv>1)continue;
+  if(a<0||ch<1||ch>16||t<0||n<0||n>127||k<0||!isfinite(scale)||scale<=0||scale>100||inv<0||inv>1)continue;
   if(a!=DJ_JOG&&k!=DJ_ABS)continue;
   DJMessage q={ch,t,t==DJ_BEND?0:n,0,128};
   if(dj_bind(&result,a,&q)==1){

@@ -1,23 +1,20 @@
-MPC DJ v1.1.0 (ARM64 Gen2, target MPC OS 3.10.1+)
+MPC DJ 1.1.1 controller preset test build
 
-The Linux test host compiled and exercised the VST2 plugin. The ARM64 package
-was cross-compiled with Zig 0.15.2 targeting aarch64-linux-gnu.2.17. No change
-to the SC1000 core, touchscreen input reader, or bundled FFmpeg decoder.
-VST2 ID VnRT, the first 171 parameters, project chunk format, Scratch Capture
-(CC 102-117 on channel 16), and skin version 0.1.0.0 are retained.
+Standalone ARM64 experimental build based on the released 1.1.0. MIDI
+channel 16 / CC 8 can be explicitly mapped to the Crossfader for Numark
+controllers. No other channel 16 control can be mapped. Scratch Capture
+keeps its existing channel 16 / CC 102–117. An unassigned channel 16 / CC 8
+continues to follow the existing legacy behavior.
 
-Host regressions passed for both directions of v1.0.0 project recall, the
-legacy scratch/pad/cue/import/WAV flows, SC1000 voice parity and raw touch,
-MIDI Learn, profile persistence, external signed jog gestures, carry, and
-the existing Scratch Capture return stream.
+See the separate preset ZIP for controller files and installation.
+The plugin package contains no full source code. Corresponding source
+is supplied in its own ZIP.
 
-The installer follows the v1 release layout. New MIDI Learn controls and
-their Q-Link page were checked structurally. The package contains the exact
-v1 decoder and its license notices; corresponding source and build scripts
-are shipped separately in the source ZIP.
+Release regression (tests/run_release.sh with v1.0.0 source fixture)
+passed, including learn/replay isolation for the Numark fader, legacy
+project recall, SC1000 parity, momentum, and both scratch input paths.
+The preset pack parsed and passed decoder-input tests in v1.1.0 and
+v1.1.1 for all nine models, both decks. Every configured MIDI address
+was found in the pinned upstream mapping data.
 
-Hardware validation remains open. Test standalone install/scan, the DJ MIDI
-screen, the writable profile path, two-way motion and lift on real hardware,
-and the MPC route that records Scratch Capture without monitoring its return.
-No claim of compatibility with a named controller or of device CPU latency
-is made. Keep the v1.0.0 release for rollback.
+No physical MPC/controller hardware test was performed for this build.

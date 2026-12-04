@@ -494,7 +494,7 @@ static int receive_dj(vs_instance*s,const unsigned char*m,uint64_t frame){
         DJMessage q;
         if(dj_message(m,&q)){
             int a=s->dj_target;
-            if(!dj_kind_allowed(a,q.type))return 0;
+            if(!dj_kind_allowed(a,q.type)||(q.channel==16&&a!=DJ_FADER))return 0;
             if(a!=DJ_JOG&&a!=DJ_FADER&&!dj_down(&q)){
                 /* Do not mistake a release for the learning gesture, or
                  * swallow a release from a different note already sounding. */
@@ -999,7 +999,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
     case 45: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
     case 47: if(ptr){snprintf((char*)ptr,64,"VinylG2");return 1;}return 0;
     case 48: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
-    case 49: return 1100;
+    case 49: return 1101;
     case 51: /* effCanDo */
         if(ptr){const char *q=(const char*)ptr;
             if(!strcmp(q,"receiveVstEvents")||!strcmp(q,"receiveVstMidiEvent"))return 1;
@@ -1063,7 +1063,7 @@ __attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallbac
     fx->flags=(1<<4)|(1<<5)|(1<<8); /* replacing, program chunks, instrument */
     fx->uniqueID=('V'<<24)|('n'<<16)|('R'<<8)|'T';
     s->spin_frame=-1;
-    fx->version=1100;fx->object=s;fx->user=(void*)master;
+    fx->version=1101;fx->object=s;fx->user=(void*)master;
     for(int i=0;i<VS_PARAM_COUNT;i++)s->values[i]=VS_PARAMS[i].default_norm;
     for(int i=0;i<VS_AUTO_COUNT;i++)s->auto_lane[i]=s->midi_lane[i]=VS_PARAMS[VS_AUTO_FIRST+i].default_norm;
     s->sample_rate=44100;s->block_size=128;

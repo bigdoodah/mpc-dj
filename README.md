@@ -1,4 +1,4 @@
-# MPC DJ · v1.1.0
+# MPC DJ · v1.1.1 controller preset test build
 
 A touchscreen scratch instrument for standalone 64-bit MPCs, with a
 velocity-controlled platter, a performance crossfader, four Hot Cues, and
@@ -25,11 +25,13 @@ independently maintained plugin, not an Akai or inMusic product.
 3. Enable **Preferences > Enhancements > External Plugin Support**.
    Rescan or restart, then choose **External Plugins > MPC DJ**.
    Try a copy of your project first.
-4. To roll back, remove v1.1.0 from the scan location and restore the v1.0.0
+4. To roll back, remove this test build from the scan location and restore the v1.0.0
    folder or download the original [v1.0.0 release](https://github.com/bigdoodah/mpc-dj/releases/tag/v1.0.0).
    Both versions use **VnRT**, so do not scan them side by side.
 
 ## Map a MIDI controller
+
+For the digital DJ hardware presets, see the [controller preset guide](docs/controller-presets/MPC-DJ-Controller-Preset-Guide.md).
 
 1. Enable the controller as a **Track** input in the MPC's MIDI settings,
    then route it to the MPC DJ instrument track. For live mapping and playing,
@@ -63,9 +65,8 @@ or a single jump does not produce a flick.
 The mapper consumes only assigned messages outside of Learn. Other messages
 retain their original behavior, including Bank A and the existing CUT Learn.
 Use a dedicated controller channel and avoid learning a message you already
-use for Bank A on that channel. Channel 16 is always excluded from mapping
-and learning. There is no HID, SysEx, paired 14-bit CC/NRPN or automatic
-device detection. Profiles are user assignments, not verified factory presets.
+use for Bank A on that channel. Channel 16 is reserved except that CC 8 may be explicitly assigned to Crossfader. Scratch Capture CC 102–117 is unchanged. There is no HID, SysEx, paired 14-bit CC/NRPN or automatic
+device detection. Profiles in the companion preset pack are based on documented or published MIDI maps, and are not verified on physical controllers.
 
 ## Export a scratch take as WAV
 

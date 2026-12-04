@@ -1,0 +1,41 @@
+MPC DJ – MIDI message references
+Mapped controls use published address data, not upstream controller scripts.
+
+Numark DJ2GO2 (original)
+https://github.com/mixxxdj/mixxx/tree/1708154286f80f7073d5aef2bf5276d96a982488/res/controllers/Numark_DJ2GO2_Touch.midi.xml
+https://www.numark.com/product/dj2go2
+
+Numark DJ2GO2 Touch
+https://github.com/mixxxdj/mixxx/tree/1708154286f80f7073d5aef2bf5276d96a982488/res/controllers/Numark_DJ2GO2_Touch.midi.xml
+
+Pioneer DJ DDJ-FLX4
+https://github.com/mixxxdj/mixxx/tree/1708154286f80f7073d5aef2bf5276d96a982488/res/controllers/Pioneer-DDJ-FLX4.midi.xml
+https://downloads.support.alphatheta.com/software_info/dj-controllers/DDJ-FLX4/DDJ-FLX4_MIDI_message_List_E1.pdf
+
+Pioneer DJ DDJ-400
+https://github.com/mixxxdj/mixxx/tree/1708154286f80f7073d5aef2bf5276d96a982488/res/controllers/Pioneer-DDJ-400.midi.xml
+https://downloads.support.alphatheta.com/software_info/dj-controllers/DDJ-400/DDJ-400_MIDI_Message_List_E1.pdf
+
+Pioneer DJ DDJ-SB3
+https://github.com/mixxxdj/mixxx/tree/1708154286f80f7073d5aef2bf5276d96a982488/res/controllers/Pioneer-DDJ-SB3.midi.xml
+
+Numark Mixtrack Pro FX
+https://github.com/mixxxdj/mixxx/tree/1708154286f80f7073d5aef2bf5276d96a982488/res/controllers/Numark%20Mixtrack%20Pro%20FX.midi.xml
+
+Numark Mixtrack Platinum FX
+https://github.com/mixxxdj/mixxx/tree/1708154286f80f7073d5aef2bf5276d96a982488/res/controllers/Numark%20Mixtrack%20Platinum%20FX.midi.xml
+
+Hercules DJControl Inpulse 300
+https://github.com/mixxxdj/mixxx/tree/1708154286f80f7073d5aef2bf5276d96a982488/res/controllers/Hercules_DJControl_Inpulse_300.midi.xml
+
+Hercules DJControl Inpulse 500
+https://github.com/mixxxdj/mixxx/tree/1708154286f80f7073d5aef2bf5276d96a982488/res/controllers/Hercules_DJControl_Inpulse_500.midi.xml
+
+DJ2GO2 Touch mapping lineage and touch sensing
+https://github.com/mixxxdj/mixxx/wiki/Numark-Dj2Go2-Touch
+
+Original DJ2GO2 manufacturer Traktor map
+https://www.numark.com/images/product_downloads/Numark_DJ2GO2_Performance_Map.tsi.zip
+
+Akai MPC MIDI/Sync input configuration
+https://support.akaipro.com/en/support/solutions/articles/69000868287/

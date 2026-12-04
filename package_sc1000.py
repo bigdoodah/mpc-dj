@@ -109,7 +109,7 @@ def main():
     for name in ('raw-touch.conf','dj-controller.conf.example'):
         shutil.copy2(ROOT/'native'/name,vst/name)
     (vst/'samples/README.txt').write_text('Use IMPORT to load local audio. No demo audio is installed.\n')
-    meta={'name':'MPC DJ','manufacturer':'VinylG2','version':'1.1.0',
+    meta={'name':'MPC DJ','manufacturer':'VinylG2','version':'1.1.1',
           'format':'vst2','kind':'instrument','uid':'VnRT','file64':'VST/'+BIN,
           'numInputs':0,'numOutputs':2,'description':'SC1000 scratch instrument with touchscreen input and DJ MIDI Learn'}
     (vst.parent/'plugin.json').write_text(json.dumps(meta,indent=2)+'\n')

@@ -1,0 +1,257 @@
+version,model,deck,action,channel,type,number,mode,scale,invert
+v1.1.0,Numark DJ2GO2 (original),left,jog,1,cc,6,twos,0.54237288,0
+v1.1.0,Numark DJ2GO2 (original),left,fader,1,cc,22,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),left,play,1,note,0,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),left,stop,1,note,2,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),left,cue,1,note,1,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),left,cue1,5,note,1,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),left,cue2,5,note,2,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),left,cue3,5,note,3,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),left,cue4,5,note,4,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),left,jog,1,cc,6,twos,0.54237288,0
+v1.1.1,Numark DJ2GO2 (original),left,fader,16,cc,8,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),left,play,1,note,0,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),left,stop,1,note,2,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),left,cue,1,note,1,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),left,cue1,5,note,1,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),left,cue2,5,note,2,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),left,cue3,5,note,3,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),left,cue4,5,note,4,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),right,jog,2,cc,6,twos,0.54237288,0
+v1.1.0,Numark DJ2GO2 (original),right,fader,2,cc,22,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),right,play,2,note,0,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),right,stop,2,note,2,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),right,cue,2,note,1,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),right,cue1,6,note,1,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),right,cue2,6,note,2,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),right,cue3,6,note,3,abs,1,0
+v1.1.0,Numark DJ2GO2 (original),right,cue4,6,note,4,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),right,jog,2,cc,6,twos,0.54237288,0
+v1.1.1,Numark DJ2GO2 (original),right,fader,16,cc,8,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),right,play,2,note,0,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),right,stop,2,note,2,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),right,cue,2,note,1,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),right,cue1,6,note,1,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),right,cue2,6,note,2,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),right,cue3,6,note,3,abs,1,0
+v1.1.1,Numark DJ2GO2 (original),right,cue4,6,note,4,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,left,jog,1,cc,6,twos,0.54237288,0
+v1.1.0,Numark DJ2GO2 Touch,left,fader,1,cc,22,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,left,play,1,note,0,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,left,stop,1,note,2,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,left,cue,1,note,1,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,left,touch,1,note,6,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,left,cue1,5,note,1,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,left,cue2,5,note,2,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,left,cue3,5,note,3,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,left,cue4,5,note,4,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,left,jog,1,cc,6,twos,0.54237288,0
+v1.1.1,Numark DJ2GO2 Touch,left,fader,16,cc,8,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,left,play,1,note,0,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,left,stop,1,note,2,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,left,cue,1,note,1,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,left,touch,1,note,6,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,left,cue1,5,note,1,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,left,cue2,5,note,2,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,left,cue3,5,note,3,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,left,cue4,5,note,4,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,right,jog,2,cc,6,twos,0.54237288,0
+v1.1.0,Numark DJ2GO2 Touch,right,fader,2,cc,22,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,right,play,2,note,0,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,right,stop,2,note,2,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,right,cue,2,note,1,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,right,touch,2,note,6,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,right,cue1,6,note,1,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,right,cue2,6,note,2,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,right,cue3,6,note,3,abs,1,0
+v1.1.0,Numark DJ2GO2 Touch,right,cue4,6,note,4,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,right,jog,2,cc,6,twos,0.54237288,0
+v1.1.1,Numark DJ2GO2 Touch,right,fader,16,cc,8,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,right,play,2,note,0,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,right,stop,2,note,2,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,right,cue,2,note,1,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,right,touch,2,note,6,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,right,cue1,6,note,1,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,right,cue2,6,note,2,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,right,cue3,6,note,3,abs,1,0
+v1.1.1,Numark DJ2GO2 Touch,right,cue4,6,note,4,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,left,jog,1,cc,34,offset,0.17777778,0
+both-versions,Pioneer DJ DDJ-FLX4,left,fader,7,cc,31,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,left,play,1,note,11,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,left,stop,1,note,14,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,left,cue,1,note,12,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,left,touch,1,note,54,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,left,cue1,8,note,0,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,left,cue2,8,note,1,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,left,cue3,8,note,2,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,left,cue4,8,note,3,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,right,jog,2,cc,34,offset,0.17777778,0
+both-versions,Pioneer DJ DDJ-FLX4,right,fader,7,cc,31,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,right,play,2,note,11,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,right,stop,2,note,14,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,right,cue,2,note,12,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,right,touch,2,note,54,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,right,cue1,10,note,0,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,right,cue2,10,note,1,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,right,cue3,10,note,2,abs,1,0
+both-versions,Pioneer DJ DDJ-FLX4,right,cue4,10,note,3,abs,1,0
+both-versions,Pioneer DJ DDJ-400,left,jog,1,cc,34,offset,0.17777778,0
+both-versions,Pioneer DJ DDJ-400,left,fader,7,cc,31,abs,1,0
+both-versions,Pioneer DJ DDJ-400,left,play,1,note,11,abs,1,0
+both-versions,Pioneer DJ DDJ-400,left,stop,1,note,71,abs,1,0
+both-versions,Pioneer DJ DDJ-400,left,cue,1,note,12,abs,1,0
+both-versions,Pioneer DJ DDJ-400,left,touch,1,note,54,abs,1,0
+both-versions,Pioneer DJ DDJ-400,left,cue1,8,note,0,abs,1,0
+both-versions,Pioneer DJ DDJ-400,left,cue2,8,note,1,abs,1,0
+both-versions,Pioneer DJ DDJ-400,left,cue3,8,note,2,abs,1,0
+both-versions,Pioneer DJ DDJ-400,left,cue4,8,note,3,abs,1,0
+both-versions,Pioneer DJ DDJ-400,right,jog,2,cc,34,offset,0.17777778,0
+both-versions,Pioneer DJ DDJ-400,right,fader,7,cc,31,abs,1,0
+both-versions,Pioneer DJ DDJ-400,right,play,2,note,11,abs,1,0
+both-versions,Pioneer DJ DDJ-400,right,stop,2,note,71,abs,1,0
+both-versions,Pioneer DJ DDJ-400,right,cue,2,note,12,abs,1,0
+both-versions,Pioneer DJ DDJ-400,right,touch,2,note,54,abs,1,0
+both-versions,Pioneer DJ DDJ-400,right,cue1,10,note,0,abs,1,0
+both-versions,Pioneer DJ DDJ-400,right,cue2,10,note,1,abs,1,0
+both-versions,Pioneer DJ DDJ-400,right,cue3,10,note,2,abs,1,0
+both-versions,Pioneer DJ DDJ-400,right,cue4,10,note,3,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,left,jog,1,cc,34,offset,0.17777778,0
+both-versions,Pioneer DJ DDJ-SB3,left,fader,7,cc,31,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,left,play,1,note,11,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,left,stop,1,note,71,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,left,cue,1,note,12,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,left,touch,1,note,54,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,left,cue1,8,note,0,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,left,cue2,8,note,1,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,left,cue3,8,note,2,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,left,cue4,8,note,3,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,right,jog,2,cc,34,offset,0.17777778,0
+both-versions,Pioneer DJ DDJ-SB3,right,fader,7,cc,31,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,right,play,2,note,11,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,right,stop,2,note,71,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,right,cue,2,note,12,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,right,touch,2,note,54,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,right,cue1,9,note,0,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,right,cue2,9,note,1,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,right,cue3,9,note,2,abs,1,0
+both-versions,Pioneer DJ DDJ-SB3,right,cue4,9,note,3,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,left,jog,1,cc,6,twos,0.12500000,0
+v1.1.0,Numark Mixtrack Pro FX,left,fader,1,cc,22,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,left,play,1,note,0,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,left,stop,1,note,2,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,left,cue,1,note,1,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,left,touch,1,note,6,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,left,cue1,5,note,20,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,left,cue2,5,note,21,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,left,cue3,5,note,22,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,left,cue4,5,note,23,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,left,jog,1,cc,6,twos,0.12500000,0
+v1.1.1,Numark Mixtrack Pro FX,left,fader,16,cc,8,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,left,play,1,note,0,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,left,stop,1,note,2,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,left,cue,1,note,1,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,left,touch,1,note,6,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,left,cue1,5,note,20,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,left,cue2,5,note,21,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,left,cue3,5,note,22,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,left,cue4,5,note,23,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,right,jog,2,cc,6,twos,0.12500000,0
+v1.1.0,Numark Mixtrack Pro FX,right,fader,2,cc,22,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,right,play,2,note,0,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,right,stop,2,note,2,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,right,cue,2,note,1,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,right,touch,2,note,6,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,right,cue1,6,note,20,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,right,cue2,6,note,21,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,right,cue3,6,note,22,abs,1,0
+v1.1.0,Numark Mixtrack Pro FX,right,cue4,6,note,23,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,right,jog,2,cc,6,twos,0.12500000,0
+v1.1.1,Numark Mixtrack Pro FX,right,fader,16,cc,8,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,right,play,2,note,0,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,right,stop,2,note,2,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,right,cue,2,note,1,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,right,touch,2,note,6,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,right,cue1,6,note,20,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,right,cue2,6,note,21,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,right,cue3,6,note,22,abs,1,0
+v1.1.1,Numark Mixtrack Pro FX,right,cue4,6,note,23,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,left,jog,1,cc,6,twos,0.12500000,0
+v1.1.0,Numark Mixtrack Platinum FX,left,fader,1,cc,22,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,left,play,1,note,0,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,left,stop,1,note,2,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,left,cue,1,note,1,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,left,touch,1,note,6,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,left,cue1,5,note,20,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,left,cue2,5,note,21,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,left,cue3,5,note,22,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,left,cue4,5,note,23,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,left,jog,1,cc,6,twos,0.12500000,0
+v1.1.1,Numark Mixtrack Platinum FX,left,fader,16,cc,8,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,left,play,1,note,0,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,left,stop,1,note,2,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,left,cue,1,note,1,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,left,touch,1,note,6,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,left,cue1,5,note,20,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,left,cue2,5,note,21,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,left,cue3,5,note,22,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,left,cue4,5,note,23,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,right,jog,2,cc,6,twos,0.12500000,0
+v1.1.0,Numark Mixtrack Platinum FX,right,fader,2,cc,22,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,right,play,2,note,0,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,right,stop,2,note,2,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,right,cue,2,note,1,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,right,touch,2,note,6,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,right,cue1,6,note,20,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,right,cue2,6,note,21,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,right,cue3,6,note,22,abs,1,0
+v1.1.0,Numark Mixtrack Platinum FX,right,cue4,6,note,23,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,right,jog,2,cc,6,twos,0.12500000,0
+v1.1.1,Numark Mixtrack Platinum FX,right,fader,16,cc,8,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,right,play,2,note,0,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,right,stop,2,note,2,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,right,cue,2,note,1,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,right,touch,2,note,6,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,right,cue1,6,note,20,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,right,cue2,6,note,21,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,right,cue3,6,note,22,abs,1,0
+v1.1.1,Numark Mixtrack Platinum FX,right,cue4,6,note,23,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,left,jog,2,cc,10,twos,0.51612903,0
+both-versions,Hercules DJControl Inpulse 300,left,fader,1,cc,0,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,left,play,2,note,7,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,left,stop,2,note,5,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,left,cue,2,note,6,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,left,touch,2,note,8,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,left,cue1,7,note,0,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,left,cue2,7,note,1,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,left,cue3,7,note,2,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,left,cue4,7,note,3,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,right,jog,3,cc,10,twos,0.51612903,0
+both-versions,Hercules DJControl Inpulse 300,right,fader,1,cc,0,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,right,play,3,note,7,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,right,stop,3,note,5,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,right,cue,3,note,6,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,right,touch,3,note,8,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,right,cue1,8,note,0,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,right,cue2,8,note,1,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,right,cue3,8,note,2,abs,1,0
+both-versions,Hercules DJControl Inpulse 300,right,cue4,8,note,3,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,left,jog,2,cc,10,twos,0.17777778,0
+both-versions,Hercules DJControl Inpulse 500,left,fader,1,cc,0,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,left,play,2,note,7,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,left,stop,2,note,5,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,left,cue,2,note,6,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,left,touch,2,note,8,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,left,cue1,7,note,0,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,left,cue2,7,note,1,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,left,cue3,7,note,2,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,left,cue4,7,note,3,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,right,jog,3,cc,10,twos,0.17777778,0
+both-versions,Hercules DJControl Inpulse 500,right,fader,1,cc,0,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,right,play,3,note,7,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,right,stop,3,note,5,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,right,cue,3,note,6,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,right,touch,3,note,8,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,right,cue1,8,note,0,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,right,cue2,8,note,1,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,right,cue3,8,note,2,abs,1,0
+both-versions,Hercules DJControl Inpulse 500,right,cue4,8,note,3,abs,1,0

@@ -1,0 +1,73 @@
+MPC DJ – Hardware Controller Preset Pack
+=======================================
+
+One MPC DJ instrument controls one scratch deck. Use the left or right
+hardware layout for that instance. This pack does not add a two-deck audio
+mixer, DJ-controller audio routing, LED feedback, or a Bluetooth driver.
+
+INSTALL ONE PRESET
+1. Unzip. Choose your exact model, then left or right. The both-versions
+   folder works in MPC DJ v1.1.0 and the v1.1.1 controller test build.
+   For the four other Numark models, choose the folder that matches your build.
+2. Find the installed MPC DJ plugin folder on your MPC drive. It contains
+   VST/vinyl_scratch_g2_sc1000_raw-arm64.so.
+3. Copy that preset's dj-controller.conf into the installed plugin's VST
+   folder. Back up an existing file of that name before replacing it. This
+   becomes the startup mapping for DJ MIDI Profile 1, unless you have saved
+   your own Profile 1 on the unit. Restart/reload the plugin.
+4. If Profile 1 already has a saved mapping, use a computer to back up
+   VST/samples/.mpc-dj-controller-1.conf. To keep it and use a free slot,
+   copy the selected dj-controller.conf into VST/samples and rename the copy
+   .mpc-dj-controller-2.conf (or -3.conf or -4.conf), then reload the plugin
+   and select that slot. Show hidden files when checking existing slots.
+   Do not overwrite a slot without backing it up.
+5. Plug the controller in by USB. In MPC Preferences > MIDI/Sync enable
+   Track for that input port. Select that controller as the MPC DJ track's
+   MIDI input, leave its channel filter on All so global fader and cue-pad
+   channels can reach MPC DJ, and turn on input monitoring for live play.
+   The preset does not change the MPC's Track setting. MPC DJ is separate
+   from the optional SC1000 Touch MIDI / Scratch Capture recording route.
+
+WHAT THE BUTTONS DO
+- Use the selected deck's Play and main Cue buttons. Set the pads to CUES
+  or HOT CUE for the first four hot cues. Use MPC DJ's hot cue controls
+  to set points first if needed.
+- Stop is SYNC on the Numark and Hercules presets. On the Pioneer presets,
+  Stop is SHIFT + PLAY. No beat-sync functionality is being added.
+- For models with touch, turn the top of the wheel. For Pioneer and
+  Hercules controllers that distinguish top scratch from edge bend, these
+  presets bind the top scratch stream. If LEARN sees a different wheel
+  message in your firmware mode, use MIDI Learn and choose the matching
+  Relative format. Reverse the direction or adjust jog sensitivity to taste.
+- The original DJ2GO2 uses inferred release because it does not send a
+  dedicated touch gate. The DJ2GO2 Touch preset uses its touch gate.
+- Unmapped controls can still trigger legacy MPC DJ bindings. Use the
+  controls listed here and avoid the unused deck's knobs and buttons on a
+  track accepting all MIDI channels.
+
+NUMARK FADER NOTE
+The original DJ2GO2, DJ2GO2 Touch, Mixtrack Pro FX and Platinum FX have a
+separate v1.1.0 preset and v1.1.1 preset. In stock v1.1.0, use the selected
+deck's LEVEL/GAIN knob as the crossfader. Do not move the physical crossfader
+on those stock presets, because its CC 8 can reach the legacy pitch control.
+The optional v1.1.1 controller test build binds the physical fader instead,
+using channel 16 / CC 8. Scratch Capture still occupies channel 16 / CC 102–117.
+The second deck's Fader Cuts pad mode is not mapped. Pioneer fader mappings
+use the coarse byte of a paired CC, not full paired-CC resolution.
+
+TEST BUILD INSTALL
+The separate v1.1.1 ARM64 installer is optional and has the same VST2 ID as
+v1.1.0. Follow its included INSTALL.md. Back up v1.1.0, including your
+VST/samples profiles and sounds, and keep only one installation enabled in
+the MPC plugin search path. The separate corresponding source ZIP is not
+part of the installer. This is an optional GitHub prerelease, not a catalog release.
+
+VALIDATION AND SOURCES
+These are bench-tested mappings, not manufacturer factory presets. We did
+not test the physical controllers, USB enumeration, firmware modes, or how
+they feel on an MPC. The original DJ2GO2 uses the Numark Traktor map and
+the shared addresses/encoder behavior from the related DJ2GO2 Touch map
+as a starting point.
+
+MIDI-Assignments.csv lists the exact binding and channel for each action.
+MIDI-References.txt points to the upstream mapping data and manuals.

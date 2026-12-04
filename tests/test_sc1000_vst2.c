@@ -68,7 +68,7 @@ static void check_new_controls(Effect*e){
 }
 static Effect *spawn(Effect*(*factory)(Callback)){
  Effect*e=factory(host);T(e);
- T(e->magic==0x56737450 && e->id==0x566e5254 && e->version==1100 && e->parameters==182 && e->inputs==0 && e->outputs==2);
+ T(e->magic==0x56737450 && e->id==0x566e5254 && e->version==1101 && e->parameters==182 && e->inputs==0 && e->outputs==2);
  T(e->dispatch(e,0,0,0,NULL,0)==1);
  e->dispatch(e,10,0,0,NULL,44100);
  return e;

@@ -53,7 +53,7 @@ int main(int argc,char**argv){
  Effect*(*factory)(Master)=dlsym(lib,"VSTPluginMain");T(factory);
  Effect*(*oldfactory)(Master)=dlsym(before,"VSTPluginMain");T(oldfactory);
  Effect*e=factory(host),*old=oldfactory(host);
- T(e&&old&&old->version==1000&&e->version==1100&&e->id==old->id&&old->parameters==171&&e->parameters==182);
+ T(e&&old&&old->version==1000&&e->version==1101&&e->id==old->id&&old->parameters==171&&e->parameters==182);
  for(int i=0;i<171;i++){
    char a[24]={0},b[24]={0};T(e->dispatch(e,8,i,0,a,0)&&old->dispatch(old,8,i,0,b,0)&&!strcmp(a,b));
    T(e->dispatch(e,26,i,0,NULL,0)==old->dispatch(old,26,i,0,NULL,0));
@@ -132,6 +132,17 @@ int main(int argc,char**argv){
  T(e->get(e,151)<.47f);send(e,0x82,88,0);
  e->set(e,PROFILE,1.f/3.f);T(display(e,BINDING,"CH 5 / Pitch bend"));
  e->set(e,CLEAR,1);T(display(e,BINDING,"Not assigned"));
+ /* Numark channel-16 crossfader is opt-in. Capture CCs stay on their
+  * original route even when this controller exception is active. */
+ e->set(e,TARGET,0.f);e->set(e,LEARN,1.f);
+ send(e,0xbf,8,126);T(display(e,BINDING,"Not assigned"));
+ e->set(e,CANCEL,1.f);
+ learn(e,2,0xbf,8,64,"CH 16 / CC 8");
+ send(e,0xbf,8,0);T(e->get(e,7)<.01f);
+ send(e,0xbf,8,127);T(e->get(e,7)>.95f);
+ send(e,0xbf,VS_CC_FADER,0);T(e->get(e,7)<.01f);
+ send(e,0xbf,VS_CC_PLAY,127);T(e->get(e,2)>.95f);
+ send(e,0xbf,VS_CC_STOP,127);T(e->get(e,2)<.05f);
  e->dispatch(e,1,0,0,NULL,0);dlclose(lib);
  puts("PASS v1.0 bidirectional project recall; on-screen learn, four-profile storage, jog forms, signed motion, coast, fader and seven sequenced commands");
 }
