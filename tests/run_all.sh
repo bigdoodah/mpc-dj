@@ -18,6 +18,13 @@ gcc "${CFLAGS[@]}" "${CFILES[@]}" tests/test_scratch_regressions.c -lm -pthread 
 "$TMP/test_scratch_regressions" "$TMP/fixtures" "$TMP/empty"
 gcc "${CFLAGS[@]}" "${CFILES[@]}" tests/test_browser.c -lm -pthread -o "$TMP/test_browser"
 "$TMP/test_browser" "$TMP/sandbox"
+mkdir -p "$TMP/import-root"/{data/UserData/Crate,nvme,media,samples,banks}
+touch "$TMP/import-root"/{data/UserData/Crate/skip.wav,nvme/live.wav,media/usb.wav}
+ln -s nvme "$TMP/import-root/storage"
+ln -s ../data/UserData "$TMP/import-root/media/az01-internal"
+ln -s ../../media "$TMP/import-root/data/UserData/Outside"
+gcc "${CFLAGS[@]}" "-DVS_TEST_STORAGE_PREFIX=\"$TMP/import-root\"" native/browser.c tests/test_internal_storage.c -pthread -o "$TMP/test_internal_storage"
+VS_BANK_ROOT="$TMP/import-root/banks" "$TMP/test_internal_storage" "$TMP/import-root"
 gcc "${CFLAGS[@]}" "${CFILES[@]}" tests/test_midi_banks.c -lm -pthread -o "$TMP/test_midi_banks"
 mkdir -p "$TMP/state/samples" "$TMP/state/banks"
 cp "$TMP/fixtures/1.wav" "$TMP/fixtures/2.wav" "$TMP/state/samples/"

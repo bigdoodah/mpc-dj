@@ -20,8 +20,8 @@
 #define VS_QUEUE_LIMIT 24
 #define VS_RECENTS 18
 
-typedef struct {char name[256]; int directory;} item_t;
-typedef enum {OP_SCAN,OP_SOURCE,OP_UP,OP_OPEN,OP_BACK,OP_NEXT,OP_LOAD,OP_QUICK,OP_AUDITION,OP_STOP_AUDITION,OP_PIN,OP_FAVORITE,OP_BANK_SAVE,OP_BANK_LOAD,OP_RESTORE_SLOT} op_t;
+typedef struct {char name[256]; int directory; int location;} item_t;
+typedef enum {OP_SCAN,OP_SOURCE,OP_UP,OP_OPEN,OP_BACK,OP_NEXT,OP_LOAD,OP_QUICK,OP_AUDITION,OP_STOP_AUDITION,OP_PIN,OP_FAVORITE,OP_BANK_SAVE,OP_BANK_LOAD,OP_RESTORE_SLOT,OP_INTERNAL_ROOT} op_t;
 typedef struct {op_t op;int slot;int source;char *path;} job_t;
 struct vs_browser {
     pthread_mutex_t mu;
@@ -81,12 +81,30 @@ static int join_path(char*out,size_t n,const char*base,const char*name){
 }
 /* Capture the specific file/folder when a touchscreen row is tapped.
  * Otherwise rapid paging can load a DIFFERENT row by the time the worker runs. */
+#ifndef VS_TEST_STORAGE_PREFIX
+#define VS_TEST_STORAGE_PREFIX ""
+#endif
+static const struct {const char *path,*label;} internal_places[]={
+    {VS_TEST_STORAGE_PREFIX "/data/UserData","User Data"},
+    {VS_TEST_STORAGE_PREFIX "/nvme","NVMe"},
+    {VS_TEST_STORAGE_PREFIX "/storage","Storage"},
+    {VS_TEST_STORAGE_PREFIX "/media/az01-internal","Akai Internal"},
+    {VS_TEST_STORAGE_PREFIX "/sdcard","SD Card"},
+};
+#define VS_INTERNAL_COUNT ((int)(sizeof internal_places / sizeof *internal_places))
+
 static void queue_quick(vs_browser_t*b,int row,int slot){
     pthread_mutex_lock(&b->mu);
     int index=b->page*VS_ROWS+row-1;
     char path[PATH_MAX]={0};int source=b->source;
     if(index>=0&&index<b->count){
-        if(source==3 && index<b->n_recent)snprintf(path,sizeof path,"%s",b->recent[index]);
+        if(source==1&&!b->cwd[0]){
+            int location=b->items[index].location;
+            if(b->q_size<VS_QUEUE_LIMIT){
+                b->queue[(b->q_head+b->q_size)%VS_QUEUE_LIMIT]=(job_t){OP_INTERNAL_ROOT,slot,location,NULL};
+                b->q_size++;pthread_cond_signal(&b->cond);
+            }
+        }else if(source==3 && index<b->n_recent)snprintf(path,sizeof path,"%s",b->recent[index]);
         else{
             size_t len=strlen(b->cwd),name_len=strlen(b->items[index].name);
             if(len+name_len+2<=sizeof path){
@@ -104,13 +122,53 @@ static void queue_quick(vs_browser_t*b,int row,int slot){
     pthread_mutex_unlock(&b->mu);
 }
 
-static void choose_root(vs_browser_t*b,int requested,char *out){
-    const char*paths[][4]={{NULL,NULL,NULL,NULL},{"/nvme","/storage","/sdcard",NULL},{"/media",NULL,NULL,NULL}};
-    if(requested==0){snprintf(out,PATH_MAX,"%s",b->samples);return;}
-    for(int i=0;i<4 && paths[requested][i];i++)if(path_dir(paths[requested][i])){
-        if(realpath(paths[requested][i],out))return;
+static int readable_root(const char *path,char out[PATH_MAX]){
+    if(!realpath(path,out)||!strcmp(out,"/"))return 0;
+    DIR *dir=opendir(out);
+    if(!dir)return 0;
+    closedir(dir);
+    return 1;
+}
+static int internal_root(int index,char out[PATH_MAX]){
+    return index>=0&&index<VS_INTERNAL_COUNT&&readable_root(internal_places[index].path,out);
+}
+/* Deduplicate mount aliases, but keep independently reachable locations. */
+static int internal_locations(int indices[VS_INTERNAL_COUNT],char roots[VS_INTERNAL_COUNT][PATH_MAX]){
+    int count=0;
+    for(int i=0;i<VS_INTERNAL_COUNT;i++){
+        if(!internal_root(i,roots[count]))continue;
+        int j=0;
+        while(j<count&&strcmp(roots[j],roots[count]))j++;
+        if(j==count)indices[count++]=i;
     }
+    return count;
+}
+static void show_internal_locations(vs_browser_t*b,const int *indices,int count){
+    pthread_mutex_lock(&b->mu);
+    b->root[0]=b->cwd[0]=0;
+    b->source=b->last_source=1;
+    b->count=count;b->page=0;b->selected=count?0:-1;
+    for(int i=0;i<count;i++){
+        b->items[i].directory=1;b->items[i].location=indices[i];
+        snprintf(b->items[i].name,sizeof b->items[i].name,"%s",internal_places[indices[i]].label);
+    }
+    snprintf(b->status,sizeof b->status,"%s",count?"Choose an internal storage location":"No readable internal storage");
+    ++b->revision;
+    pthread_mutex_unlock(&b->mu);
+}
+static void choose_root(vs_browser_t*b,int source,const char *preferred,char *out){
     out[0]=0;
+    if(source==0)snprintf(out,PATH_MAX,"%s",b->samples);
+    else if(source==2){if(!readable_root(VS_TEST_STORAGE_PREFIX "/media",out))out[0]=0;}
+    else if(source==1&&preferred&&preferred[0]){
+        char candidate[PATH_MAX];
+        for(int i=0;i<VS_INTERNAL_COUNT;i++){
+            if(internal_root(i,candidate)&&within(candidate,preferred)){
+                /* Retain the narrowest boundary for nested mount aliases. */
+                if(strlen(candidate)>strlen(out))snprintf(out,PATH_MAX,"%s",candidate);
+            }
+        }
+    }
 }
 static void save_places(vs_browser_t*);
 static void scan_path(vs_browser_t*b,const char *desired_root,const char *desired_dir,int source){
@@ -134,7 +192,7 @@ static void scan_path(vs_browser_t*b,const char *desired_root,const char *desire
         int folder=path_dir(resolved);
         if(!folder&&(!path_file(resolved)||!good_file(e->d_name)))continue;
         if(count>=VS_LIST_LIMIT){truncated=1;continue;}
-        found[count].directory=folder;
+        found[count].directory=folder;found[count].location=-1;
         snprintf(found[count].name,sizeof found[count].name,"%s",e->d_name);
         count++;
     }
@@ -358,7 +416,8 @@ static void scan_recent(vs_browser_t*b){
     for(int i=0;i<b->n_recent;i++)if(path_file(b->recent[i])&&good_file(b->recent[i])){
         if(i!=n)memcpy(b->recent[n],b->recent[i],PATH_MAX);
         const char*base=strrchr(b->recent[n],'/');
-        snprintf(entries[n].name,sizeof entries[n].name,"%s",base?base+1:b->recent[n]);
+        entries[n].location=-1;
+        snprintf(entries[n].name,sizeof entries[n].name,"%.255s",base?base+1:b->recent[n]);
         entries[n].directory=0;n++;
     }
     b->n_recent=n;
@@ -388,16 +447,34 @@ static void run_job(vs_browser_t*b,job_t job){
     if(job.op==OP_BANK_SAVE){save_bank(b,job.source);return;}
     if(job.op==OP_BANK_LOAD){load_bank(b,job.source);return;}
     if(job.op==OP_RESTORE_SLOT){restore_slot(b,job.slot,job.path,job.source);return;}
-    char root[PATH_MAX],cwd[PATH_MAX],name[256]={0},next[PATH_MAX],res[PATH_MAX];int selected,source,count;
+    char root[PATH_MAX],cwd[PATH_MAX],name[256]={0},next[PATH_MAX],res[PATH_MAX];int selected,source,count,location=-1;
     pthread_mutex_lock(&b->mu);
     snprintf(root,sizeof root,"%s",b->root);
     snprintf(cwd,sizeof cwd,"%s",b->cwd);
     selected=b->selected;source=b->source;count=b->count;
-    if(selected>=0&&selected<count)snprintf(name,sizeof name,"%s",b->items[selected].name);
+    if(selected>=0&&selected<count){
+        snprintf(name,sizeof name,"%s",b->items[selected].name);
+        if(source==1&&!cwd[0])location=b->items[selected].location;
+    }
     pthread_mutex_unlock(&b->mu);
-    if(job.op==OP_SOURCE){
-        if(job.source==3){scan_recent(b);return;}
-        choose_root(b,job.source,root);
+    if(job.op==OP_INTERNAL_ROOT || (location>=0&&(job.op==OP_OPEN||job.op==OP_LOAD))){
+        if(internal_root(job.op==OP_INTERNAL_ROOT?job.source:location,root))scan_path(b,root,root,1);
+        else browse_status(b,"Internal storage location unavailable");
+        return;
+    }
+    if(job.op==OP_SOURCE || (source==1 && ((!cwd[0]&&job.op==OP_SCAN)||(!strcmp(cwd,root)&&job.op==OP_UP)))){
+        int target=job.op==OP_SOURCE?job.source:1;
+        if(target==3){scan_recent(b);return;}
+        if(target==1){
+            int indices[VS_INTERNAL_COUNT];char roots[VS_INTERNAL_COUNT][PATH_MAX];
+            int n=internal_locations(indices,roots);
+            if(n!=1 || job.op==OP_UP){show_internal_locations(b,indices,n);return;}
+            const char*last=b->last_folder[1];
+            if(last[0]&&realpath(last,res)&&within(roots[0],res)&&path_dir(res))scan_path(b,roots[0],res,1);
+            else scan_path(b,roots[0],roots[0],1);
+            return;
+        }
+        choose_root(b,target,NULL,root);
         if(!root[0]){pthread_mutex_lock(&b->mu);snprintf(b->status,sizeof b->status,"Selected storage not mounted");pthread_mutex_unlock(&b->mu);return;}
         const char*last=b->last_folder[job.source];
         if(last[0]&&realpath(last,res)&&within(root,res)&&path_dir(res))scan_path(b,root,res,job.source);
@@ -413,10 +490,11 @@ static void run_job(vs_browser_t*b,job_t job){
         return;
     }
     if(job.op==OP_FAVORITE){
-        choose_root(b,b->favorite_source,root);
-        if(b->favorite[0]&&realpath(b->favorite,res)&&within(root,res)&&path_dir(res))
-            scan_path(b,root,res,b->favorite_source);
-        else browse_status(b,"No favorite available");
+        if(b->favorite[0]&&realpath(b->favorite,res)&&path_dir(res)){
+            choose_root(b,b->favorite_source,res,root);
+            if(within(root,res)){scan_path(b,root,res,b->favorite_source);return;}
+        }
+        browse_status(b,"No favorite available");
         return;
     }
     if(job.op==OP_SCAN){if(source==3)scan_recent(b);else scan_path(b,root,cwd,source);return;}
@@ -579,11 +657,11 @@ int vs_browser_get(vs_browser_t*b,const char*key,char*out,int n){
             pthread_mutex_unlock(&b->mu);return z;
         }else p="—";
     }else if(!strcmp(key,"browse_source"))p=b->source==1?"Internal":b->source==2?"Removable":b->source==3?"Recent":"Samples";
-    else if(!strcmp(key,"browse_path"))p=b->cwd[0]?b->cwd:"Scanning...";
+    else if(!strcmp(key,"browse_path"))p=b->cwd[0]?b->cwd:b->source==1?"Internal locations":"Scanning...";
     else if(!strcmp(key,"browse_crumb")){
         const char*place=b->source==0?"Samples":b->source==1?"Internal":b->source==2?"USB/SD":"Recent";
         const char*base=strrchr(b->cwd,'/');
-        int z=snprintf(out,n,b->source==3||!strcmp(b->cwd,b->root)?"%s":"%s / %s",place,base?base+1:b->cwd);
+        int z=snprintf(out,n,b->source==3||(!strcmp(b->cwd,b->root)&&b->source!=1)||!b->cwd[0]?"%s":"%s / %s",place,base?base+1:b->cwd);
         pthread_mutex_unlock(&b->mu);return z;
     }
     else if(!strcmp(key,"browse_cursor")){
