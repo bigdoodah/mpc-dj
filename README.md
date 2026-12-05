@@ -207,6 +207,10 @@ include either add-in, their overlay, remote server, or input injection.
 
 ## Play
 
+- If **IMPORT → Internal** finds more than one storage location, tap **User Data**
+  for the MPC user folder, or **NVMe**, **Storage**, **Akai Internal**, or **SD Card**
+  as shown for your device. **UP** at the top of a location returns to the list.
+  When only one location is found, it opens directly.
 - **IMPORT** > Samples, Internal, USB/SD, Recent, or Favorite. Select a local
   file, **Audition** if needed, and press **Load to Platter**. The deck starts
   stopped and empty. WAV (PCM or float), MP3, M4A, FLAC, and the audio track
