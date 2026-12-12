@@ -47,10 +47,15 @@ int main(int argc,char**argv){
         e->get_param(d,"debug_head",b,sizeof b);CHECK(fabs(atof(b)-pos[i])<2);
         note(e,d,0x90,expected[8],100);play(e,d,1);
         e->get_param(d,"debug_head",b,sizeof b);CHECK(fabs(atof(b)-pos[i])<2);
-        note(e,d,0x90,expected[8+i],100);note(e,d,0x80,expected[8+i],0);
+        if(i==4){
+            note(e,d,0x90,45,100);CHECK(is(e,d,"cut_pad","On"));
+            CHECK(is(e,d,"pattern_ext","Baby"));
+            note(e,d,0x80,45,0);CHECK(is(e,d,"cut_pad","Off"));
+        }
+        note(e,d,0x90,i==4?52:expected[8+i],100);note(e,d,0x80,expected[8+i],0);
         CHECK(is(e,d,"pattern_ext",patterns[i]));
         play(e,d,60000);CHECK(is(e,d,"pattern_ext","Manual"));
-        note(e,d,0x90,i<4?60+i:88+i,100);
+        note(e,d,0x90,i==0?88:i==2?89:i<4?60+i:88+i,100);
         e->get_param(d,"debug_head",b,sizeof b);CHECK(fabs(atof(b)-pos[i])<2);
     }
     note(e,d,0x90,87,100);CHECK(is(e,d,"slot","8"));

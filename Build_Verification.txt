@@ -1,10 +1,11 @@
-MPC DJ 1.2.0 • ARM64 test build
-Cross-compiled with Zig 0.13.0 targeting aarch64-linux-gnu.2.17.
-ELF64 AArch64 shared library with VSTPluginMain, GLIBC_2.17.
-The bundled FFmpeg executable matches the pinned decoder SHA-256.
-Nine host checks passed on Linux x86-64 using synthetic audio.
-Engine, hybrid cues, scratch regressions, eight physical cue assignments,
-MIDI learn, momentum, VST2 state, legacy states including v5, action acknowledgements.
-Nine skin tabs validated. Original 182 parameter keys retained in order.
-Physical MPC loading, touch, MIDI recording and playback require device testing.
-Back up VST/samples and save a copy of projects before trying this build.
+MPC DJ 1.2.1 • ARM64 test build
+Zig 0.13.0, Linux AArch64, GLIBC 2.17, VSTPluginMain.
+Ten Linux x86-64 host checks passed using synthetic audio.
+VST state, legacy projects through v6, action notifications, Bank B and A13,
+engine playback, hybrid cues, scratch regressions, eight hot cues, Bank A Learn,
+and bidirectional platter momentum.
+The Bank B test checks audio and one-shot timing for all 16 gestures, A13 hold
+and release, conflicting MIDI notes, cancellation and saved pad mappings.
+205 parameters, first 190 keys unchanged. Ten touchscreen pages.
+Physical MPC loading, pad layout, touchscreen release and sequencer replay
+still require device testing. Back up projects and VST/samples first.

@@ -1,6 +1,6 @@
 /* Generated from params.json. Do not edit manually. */
 #pragma once
-#define VS_PARAM_COUNT 190
+#define VS_PARAM_COUNT 205
 typedef struct {const char*key; const char*name; float minval,maxval,defval,default_norm; const char* const *choices; int nchoices,is_text,integer,momentary,automatable;} vs_param;
 static const char*const CHOICES_1[]={"Manual", "Baby", "Forward", "Chirp", "Transform", "Flare", "Crab", "Tear"};
 static const char*const CHOICES_2[]={"Off", "On"};
@@ -101,6 +101,19 @@ static const char*const CHOICES_182[]={"Off", "On"};
 static const char*const CHOICES_183[]={"Off", "On"};
 static const char*const CHOICES_184[]={"Off", "On"};
 static const char*const CHOICES_185[]={"Off", "On"};
+static const char*const CHOICES_190[]={"Off", "On"};
+static const char*const CHOICES_191[]={"Off", "On"};
+static const char*const CHOICES_192[]={"Off", "On"};
+static const char*const CHOICES_193[]={"Off", "On"};
+static const char*const CHOICES_194[]={"Off", "On"};
+static const char*const CHOICES_195[]={"Off", "On"};
+static const char*const CHOICES_196[]={"Off", "On"};
+static const char*const CHOICES_197[]={"Off", "On"};
+static const char*const CHOICES_198[]={"Off", "On"};
+static const char*const CHOICES_199[]={"Off", "On"};
+static const char*const CHOICES_200[]={"Off", "On"};
+static const char*const CHOICES_201[]={"Off", "On"};
+static const char*const CHOICES_202[]={"Off", "On"};
 static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"slot","Record Slot",1.0f,8.0f,1.0f,0.0f,NULL,0,0,1,0,1},
  {"pattern","Scratch Pattern",0.0f,7.0f,0.0f,0.0f,CHOICES_1,8,0,1,0,1},
@@ -291,5 +304,20 @@ static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"hot_midi5","Cue 5 MIDI Note",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
  {"hot_midi6","Cue 6 MIDI Note",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
  {"hot_midi7","Cue 7 MIDI Note",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
- {"hot_midi8","Cue 8 MIDI Note",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0}
+ {"hot_midi8","Cue 8 MIDI Note",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"pattern_tap14","3Click Flare",0.0f,1.0f,0.0f,0.0f,CHOICES_190,2,0,1,1,0},
+ {"pattern_tap15","Double Chirp",0.0f,1.0f,0.0f,0.0f,CHOICES_191,2,0,1,1,0},
+ {"pattern_tap16","Chirp Flare",0.0f,1.0f,0.0f,0.0f,CHOICES_192,2,0,1,1,0},
+ {"pattern_tap17","Delayed Flare",0.0f,1.0f,0.0f,0.0f,CHOICES_193,2,0,1,1,0},
+ {"pattern_tap18","Double Tear",0.0f,1.0f,0.0f,0.0f,CHOICES_194,2,0,1,1,0},
+ {"pattern_tap19","Crab Orbit",0.0f,1.0f,0.0f,0.0f,CHOICES_195,2,0,1,1,0},
+ {"pattern_tap20","Triplet Chop",0.0f,1.0f,0.0f,0.0f,CHOICES_196,2,0,1,1,0},
+ {"pattern_tap21","Autobahn Mix",0.0f,1.0f,0.0f,0.0f,CHOICES_197,2,0,1,1,0},
+ {"pattern_tap22","Chirp Orbit",0.0f,1.0f,0.0f,0.0f,CHOICES_198,2,0,1,1,0},
+ {"pattern_tap23","Stab Tear Flare",0.0f,1.0f,0.0f,0.0f,CHOICES_199,2,0,1,1,0},
+ {"bank_b_start","Bank B start",0.0f,1.0f,0.0f,0.0f,CHOICES_200,2,0,1,1,0},
+ {"bank_b_cancel","Bank B cancel",0.0f,1.0f,0.0f,0.0f,CHOICES_201,2,0,1,1,0},
+ {"bank_b_reset","Bank B reset",0.0f,1.0f,0.0f,0.0f,CHOICES_202,2,0,1,1,0},
+ {"bank_b_status","Bank B Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"active_gesture","Active Gesture",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0}
 };

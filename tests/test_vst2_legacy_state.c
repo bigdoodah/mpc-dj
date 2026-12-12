@@ -58,5 +58,13 @@ prev.checksum=x;
 if(f->dispatcher(f,24,0,prev.bytes,&prev,0)!=1)return 2;
 if(f->dispatcher(f,23,0,0,&outchunk,0)!=(intptr_t)sizeof prev)return 2;
 if(((vs_project_snapshot*)outchunk)->cue_frames[0][4]!=400)return 2;
+prev.version=6;prev.bytes=offsetof(vs_project_snapshot,bank_b_note);
+prev.cue_bits[0]|=256;prev.extra_cue_frames[0][3]=1234;
+x=2166136261u;p=(const unsigned char*)&prev;
+for(size_t i=offsetof(vs_project_snapshot,bank);i<prev.bytes;i++){x^=p[i];x*=16777619u;}
+prev.checksum=x;
+if(f->dispatcher(f,24,0,prev.bytes,&prev,0)!=1)return 2;
+if(f->dispatcher(f,23,0,0,&outchunk,0)!=(intptr_t)sizeof prev)return 2;
+if(((vs_project_snapshot*)outchunk)->extra_cue_frames[0][3]!=1234)return 2;
 f->dispatcher(f,1,0,0,NULL,0);dlclose(lib);
 puts("PASS old v0.2.6 project chunk accepted, previous parameter values preserved");return 0;}

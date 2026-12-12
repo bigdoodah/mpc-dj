@@ -1917,5 +1917,170 @@
     "type": "readout",
     "automatable": false,
     "poll": false
+  },
+  {
+    "key": "pattern_tap14",
+    "name": "3Click Flare",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap15",
+    "name": "Double Chirp",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap16",
+    "name": "Chirp Flare",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap17",
+    "name": "Delayed Flare",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap18",
+    "name": "Double Tear",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap19",
+    "name": "Crab Orbit",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap20",
+    "name": "Triplet Chop",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap21",
+    "name": "Autobahn Mix",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap22",
+    "name": "Chirp Orbit",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap23",
+    "name": "Stab Tear Flare",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_b_start",
+    "name": "Bank B start",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_b_cancel",
+    "name": "Bank B cancel",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_b_reset",
+    "name": "Bank B reset",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_b_status",
+    "name": "Bank B Status",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "active_gesture",
+    "name": "Active Gesture",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
   }
 ]

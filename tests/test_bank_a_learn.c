@@ -25,7 +25,7 @@ int main(int argc,char**argv){
  /* A09 follows the newly learned note; old 38 no longer triggers Baby. */
  note(e,d,74,1);T(has(e,d,"pattern_ext","Baby"));note(e,d,74,0);T(has(e,d,"pattern_ext","Baby"));e->set_param(d,"pattern_tap0","On");
  note(e,d,24,1);T(has(e,d,"pattern_ext","Manual"));note(e,d,24,0);
- note(e,d,81,1);T(has(e,d,"pattern_ext","Flare"));note(e,d,81,0);T(has(e,d,"pattern_ext","Flare"));e->set_param(d,"pattern_tap0","On");
+ note(e,d,81,1);T(has(e,d,"cut_pad","On"));T(has(e,d,"pattern_ext","Manual"));note(e,d,81,0);T(has(e,d,"cut_pad","Off"));
  note(e,d,83,1);T(has(e,d,"pattern_ext","Crab"));/* learned A14 Crab */
  note(e,d,83,0);T(has(e,d,"cut_pad","Off"));
  note(e,d,86,1);T(has(e,d,"pattern_ext","Stab"));note(e,d,86,0);T(has(e,d,"hold_cue","Off"));

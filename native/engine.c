@@ -40,6 +40,8 @@
 static const unsigned char kDefaultBankANotes[16]={
     24,26,28,29,31,33,35,36,38,40,41,43,45,47,48,50
 };
+static const unsigned char default_b[16]={52,53,55,57,59,60,62,64,65,67,69,71,72,74,76,77};
+static const int b_pattern[16]={5,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23};
 typedef struct sample { float *data; uint32_t frames; struct sample *next; _Atomic unsigned refs; char name[128]; float wave[WAVE_BINS]; } sample_t;
 typedef struct {
     sample_t *slots[MAX_SLOTS];
@@ -72,6 +74,8 @@ typedef struct {
     int bank_number, active_bank;
     int slot, pattern, curve, hamster, motor, touch, rpm, reset, pitch_range;
     int modwheel_mode; /* 0: CC1 scratch, 1: CC1 crossfader */
+    unsigned char b_note[16], b_stage[16];
+    int b_custom,b_learning,b_next,b_conflict,a13_down;
     int cut_pad; /* momentary learned MIDI gate: silence while down, restore on note-off */
     int cut_note_custom, cut_note, cut_learn_active, cut_learn_conflict;
     int last_midi_note, last_midi_channel, last_midi_velocity, last_midi_down;
@@ -272,6 +276,7 @@ static void *create(const char *dir){
     d->touch_x=d->touch_y=.5f;
     d->bank_number=1;d->active_bank=0;d->midi_pattern_selected=1;
     memcpy(d->bank_a_note,kDefaultBankANotes,sizeof d->bank_a_note);
+    memcpy(d->b_note,default_b,16);
     memset(d->bank_a_candidate,255,sizeof(d->bank_a_candidate));
     d->bank_a_last_note=-1;
     d->last_midi_note=-1;
@@ -341,6 +346,7 @@ static inline void align_record(deck_t *d){
 }
 float vs_record_phase(const void *deck){const deck_t*d=deck;return (float)(d->takes.play>=0?vs_turn_wrap(d->takes.position*BASE_RPS/SR):d->visual_phase);}
 static void trigger_pattern(deck_t *d,int pattern){
+    if(d->pattern!=pattern)d->bank_a_revision++;
     d->pattern=pattern;
     d->phase=0.;
     if(pattern)d->cue_fade=0.f; /* de-click the jump back to the cue on retrigger */
@@ -382,6 +388,7 @@ static void hot_midi_notes(const deck_t *d,int notes[8]){
     for(int i=0;i<16;i++)if(d->bank_a_note[i]<128)used[d->bank_a_note[i]]=1;
     if(d->cut_note_custom&&d->cut_note>=0&&d->cut_note<128)used[d->cut_note]=1;
     for(int i=0;i<VS_TAKE_SLOTS;i++)if(d->takes.take[i].note<128)used[d->takes.take[i].note]=1;
+    for(int i=0;i<16;i++)used[d->b_note[i]]=1;
     int next=88;
     for(int i=0;i<8;i++){
         int preferred=i<4?60+i:92+i-4;
@@ -449,7 +456,7 @@ static void take_play(deck_t*d,int slot){
     b->message=TK_PLAY;
 }
 static int take_note_conflict(const deck_t*d,int slot,int n){
-    if(n==56 || (n>=64&&n<=87))return 1; /* legacy scratch / slot triggers */
+    if(memchr(d->b_note,n,16)||n==56 || (n>=64&&n<=87))return 1; /* legacy scratch / slot triggers */
     for(int i=0;i<16;i++)if(d->bank_a_note[i]==n)return 1;
     if(d->cut_note_custom&&d->cut_note==n)return 1;
     int hot[8];hot_midi_notes(d,hot);
@@ -779,6 +786,24 @@ static void midi(void *inst,const uint8_t *m,int len){
         d->last_midi_channel=(m[0]&0x0f)+1;
         d->last_midi_velocity=(int)m[2];
         d->last_midi_down=down;
+        if(!down&&number==d->bank_a_note[12])d->a13_down=0;
+        if(d->b_learning){
+            if(down){
+                int clash=memchr(d->bank_a_note,number,16)!=NULL ||
+                    memchr(d->b_stage,number,d->b_next)!=NULL ||
+                    (d->cut_note_custom&&number==d->cut_note);
+                for(int i=0;i<VS_TAKE_SLOTS;i++)if(d->takes.take[i].note==(unsigned)number)clash=1;
+                d->b_conflict=clash;
+                if(!clash){
+                    d->b_stage[d->b_next++]=(unsigned char)number;
+                    if(d->b_next==16){
+                        memcpy(d->b_note,d->b_stage,16);d->b_custom=1;d->b_learning=0;
+                    }
+                }
+                d->bank_a_revision++;
+            }
+            return;
+        }
         if(d->takes.learn){
             if(down){
                 const int slot=d->takes.pick;
@@ -791,7 +816,7 @@ static void midi(void *inst,const uint8_t *m,int len){
          * 16-pad map it works without completing Bank A calibration. */
         if(d->cut_learn_active){
             if(down){
-                int conflict=0;
+                int conflict=memchr(d->b_note,number,16)!=NULL;
                 for(int t=0;t<VS_TAKE_SLOTS;t++)if(d->takes.take[t].note==(unsigned)number)conflict=1;
                 for(int i=0;i<16;i++)
                         if(d->bank_a_note[i]==number)conflict=1;
@@ -809,7 +834,7 @@ static void midi(void *inst,const uint8_t *m,int len){
         /* Learned CUT note overrides default mapping and sample-slot aliases.
          * Note-on with velocity 0 is a genuine release. All MIDI channels
          * are accepted (Key 37 can transmit on different channels). */
-        if(!d->bank_a_learn_active && d->cut_note_custom && number==d->cut_note){
+        if(!d->bank_a_learn_active && d->cut_note_custom && number==d->cut_note && number!=d->bank_a_note[12]){
             d->cut_pad=down;
             d->midi_cut_revision++;
             return;
@@ -845,6 +870,7 @@ static void midi(void *inst,const uint8_t *m,int len){
          * triggers from the Key 37 Notes scale and keyboard. */
         int pad=-1;
         for(int i=0;i<16;i++)if(d->bank_a_note[i]==number){pad=i;break;}
+        if(pad==12){d->a13_down=down;d->midi_cut_revision++;return;}
         if(pad>=0){
             if(down){
                 if(pad<8)hot_trigger(d,pad+1);
@@ -852,13 +878,17 @@ static void midi(void *inst,const uint8_t *m,int len){
             }
             return;
         }
-        if(down && ((number>=60&&number<=63)||number>=88)){
-            int notes[8];hot_midi_notes(d,notes);
-            for(int i=0;i<8;i++)if(number==notes[i]){hot_trigger(d,i+1);return;}
-        }
         for(int i=0;i<VS_TAKE_SLOTS;i++)if(d->takes.take[i].count&&d->takes.take[i].note==(unsigned)number){
             if(down)take_play(d,i);
             return; /* note-off never cuts a one-shot */
+        }
+        for(int i=0;i<16;i++)if(d->b_note[i]==number){
+            if(down)trigger_pattern(d,b_pattern[i]);
+            return;
+        }
+        if(down && ((number>=60&&number<=63)||number>=88)){
+            int notes[8];hot_midi_notes(d,notes);
+            for(int i=0;i<8;i++)if(number==notes[i]){hot_trigger(d,i+1);return;}
         }
         /* Original non-Bank-A keyboard shortcuts for backwards compatibility
          * until a new MIDI map is learned. */
@@ -876,7 +906,8 @@ static void midi(void *inst,const uint8_t *m,int len){
 }
 static const char *const patterns[]={"Manual","Baby","Forward","Chirp","Transform","Flare","Crab","Tear"};
 static const char *const extended_patterns[]={"Manual","Baby","Forward","Chirp","Transform","Flare","Crab","Tear",
-  "Stab","Reverse Stab","2Click Flare","Orbit","Boomerang","Scribble"};
+  "Stab","Reverse Stab","2Click Flare","Orbit","Boomerang","Scribble","3Click Flare","Double Chirp","Chirp Flare","Delayed Flare",
+  "Double Tear","Crab Orbit","Triplet Chop","Autobahn Mix","Chirp Orbit","Stab Tear Flare"};
 #define EXT_PATTERNS 14
 static const char *const curves[]={"Sharp","Smooth"};
 static const char *const onoff[]={"Off","On"};
@@ -1031,7 +1062,7 @@ static void set_param(void*inst,const char*k,const char*v){
             else{b->play=-1;b->learn=0;b->message=TK_IDLE;}
         }else if(on&&!strcmp(k,"take_preview"))take_play(d,b->pick);
         else if(on&&!strcmp(k,"take_learn")&&!b->record){
-            b->learn=!b->learn;b->message=b->learn?TK_LEARN:TK_IDLE;
+            d->b_learning=0;b->learn=!b->learn;b->message=b->learn?TK_LEARN:TK_IDLE;
             if(b->learn)d->cut_learn_active=d->bank_a_learn_active=0;
         }
         return;
@@ -1041,9 +1072,18 @@ static void set_param(void*inst,const char*k,const char*v){
      * One tap starts a continuously looping pattern; tap again / MANUAL stops.
      * True hold-to-perform remains supported by MIDI Note On/Off and CC20,
      * and has a separately isolated touchscreen experiment on TEST. */
+    if(!strncmp(k,"bank_b_",7)){
+        if(!strcmp(v,"On")||!strcmp(v,"1")){
+            d->b_learning=!strcmp(k,"bank_b_start");d->b_next=d->b_conflict=0;
+            if(d->b_learning){d->bank_a_learn_active=d->cut_learn_active=d->takes.learn=0;}
+            if(!strcmp(k,"bank_b_reset")){memcpy(d->b_note,default_b,16);d->b_custom=0;}
+            d->bank_a_revision++;
+        }
+        return;
+    }
     if(!strcmp(k,"cut_learn_start")){
         if(!strcmp(v,"On")||!strcmp(v,"1")){
-            d->cut_learn_active=1;
+            d->b_learning=0;d->cut_learn_active=1;
             d->cut_learn_conflict=0;
             d->bank_a_learn_active=0; /* never run both learn modes */
             d->cut_pad=0;
@@ -1072,7 +1112,7 @@ static void set_param(void*inst,const char*k,const char*v){
     if(!strcmp(k,"bank_a_learn_start")){
         if(!strcmp(v,"On")||!strcmp(v,"1")){
             d->cut_learn_active=0;
-            d->bank_a_learn_active=1;d->bank_a_learn_next=0;
+            d->b_learning=0;d->a13_down=0;d->bank_a_learn_active=1;d->bank_a_learn_next=0;
             d->bank_a_last_note=-1;d->bank_a_duplicate=0;
             memset(d->bank_a_candidate,255,sizeof(d->bank_a_candidate));
             d->bank_a_revision++;
@@ -1088,7 +1128,7 @@ static void set_param(void*inst,const char*k,const char*v){
     }
     if(!strcmp(k,"bank_a_reset")){
         if(!strcmp(v,"On")||!strcmp(v,"1")){
-            d->bank_a_learn_active=0;d->bank_a_custom=0;
+            d->a13_down=0;d->bank_a_learn_active=0;d->bank_a_custom=0;
             d->bank_a_learn_next=0;d->bank_a_duplicate=0;
             memcpy(d->bank_a_note,kDefaultBankANotes,sizeof d->bank_a_note);
             d->bank_a_revision++;
@@ -1097,7 +1137,7 @@ static void set_param(void*inst,const char*k,const char*v){
     }
     if(!strncmp(k,"pattern_tap",11)){
         char *end=NULL;long which=strtol(k+11,&end,10);
-        if(end && !*end && which>=0 && which<=13 && (!strcmp(v,"On")||!strcmp(v,"1")))
+        if(end && !*end && which>=0 && which<=23 && (!strcmp(v,"On")||!strcmp(v,"1")))
             trigger_pattern(d,(int)which);
         return;
     }
@@ -1243,8 +1283,8 @@ static int get_param(void*inst,const char*k,char*b,int n){
             if(d->cut_learn_conflict)return snprintf(b,n,"NOTE %d USED: TRY ANOTHER",d->last_midi_note);
             return snprintf(b,n,"PRESS UNUSED MIDI NOTE");
         }
-        return snprintf(b,n,d->cut_note_custom?"CUT LEARNED: NOTE %d":"CUT: UNASSIGNED",
-                        d->cut_note_custom?d->cut_note:d->bank_a_note[13]);
+        return snprintf(b,n,d->cut_note_custom?"CUT LEARNED: NOTE %d":"A13 CUT: NOTE %d",
+                        d->cut_note_custom?d->cut_note:d->bank_a_note[12]);
     }
     if(!strcmp(k,"midi_cut_last")){
         if(d->last_midi_note<0)return snprintf(b,n,"NO MIDI NOTES RECEIVED");
@@ -1252,6 +1292,13 @@ static int get_param(void*inst,const char*k,char*b,int n){
                         d->last_midi_note,d->last_midi_down?"ON":"OFF",d->last_midi_velocity);
     }
     if(!strcmp(k,"bank_a_revision"))return snprintf(b,n,"%u",d->bank_a_revision);
+    if(!strcmp(k,"active_gesture"))return snprintf(b,n,"%s",extended_patterns[d->pattern]);
+    if(!strcmp(k,"bank_b_status")){
+        if(d->b_learning)return snprintf(b,n,d->b_conflict?"NOTE IN USE • RETRY B%02d":"PRESS B%02d",d->b_next+1);
+        for(int i=0;i<16;i++)if(memchr(d->bank_a_note,d->b_note[i],16)||
+           (d->cut_note_custom&&d->b_note[i]==d->cut_note))return snprintf(b,n,"OVERLAP: LEARN B");
+        return snprintf(b,n,d->b_custom?"B LEARNED":"B DEFAULT");
+    }
     if(!strcmp(k,"bank_a_status")){
         if(d->bank_a_learn_active){
             if(d->bank_a_duplicate)return snprintf(b,n,"DUP NOTE %d / RETRY A%02d",
@@ -1272,7 +1319,7 @@ static int get_param(void*inst,const char*k,char*b,int n){
         }
     }
     if(!strcmp(k,"hold_cue"))return snprintf(b,n,"%s",d->hold_cue?"On":"Off");
-    if(!strcmp(k,"cut_pad"))return snprintf(b,n,"%s",d->cut_pad?"On":"Off");
+    if(!strcmp(k,"cut_pad"))return snprintf(b,n,"%s",(d->cut_pad||d->a13_down)?"On":"Off");
     if(!strncmp(k,"pattern_hold",12)){
         char *end=NULL;long which=strtol(k+12,&end,10);
         if(end && !*end && which>=1 && which<=13)
@@ -1467,13 +1514,13 @@ static void render_chunk(deck_t*d,float*out,int frames){
             double cue=(d->cue_valid[d->slot]&(1u<<selected))?d->cue_points[d->slot][selected]:0.;
             x=cue+at;
             d->head=fmin(last,fmax(0.,x));
-            d->speed=slope*bps;
+            d->speed=slope*bps*(pattern>=21?.5:1.);
             double speed=fabs(d->speed);
             double level=speed>=1.?1.:log1p(4*speed)*.6213349;
             d->pad_gain+=(float)(a_gain*(gate*cut*level-d->pad_gain));
             if(d->pad_gain<1.e-7f)d->pad_gain=0.f;
             volume=.90*d->pad_gain;
-            d->phase+=phase_step;
+            d->phase+=phase_step*(pattern>=21?.5:1.);
             if(d->phase>=1.)trigger_pattern(d,0);
         }else{
             if(!d->quantum){
@@ -1578,10 +1625,10 @@ static void render_chunk(deck_t*d,float*out,int frames){
         if(d->cue_fade<1.f)d->cue_fade=fminf(1.f,d->cue_fade+.03f);
         /* Bank A CUT is a finite, 1.5ms ramp, independent of the SC
          * transport and of the physical fader position. MIDI stays sample-timed. */
-        d->mute_gain=d->cut_pad?fmaxf(0.f,d->mute_gain-mute_step):fminf(1.f,d->mute_gain+mute_step);
+        d->mute_gain=(d->cut_pad||d->a13_down)?fmaxf(0.f,d->mute_gain-mute_step):fminf(1.f,d->mute_gain+mute_step);
         volume*=d->cue_fade*d->mute_gain;
         if(d->takes.record)take_capture(d,s,x,volume,(d->platter.xy&&d->platter.held?1u:0u)|
-            (d->carry_active?2u:0u)|(cut<.001f||d->cut_pad?4u:0u));
+            (d->carry_active?2u:0u)|(cut<.001f||d->cut_pad||d->a13_down?4u:0u));
         if(have_sample && volume>1.e-7 && x>=0. && x<s->frames){
             for(int ch=0;ch<2;ch++){
                 double value=volume*sc_read_stride(s->data+ch,s->frames,x,2);
@@ -1589,7 +1636,7 @@ static void render_chunk(deck_t*d,float*out,int frames){
                 out[2*i+ch]=(float)fmin(1.,fmax(-1.,value));
             }
         }else out[2*i]=out[2*i+1]=0.f;
-        if(d->takes.play>=0)take_audio(d,out+2*i);
+        if(d->takes.play>=0){take_audio(d,out+2*i);out[2*i]*=d->mute_gain;out[2*i+1]*=d->mute_gain;}
         d->audio_clock+=1.;
     }
     /* After lift preserve the hand-driven angle and follow signed PCM
@@ -1637,6 +1684,7 @@ const mpc_engine_t*mpc_engine(void){return &ENGINE;}
 void vs_snapshot_sources(void *inst, vs_project_snapshot *snap){
     deck_t*d=(deck_t*)inst;if(!d||!snap)return;
     pthread_mutex_lock(&d->source_mu);
+    memcpy(snap->bank_b_note,d->b_note,16);snap->bank_b_custom=d->b_custom;
     snap->bank=(uint32_t)d->active_bank;
     memcpy(snap->paths,d->sources,sizeof d->sources);
     memcpy(snap->bank_a_note,d->bank_a_note,sizeof d->bank_a_note);
@@ -1670,6 +1718,10 @@ void vs_restore_sources(void *inst, const vs_project_snapshot *snap){
     }
     d->cut_note_custom=(snap->version>=5u && snap->reserved_midi[0]==1);
     d->cut_note=d->cut_note_custom?snap->reserved_midi[1]:0;
+    d->b_custom=snap->version>=7u&&snap->bank_b_custom;
+    memcpy(d->b_note,d->b_custom?snap->bank_b_note:default_b,16);
+    d->a13_down=d->b_learning=0;
+    if(d->cut_note_custom&&memchr(d->bank_a_note,d->cut_note,16))d->cut_note_custom=0;
     d->cut_learn_active=0;
     d->cut_learn_conflict=0;
     d->bank_a_learn_active=0;

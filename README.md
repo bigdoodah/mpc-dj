@@ -1,4 +1,4 @@
-# MPC DJ · v1.2.0 eight hot cue test build
+# MPC DJ · v1.2.1 Bank B test build
 
 A touchscreen scratch instrument for standalone 64-bit MPCs, with a
 velocity-controlled platter, a performance crossfader, eight Hot Cues, and
@@ -10,9 +10,33 @@ The plugin can read local touchscreen events and open an ALSA MIDI output for
 sequencing. It stores bank metadata and user-created exports on device storage.
 The plugin itself does not change firmware or restart the MPC.
 
-v1.2.0 keeps VST2 ID `VnRT`, the first 182 parameter indexes, Scratch
-Capture MIDI, and reads older projects. Save a separate project copy for v1.2.0. DJ MIDI Learn is optional. This is an
+v1.2.1 keeps VST2 ID `VnRT`, the first 190 parameter indexes, Scratch
+Capture MIDI, and reads older projects. Save a separate project copy for v1.2.1. DJ MIDI Learn is optional. This is an
 independently maintained plugin, not an Akai or inMusic product.
+
+## Bank B
+Select a cue in Bank A, then switch to physical Bank B or the BANK B subpage of PATS.
+B01–B13 last one beat at the plugin tempo. B14–B16 last two. Tap again to restart.
+The lower row starts at B01. The upper row ends at B16.
+
+| Pad | Preset | Pad | Preset |
+|---|---|---|---|
+| B01 | Flare | B09 | Chirp Flare |
+| B02 | Reverse Stab | B10 | Delayed Flare |
+| B03 | Two-Click Flare | B11 | Double Tear |
+| B04 | Orbit | B12 | Crab Orbit |
+| B05 | Boomerang | B13 | Triplet Chop |
+| B06 | Scribble | B14 | Autobahn Mix |
+| B07 | Three-Click Flare | B15 | Chirp Orbit |
+| B08 | Double Chirp | B16 | Stab Tear Flare |
+
+The default assumes C-major Notes continues from A16 to MIDI notes
+52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77.
+These take priority over older keyboard shortcuts, including cue notes 60 and 62.
+Check existing MIDI clips before saving. For another layout, learn Bank A first,
+then choose LEARN B and press B01 through B16 in order. Use different notes
+for each bank. A duplicate keeps the same step active. CANCEL keeps the old map.
+Save the project to retain the mapping. RESET B restores the C-major assumption.
 
 ## Install or roll back
 
@@ -216,15 +240,15 @@ include either add-in, their overlay, remote server, or input injection.
   release, flick backward over the grooves with PLAY on, then try a faster
   flick with PLAY off. Press STOP to cancel the active coast and brake normally.
 - Default physical Bank A map is Notes, C major at C0 (Key 37 G2).
-  A01–A08 select hot cues. A09–A16 play Baby, Forward, Chirp, Transform,
-  Flare, Crab, Tear and Stab from the selected cue for that sample.
+  A01–A08 select hot cues. A09–A12 play Baby, Forward, Chirp and Transform.
+  Hold A13 to cut and release to resume. A14–A16 play Crab, Tear and Stab.
   Holding does not loop and lifting early does not cut off the scratch.
   Press again to restart immediately. CC20 triggers once on each rising
   edge. Learn CUT on a spare MIDI note. Use **PATS > LEARN** if Live III or your chosen
   Pad Perform layout sends different notes.
 - The eight **CUE** pads trigger on touch or MIDI Note On. Press **ARM** and
   then a cue pad to store the current position. The default MIDI notes are
-  **60–63 and 92–95**, respectively. If Bank A or CUT Learn uses one of
+  **88, 61, 89, 63 and 92–95**, respectively. If a learned pad or CUT uses one of
   those notes, the affected cue gets a free note in the **88–127** range.
   The number under each pad shows its current assignment. Note Off never
   retriggers a cue. The dedicated CC15–18 cue shortcuts still work.
