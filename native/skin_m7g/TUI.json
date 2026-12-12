@@ -646,7 +646,11 @@
           "Cue 2",
           "Cue 3",
           "Cue 4",
-          "Cue"
+          "Cue",
+          "Cue 5",
+          "Cue 6",
+          "Cue 7",
+          "Cue 8"
         ]
       },
       {
@@ -692,6 +696,34 @@
         "value": [
           "Normal",
           "Reverse"
+        ]
+      },
+      {
+        "key": "Parameter 182",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 183",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 184",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 185",
+        "value": [
+          "Off",
+          "On"
         ]
       }
     ],
@@ -1248,270 +1280,6 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "hot1",
-                "type": "Button",
-                "data": {
-                  "version": 2,
-                  "onImage": "hot1_on.png",
-                  "offImage": "hot1_off.png",
-                  "buttonId": 1,
-                  "numButtonsInGroup": 2,
-                  "handleName": "Parameter 85",
-                  "gestureBehaviour": "Instant"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": []
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "793 293 101 58"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "hot2",
-                "type": "Button",
-                "data": {
-                  "version": 2,
-                  "onImage": "hot2_on.png",
-                  "offImage": "hot2_off.png",
-                  "buttonId": 1,
-                  "numButtonsInGroup": 2,
-                  "handleName": "Parameter 86",
-                  "gestureBehaviour": "Instant"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": []
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "906 293 101 58"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "hot3",
-                "type": "Button",
-                "data": {
-                  "version": 2,
-                  "onImage": "hot3_on.png",
-                  "offImage": "hot3_off.png",
-                  "buttonId": 1,
-                  "numButtonsInGroup": 2,
-                  "handleName": "Parameter 87",
-                  "gestureBehaviour": "Instant"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": []
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1019 293 101 58"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "hot4",
-                "type": "Button",
-                "data": {
-                  "version": 2,
-                  "onImage": "hot4_on.png",
-                  "offImage": "hot4_off.png",
-                  "buttonId": 1,
-                  "numButtonsInGroup": 2,
-                  "handleName": "Parameter 88",
-                  "gestureBehaviour": "Instant"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": []
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1132 293 101 58"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Cue 1 MIDI note",
-                "type": "Label",
-                "data": {
-                  "version": 1,
-                  "textStyle": {
-                    "version": 1,
-                    "font": {
-                      "version": 1,
-                      "name": "Roboto",
-                      "style": "SemiBold",
-                      "height": 14
-                    },
-                    "colour": "ffd5dfe5",
-                    "justification": "left verticallyCentred",
-                    "case": "Original"
-                  },
-                  "type": "Value",
-                  "handleName": "Parameter 152"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": []
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "No",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "810 351 84 27"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Cue 2 MIDI note",
-                "type": "Label",
-                "data": {
-                  "version": 1,
-                  "textStyle": {
-                    "version": 1,
-                    "font": {
-                      "version": 1,
-                      "name": "Roboto",
-                      "style": "SemiBold",
-                      "height": 14
-                    },
-                    "colour": "ffd5dfe5",
-                    "justification": "left verticallyCentred",
-                    "case": "Original"
-                  },
-                  "type": "Value",
-                  "handleName": "Parameter 153"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": []
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "No",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "923 351 84 27"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Cue 3 MIDI note",
-                "type": "Label",
-                "data": {
-                  "version": 1,
-                  "textStyle": {
-                    "version": 1,
-                    "font": {
-                      "version": 1,
-                      "name": "Roboto",
-                      "style": "SemiBold",
-                      "height": 14
-                    },
-                    "colour": "ffd5dfe5",
-                    "justification": "left verticallyCentred",
-                    "case": "Original"
-                  },
-                  "type": "Value",
-                  "handleName": "Parameter 154"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": []
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "No",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1036 351 84 27"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Cue 4 MIDI note",
-                "type": "Label",
-                "data": {
-                  "version": 1,
-                  "textStyle": {
-                    "version": 1,
-                    "font": {
-                      "version": 1,
-                      "name": "Roboto",
-                      "style": "SemiBold",
-                      "height": 14
-                    },
-                    "colour": "ffd5dfe5",
-                    "justification": "left verticallyCentred",
-                    "case": "Original"
-                  },
-                  "type": "Value",
-                  "handleName": "Parameter 155"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": []
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "No",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1149 351 84 27"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
                 "name": "Instant-position touch crossfader",
                 "type": "XYPad",
                 "data": {
@@ -1737,7 +1505,535 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1056 380 172 26"
+                "bounds": "1056 220 172 26"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "hot1",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "hot1_on.png",
+                  "offImage": "hot1_off.png",
+                  "buttonId": 1,
+                  "numButtonsInGroup": 2,
+                  "handleName": "Parameter 85",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "793 288 101 36"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Cue 1 MIDI note",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Roboto",
+                      "style": "SemiBold",
+                      "height": 12
+                    },
+                    "colour": "ffd5dfe5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Value",
+                  "handleName": "Parameter 152"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "810 324 84 20"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "hot2",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "hot2_on.png",
+                  "offImage": "hot2_off.png",
+                  "buttonId": 1,
+                  "numButtonsInGroup": 2,
+                  "handleName": "Parameter 86",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "906 288 101 36"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Cue 2 MIDI note",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Roboto",
+                      "style": "SemiBold",
+                      "height": 12
+                    },
+                    "colour": "ffd5dfe5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Value",
+                  "handleName": "Parameter 153"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "923 324 84 20"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "hot3",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "hot3_on.png",
+                  "offImage": "hot3_off.png",
+                  "buttonId": 1,
+                  "numButtonsInGroup": 2,
+                  "handleName": "Parameter 87",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1019 288 101 36"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Cue 3 MIDI note",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Roboto",
+                      "style": "SemiBold",
+                      "height": 12
+                    },
+                    "colour": "ffd5dfe5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Value",
+                  "handleName": "Parameter 154"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1036 324 84 20"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "hot4",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "hot4_on.png",
+                  "offImage": "hot4_off.png",
+                  "buttonId": 1,
+                  "numButtonsInGroup": 2,
+                  "handleName": "Parameter 88",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1132 288 101 36"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Cue 4 MIDI note",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Roboto",
+                      "style": "SemiBold",
+                      "height": 12
+                    },
+                    "colour": "ffd5dfe5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Value",
+                  "handleName": "Parameter 155"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1149 324 84 20"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "hot5",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "hot5_on.png",
+                  "offImage": "hot5_off.png",
+                  "buttonId": 1,
+                  "numButtonsInGroup": 2,
+                  "handleName": "Parameter 182",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "793 345 101 36"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Cue 5 MIDI note",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Roboto",
+                      "style": "SemiBold",
+                      "height": 12
+                    },
+                    "colour": "ffd5dfe5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Value",
+                  "handleName": "Parameter 186"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "810 381 84 20"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "hot6",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "hot6_on.png",
+                  "offImage": "hot6_off.png",
+                  "buttonId": 1,
+                  "numButtonsInGroup": 2,
+                  "handleName": "Parameter 183",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "906 345 101 36"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Cue 6 MIDI note",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Roboto",
+                      "style": "SemiBold",
+                      "height": 12
+                    },
+                    "colour": "ffd5dfe5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Value",
+                  "handleName": "Parameter 187"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "923 381 84 20"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "hot7",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "hot7_on.png",
+                  "offImage": "hot7_off.png",
+                  "buttonId": 1,
+                  "numButtonsInGroup": 2,
+                  "handleName": "Parameter 184",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1019 345 101 36"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Cue 7 MIDI note",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Roboto",
+                      "style": "SemiBold",
+                      "height": 12
+                    },
+                    "colour": "ffd5dfe5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Value",
+                  "handleName": "Parameter 188"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1036 381 84 20"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "hot8",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "hot8_on.png",
+                  "offImage": "hot8_off.png",
+                  "buttonId": 1,
+                  "numButtonsInGroup": 2,
+                  "handleName": "Parameter 185",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1132 345 101 36"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Cue 8 MIDI note",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Roboto",
+                      "style": "SemiBold",
+                      "height": 12
+                    },
+                    "colour": "ffd5dfe5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Value",
+                  "handleName": "Parameter 189"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1149 381 84 20"
               }
             }
           ]
@@ -1780,7 +2076,7 @@
                   "offImage": "bankpad13_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 116",
+                  "handleName": "Parameter 79",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -1808,8 +2104,8 @@
                   "onImage": "bankpad14_on.png",
                   "offImage": "bankpad14_off.png",
                   "buttonId": 1,
-                  "numButtonsInGroup": 1,
-                  "handleName": "Parameter 139",
+                  "numButtonsInGroup": 2,
+                  "handleName": "Parameter 80",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -1838,7 +2134,7 @@
                   "offImage": "bankpad15_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 11",
+                  "handleName": "Parameter 81",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -1859,7 +2155,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Bank A pad 16 HOLD CUE (touch release experimental)",
+                "name": "bankpad16",
                 "type": "Button",
                 "data": {
                   "version": 2,
@@ -1867,8 +2163,8 @@
                   "offImage": "bankpad16_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "ResetOnGestureEnd/Parameter 83",
-                  "gestureBehaviour": "Hold"
+                  "handleName": "Parameter 111",
+                  "gestureBehaviour": "Instant"
                 }
               },
               "handle remapping": {
@@ -1896,7 +2192,7 @@
                   "offImage": "bankpad09_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 112",
+                  "handleName": "Parameter 75",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -1925,7 +2221,7 @@
                   "offImage": "bankpad10_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 113",
+                  "handleName": "Parameter 76",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -1954,7 +2250,7 @@
                   "offImage": "bankpad11_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 114",
+                  "handleName": "Parameter 77",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -1983,7 +2279,7 @@
                   "offImage": "bankpad12_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 115",
+                  "handleName": "Parameter 78",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -2012,7 +2308,7 @@
                   "offImage": "bankpad05_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 79",
+                  "handleName": "Parameter 182",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -2041,7 +2337,7 @@
                   "offImage": "bankpad06_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 80",
+                  "handleName": "Parameter 183",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -2070,7 +2366,7 @@
                   "offImage": "bankpad07_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 81",
+                  "handleName": "Parameter 184",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -2099,7 +2395,7 @@
                   "offImage": "bankpad08_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 111",
+                  "handleName": "Parameter 185",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -2128,7 +2424,7 @@
                   "offImage": "bankpad01_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 75",
+                  "handleName": "Parameter 85",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -2157,7 +2453,7 @@
                   "offImage": "bankpad02_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 76",
+                  "handleName": "Parameter 86",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -2186,7 +2482,7 @@
                   "offImage": "bankpad03_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 77",
+                  "handleName": "Parameter 87",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -2215,7 +2511,7 @@
                   "offImage": "bankpad04_off.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 2,
-                  "handleName": "Parameter 78",
+                  "handleName": "Parameter 88",
                   "gestureBehaviour": "Instant"
                 }
               },

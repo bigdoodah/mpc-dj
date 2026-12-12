@@ -72,7 +72,7 @@ typedef struct {
     int bank_number, active_bank;
     int slot, pattern, curve, hamster, motor, touch, rpm, reset, pitch_range;
     int modwheel_mode; /* 0: CC1 scratch, 1: CC1 crossfader */
-    int cut_pad; /* momentary MIDI A14 gate: silence while down, restore on note-off */
+    int cut_pad; /* momentary learned MIDI gate: silence while down, restore on note-off */
     int cut_note_custom, cut_note, cut_learn_active, cut_learn_conflict;
     int last_midi_note, last_midi_channel, last_midi_velocity, last_midi_down;
     unsigned midi_cut_revision; /* diagnostic UI refresh only on CUT-related events */
@@ -101,8 +101,8 @@ typedef struct {
     int scratch_control;
     double last_scratch_frame;
     unsigned test_taps;
-    /* Main cue + four hot cues, saved for all eight sample slots. */
-    double cue_points[MAX_SLOTS][5];
+    /* Main cue + eight hot cues, saved for all eight sample slots. */
+    double cue_points[MAX_SLOTS][9];
     uint32_t cue_valid[MAX_SLOTS];
     unsigned active_cue[MAX_SLOTS]; /* most recently selected cue per sample slot */
     int hot_store, hold_cue;
@@ -350,7 +350,7 @@ static void trigger_pattern(deck_t *d,int pattern){
 static void cue_jump(deck_t *d,int which){
     sample_t *s=d->slots[d->slot];
     if(!s||!s->data||s->frames<4)return;
-    if(which<0||which>4)return;
+    if(which<0||which>8)return;
     d->active_cue[d->slot]=(unsigned)which;
     d->head=(d->cue_valid[d->slot]&(1u<<which))?d->cue_points[d->slot][which]:0.0;
     if(d->head>=s->frames||d->head<0)d->head=0;
@@ -371,23 +371,26 @@ static void cue_hold(deck_t *d,int enabled){
     else if(!enabled&&d->hold_cue){d->hold_cue=0;if(!d->motor)d->speed=0.f;cue_jump(d,0);}
 }
 static void hot_trigger(deck_t*d,int which){
-    if(which<1||which>4)return;
+    if(which<1||which>8)return;
     if(d->hot_store){cue_store(d,which);d->hot_store=0;}
     else cue_jump(d,which);
 }
 /* Keep the familiar MIDI notes unless a learned scratch or CUT pad owns
  * one. Use a separate upper range (not legacy patterns or sample slots). */
-static void hot_midi_notes(const deck_t *d,int notes[4]){
+static void hot_midi_notes(const deck_t *d,int notes[8]){
     unsigned char used[128]={0};
     for(int i=0;i<16;i++)if(d->bank_a_note[i]<128)used[d->bank_a_note[i]]=1;
     if(d->cut_note_custom&&d->cut_note>=0&&d->cut_note<128)used[d->cut_note]=1;
+    for(int i=0;i<VS_TAKE_SLOTS;i++)if(d->takes.take[i].note<128)used[d->takes.take[i].note]=1;
     int next=88;
-    for(int i=0;i<4;i++){
-        if(!used[60+i])notes[i]=60+i;
+    for(int i=0;i<8;i++){
+        int preferred=i<4?60+i:92+i-4;
+        if(!used[preferred])notes[i]=preferred;
         else {
-            while(used[next])next++;
-            notes[i]=next++;
+            while(next<128&&(used[next]||(next>=96&&next<=99)))next++;
+            notes[i]=next<128?next++:-1;
         }
+        if(notes[i]>=0)used[notes[i]]=1;
     }
 }
 static double sample_position(const deck_t *d){
@@ -449,8 +452,8 @@ static int take_note_conflict(const deck_t*d,int slot,int n){
     if(n==56 || (n>=64&&n<=87))return 1; /* legacy scratch / slot triggers */
     for(int i=0;i<16;i++)if(d->bank_a_note[i]==n)return 1;
     if(d->cut_note_custom&&d->cut_note==n)return 1;
-    int hot[4];hot_midi_notes(d,hot);
-    for(int i=0;i<4;i++)if(hot[i]==n)return 1;
+    int hot[8];hot_midi_notes(d,hot);
+    for(int i=0;i<8;i++)if(hot[i]==n)return 1;
     for(int i=0;i<VS_TAKE_SLOTS;i++)if(i!=slot&&d->takes.take[i].note==(unsigned)n)return 1;
     return 0;
 }
@@ -784,14 +787,14 @@ static void midi(void *inst,const uint8_t *m,int len){
             }
             return;
         }
-        /* Dedicated CUT learn needs only one press of A14. Unlike the full
+        /* Dedicated CUT learn needs only one free MIDI note. Unlike the full
          * 16-pad map it works without completing Bank A calibration. */
         if(d->cut_learn_active){
             if(down){
                 int conflict=0;
-                if(d->bank_a_custom)
-                    for(int i=0;i<16;i++)
-                        if(i!=13 && d->bank_a_note[i]==number)conflict=1;
+                for(int t=0;t<VS_TAKE_SLOTS;t++)if(d->takes.take[t].note==(unsigned)number)conflict=1;
+                for(int i=0;i<16;i++)
+                        if(d->bank_a_note[i]==number)conflict=1;
                 d->cut_learn_conflict=conflict;
                 if(!conflict){
                     d->cut_note=number;
@@ -806,7 +809,7 @@ static void midi(void *inst,const uint8_t *m,int len){
         /* Learned CUT note overrides default mapping and sample-slot aliases.
          * Note-on with velocity 0 is a genuine release. All MIDI channels
          * are accepted (Key 37 can transmit on different channels). */
-        if(d->cut_note_custom && number==d->cut_note){
+        if(!d->bank_a_learn_active && d->cut_note_custom && number==d->cut_note){
             d->cut_pad=down;
             d->midi_cut_revision++;
             return;
@@ -825,6 +828,9 @@ static void midi(void *inst,const uint8_t *m,int len){
                     if(d->bank_a_learn_next==16){
                         memcpy(d->bank_a_note,d->bank_a_candidate,16);
                         d->bank_a_custom=1;
+                        if(d->cut_note_custom&&memchr(d->bank_a_note,d->cut_note,16)){
+                            d->cut_note_custom=0;d->cut_pad=0;
+                        }
                         d->bank_a_learn_active=0;
                         d->bank_a_learn_next=16;
                     }
@@ -840,22 +846,15 @@ static void midi(void *inst,const uint8_t *m,int len){
         int pad=-1;
         for(int i=0;i<16;i++)if(d->bank_a_note[i]==number){pad=i;break;}
         if(pad>=0){
-            if(!down){
-                if(pad==13){d->cut_pad=0;d->midi_cut_revision++;} /* A14 CUT released */
-                else if(pad==15)cue_hold(d,0);
-            }else if(pad<13){
-                trigger_pattern(d,pad+1);
-            }else if(pad==13){
-                /* A14: temporary mute; never cancel a pattern or move the fader. */
-                d->cut_pad=1;
-                d->midi_cut_revision++;
-            }else if(pad==14)cue_jump(d,0);
-            else cue_hold(d,1);
+            if(down){
+                if(pad<8)hot_trigger(d,pad+1);
+                else trigger_pattern(d,pad-7);
+            }
             return;
         }
         if(down && ((number>=60&&number<=63)||number>=88)){
-            int notes[4];hot_midi_notes(d,notes);
-            for(int i=0;i<4;i++)if(number==notes[i]){hot_trigger(d,i+1);return;}
+            int notes[8];hot_midi_notes(d,notes);
+            for(int i=0;i<8;i++)if(number==notes[i]){hot_trigger(d,i+1);return;}
         }
         for(int i=0;i<VS_TAKE_SLOTS;i++)if(d->takes.take[i].count&&d->takes.take[i].note==(unsigned)number){
             if(down)take_play(d,i);
@@ -1136,7 +1135,7 @@ static void set_param(void*inst,const char*k,const char*v){
     if(!strcmp(k,"hot_store")){d->hot_store=!strcmp(v,"On")||!strcmp(v,"1");return;}
     if(!strncmp(k,"hot_cue",7)){
         char*end=NULL;long which=strtol(k+7,&end,10);
-        if(end&&!*end&&which>=1&&which<=4&&(!strcmp(v,"On")||!strcmp(v,"1")))hot_trigger(d,(int)which);
+        if(end&&!*end&&which>=1&&which<=8&&(!strcmp(v,"On")||!strcmp(v,"1")))hot_trigger(d,(int)which);
         return;
     }
     if(!strcmp(k,"deck_play")) {if(!strcmp(v,"On")||!strcmp(v,"1"))d->motor=1;return;}
@@ -1241,10 +1240,10 @@ static int get_param(void*inst,const char*k,char*b,int n){
     if(!strcmp(k,"midi_cut_revision"))return snprintf(b,n,"%u",d->midi_cut_revision);
     if(!strcmp(k,"cut_learn_status")){
         if(d->cut_learn_active){
-            if(d->cut_learn_conflict)return snprintf(b,n,"NOTE %d USED: TRY A14",d->last_midi_note);
-            return snprintf(b,n,"WAITING FOR A14 NOTE ON");
+            if(d->cut_learn_conflict)return snprintf(b,n,"NOTE %d USED: TRY ANOTHER",d->last_midi_note);
+            return snprintf(b,n,"PRESS UNUSED MIDI NOTE");
         }
-        return snprintf(b,n,d->cut_note_custom?"CUT LEARNED: NOTE %d":"CUT FOLLOWS A14: %d",
+        return snprintf(b,n,d->cut_note_custom?"CUT LEARNED: NOTE %d":"CUT: UNASSIGNED",
                         d->cut_note_custom?d->cut_note:d->bank_a_note[13]);
     }
     if(!strcmp(k,"midi_cut_last")){
@@ -1280,9 +1279,10 @@ static int get_param(void*inst,const char*k,char*b,int n){
             return snprintf(b,n,"%s",(d->legacy_pad_gates&(1u<<(which-1)))?"On":"Off");
     }
     if(!strcmp(k,"hot_store"))return snprintf(b,n,"%s",d->hot_store?"On":"Off");
-    if(!strcmp(k,"cue_info"))return snprintf(b,n,"CUE:%s  HOT:%c%c%c%c",(d->cue_valid[d->slot]&1u)?"SET":"START",
-        (d->cue_valid[d->slot]&2u)?'1':'-',(d->cue_valid[d->slot]&4u)?'2':'-',
-        (d->cue_valid[d->slot]&8u)?'3':'-',(d->cue_valid[d->slot]&16u)?'4':'-');
+    if(!strcmp(k,"cue_info")){
+        char hot[9];for(int i=0;i<8;i++)hot[i]=(d->cue_valid[d->slot]&(2u<<i))?'1'+i:'-';hot[8]=0;
+        return snprintf(b,n,"CUE:%s HOT:%s",(d->cue_valid[d->slot]&1u)?"SET":"START",hot);
+    }
     if(!strcmp(k,"test_count"))return snprintf(b,n,"TAPS: %u  MOTOR: %s",d->test_taps,d->motor?"ON":"OFF");
     if(!strcmp(k,"take_export_status"))return snprintf(b,n,"%s",d->export_status);
     if(!strcmp(k,"take_slot"))return snprintf(b,n,"%d",d->takes.pick+1);
@@ -1326,8 +1326,8 @@ static int get_param(void*inst,const char*k,char*b,int n){
     if(!strcmp(k,"touch_y"))return snprintf(b,n,"%.4f",d->touch_y);
     if(!strcmp(k,"spin_phase"))return snprintf(b,n,"%.5f",d->visual_phase);
     if(!strcmp(k,"sample_position"))return snprintf(b,n,"%.6f",sample_position(d));
-    if(!strncmp(k,"hot_midi",8) && k[8]>='1' && k[8]<='4' && !k[9]){
-        int notes[4];hot_midi_notes(d,notes);
+    if(!strncmp(k,"hot_midi",8) && k[8]>='1' && k[8]<='8' && !k[9]){
+        int notes[8];hot_midi_notes(d,notes);
         return snprintf(b,n,"MIDI %d",notes[k[8]-'1']);
     }
     if(!strcmp(k,"wave_scrub"))return snprintf(b,n,"%.5f",d->wave_cursor);
@@ -1463,7 +1463,7 @@ static void render_chunk(deck_t*d,float*out,int frames){
             double slope;float gate;
             double at=sc_gesture(pattern,d->phase,&slope,&gate)*SR;
             unsigned selected=d->active_cue[d->slot];
-            if(selected>4)selected=0;
+            if(selected>8)selected=0;
             double cue=(d->cue_valid[d->slot]&(1u<<selected))?d->cue_points[d->slot][selected]:0.;
             x=cue+at;
             d->head=fmin(last,fmax(0.,x));
@@ -1645,7 +1645,8 @@ void vs_snapshot_sources(void *inst, vs_project_snapshot *snap){
     snap->reserved_midi[1]=(uint8_t)(d->cut_note_custom?d->cut_note:0);
     for(int slot=0;slot<MAX_SLOTS;slot++){
         snap->cue_bits[slot]=d->cue_valid[slot];
-        memcpy(snap->cue_frames[slot],d->cue_points[slot],sizeof d->cue_points[slot]);
+        memcpy(snap->cue_frames[slot],d->cue_points[slot],sizeof snap->cue_frames[slot]);
+        memcpy(snap->extra_cue_frames[slot],d->cue_points[slot]+5,sizeof snap->extra_cue_frames[slot]);
     }
     pthread_mutex_unlock(&d->source_mu);
 }
@@ -1660,6 +1661,9 @@ void vs_restore_sources(void *inst, const vs_project_snapshot *snap){
     if(snap->version>=4u && snap->bank_a_custom){
         memcpy(d->bank_a_note,snap->bank_a_note,16);
         d->bank_a_custom=1;
+                        if(d->cut_note_custom&&memchr(d->bank_a_note,d->cut_note,16)){
+                            d->cut_note_custom=0;d->cut_pad=0;
+                        }
     }else{
         memcpy(d->bank_a_note,kDefaultBankANotes,sizeof d->bank_a_note);
         d->bank_a_custom=0;
@@ -1673,9 +1677,11 @@ void vs_restore_sources(void *inst, const vs_project_snapshot *snap){
     d->cut_pad=0; /* never restore a held CUT from a saved project */
     d->bank_a_revision++;
     for(int slot=0;slot<MAX_SLOTS;slot++){
-        d->cue_valid[slot]=snap->cue_bits[slot]&31u;
+        d->cue_valid[slot]=snap->cue_bits[slot]&(snap->version>=6u?511u:31u);
         d->active_cue[slot]=0;
-        memcpy(d->cue_points[slot],snap->cue_frames[slot],sizeof d->cue_points[slot]);
+        memcpy(d->cue_points[slot],snap->cue_frames[slot],sizeof snap->cue_frames[slot]);
+        memset(d->cue_points[slot]+5,0,sizeof snap->extra_cue_frames[slot]);
+        if(snap->version>=6u)memcpy(d->cue_points[slot]+5,snap->extra_cue_frames[slot],sizeof snap->extra_cue_frames[slot]);
         atomic_store_explicit(&d->pending_cue_clear[slot],0,memory_order_release);
     }
     pthread_mutex_unlock(&d->source_mu);

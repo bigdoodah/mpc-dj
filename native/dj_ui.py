@@ -12,7 +12,7 @@ def main():
         defs.append(dict(key=key, name=title, options=options, default=options[default],
                          automatable=False, **({'momentary':True} if momentary else {})))
     choices('dj_profile', 'DJ Profile', ['Profile 1','Profile 2','Profile 3','Profile 4'])
-    choices('dj_target', 'DJ Target', ['Jog','Touch','Crossfader','Play','Stop','Cue 1','Cue 2','Cue 3','Cue 4','Cue'])
+    choices('dj_target', 'DJ Target', ['Jog','Touch','Crossfader','Play','Stop','Cue 1','Cue 2','Cue 3','Cue 4','Cue','Cue 5','Cue 6','Cue 7','Cue 8'])
     for key in ('learn','clear','save','cancel'):
         choices('dj_'+key,'DJ '+key.title(),['Off','On'],momentary=True)
     choices('dj_mode','Jog Format',['Absolute Wrap','Relative Twos','Relative Offset','Relative Sign','Absolute Linear'])
@@ -20,7 +20,9 @@ def main():
     choices('dj_invert','Jog Direction',['Normal','Reverse'])
     for key,title in [('dj_status','Learn Status'),('dj_binding','Assignment')]:
         defs.append(dict(key=key,name=title,min=0,max=1,default=0,automatable=False,display='string'))
-    params = [p for p in params if not p['key'].startswith('dj_')]+defs
+    params = [p for p in params if not p['key'].startswith('dj_') and p['key'] not in {f'hot_{kind}{i}' for kind in ('cue','midi') for i in range(5,9)}]+defs
+    params += [dict(key=f'hot_cue{i}',name=f'Hot Cue {i}',options=['Off','On'],default='Off',automatable=False,momentary=True) for i in range(5,9)]
+    params += [dict(key=f'hot_midi{i}',name=f'Cue {i} MIDI Note',min=0,max=1,default=0,display='string',type='readout',automatable=False,poll=False) for i in range(5,9)]
     params_path.write_text(json.dumps(params,indent=2)+'\n')
     (native/'params.lock').write_text(''.join(p['key']+'\n' for p in params))
     p = {x['key']: i for i,x in enumerate(params)}
@@ -70,7 +72,7 @@ def main():
         'ignoreMousePresses':False,'disableCoarseDataWheel':False,'componentsData':items},'qlinkBoundsData':[]})
     data['replacementStrings']=[r for r in data['replacementStrings']
                                if int(r['key'].split()[-1])<p['dj_profile']]
-    data['replacementStrings'] += [dict(key=f'Parameter {p[x["key"]]}',value=x['options']) for x in defs if 'options' in x]
+    data['replacementStrings'] += [dict(key=f'Parameter {p[x["key"]]}',value=x['options']) for x in params[p['dj_profile']:] if 'options' in x]
     tui.write_text(json.dumps(obj,indent=2)+'\n')
     qpath=D/'Q-Links.json';q=json.loads(qpath.read_text()); m=q['Screen Mode Q-Links']['map']
     m[:]=[e for e in m if e['Tab']!=6]

@@ -1,4 +1,6 @@
 #include "engine.h"
+#include "../native/vs_project_state.h"
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -25,40 +27,34 @@ int main(int argc,char**argv){
         CHECK(is(e,d,key,label));
     }
     note(e,d,0x90,37,100);CHECK(is(e,d,"pattern_ext","Manual"));
-    for(int i=0;i<13;i++){
-        int n=expected[i];
-        note(e,d,0x90,n,100);
-        CHECK(is(e,d,"pattern_ext",patterns[i]));
-        CHECK(is(e,d,"slot","1")); /* A bank never selects a sample slot. */
-        play(e,d,44100); /* a held pad still returns to Manual */
-        CHECK(is(e,d,"pattern_ext","Manual"));
-        note(e,d,0x80,n,0);
-        CHECK(is(e,d,"pattern_ext","Manual"));
-        note(e,d,0x90,n,100);
-        note(e,d,0x90,n,0); /* Release does not interrupt the scratch. */
-        CHECK(is(e,d,"pattern_ext",patterns[i]));
+
+    double pos[8];char b[128],key[32];
+    e->set_param(d,"deck_play","On");
+    for(int i=0;i<8;i++){
+        play(e,d,1300);
+        e->get_param(d,"debug_head",b,sizeof b);pos[i]=atof(b);
+        CHECK(pos[i]>(i?pos[i-1]:0));
+        e->set_param(d,"hot_store","On");
+        note(e,d,0x90,expected[i],100);note(e,d,0x80,expected[i],0);
+        CHECK(is(e,d,"hot_store","Off"));
     }
-    note(e,d,0x90,24,100);CHECK(is(e,d,"pattern_ext","Baby"));
-    note(e,d,0x90,47,100);CHECK(is(e,d,"cut_pad","On")); /* A14 CUT */
-    CHECK(is(e,d,"pattern_ext","Baby")); /* Cut never cancels the scratch */
-    note(e,d,0x80,47,0);CHECK(is(e,d,"cut_pad","Off"));
-    note(e,d,0x80,24,0);
-    play(e,d,1024);
-    CHECK(!is(e,d,"debug_head","0.000"));
-    note(e,d,0x90,48,100); /* A15 CUE */
-    CHECK(is(e,d,"pattern_ext","Manual"));
-    CHECK(is(e,d,"debug_head","0.000"));
-    note(e,d,0x90,50,100);CHECK(is(e,d,"hold_cue","On")); /* A16 */
-    note(e,d,0x80,50,0);CHECK(is(e,d,"hold_cue","Off"));
-    note(e,d,0x90,50,100);CHECK(is(e,d,"hold_cue","On"));
-    note(e,d,0x90,50,0);CHECK(is(e,d,"hold_cue","Off"));
-    note(e,d,0x90,80,100);CHECK(is(e,d,"slot","1"));
-    note(e,d,0x90,87,100);CHECK(is(e,d,"slot","8")); /* sample slots moved outside Bank A */
-    note(e,d,0x90,24,100);CHECK(is(e,d,"slot","8"));CHECK(is(e,d,"pattern_ext","Baby"));
-    note(e,d,0x80,24,0);CHECK(is(e,d,"pattern_ext","Baby"));
-    note(e,d,0x90,64,100);CHECK(is(e,d,"pattern_ext","Baby")); /* old pattern keyboard alias */
-    note(e,d,0x80,64,0);CHECK(is(e,d,"pattern_ext","Baby"));
+    vs_project_snapshot snap={0};snap.version=VS_SNAPSHOT_VERSION;
+    vs_snapshot_sources(d,&snap);CHECK((snap.cue_bits[0]&510)==510);
+    e->destroy(d);d=e->create(argv[1]);CHECK(d);vs_restore_sources(d,&snap);
+    for(int i=0;i<8;i++){
+        snprintf(key,sizeof key,"hot_cue%d",i+1);
+        e->set_param(d,key,"On");
+        e->get_param(d,"debug_head",b,sizeof b);CHECK(fabs(atof(b)-pos[i])<2);
+        note(e,d,0x90,expected[8],100);play(e,d,1);
+        e->get_param(d,"debug_head",b,sizeof b);CHECK(fabs(atof(b)-pos[i])<2);
+        note(e,d,0x90,expected[8+i],100);note(e,d,0x80,expected[8+i],0);
+        CHECK(is(e,d,"pattern_ext",patterns[i]));
+        play(e,d,60000);CHECK(is(e,d,"pattern_ext","Manual"));
+        note(e,d,0x90,i<4?60+i:88+i,100);
+        e->get_param(d,"debug_head",b,sizeof b);CHECK(fabs(atof(b)-pos[i])<2);
+    }
+    note(e,d,0x90,87,100);CHECK(is(e,d,"slot","8"));
     e->destroy(d);
-    puts("PASS: Bank A A01-A16 Key 37 G2 Notes/C0 major, 13 one-shot scratches, CUT / CUE / HOLD CUE, and no slot collision");
+    puts("PASS eight cue positions, snapshot restore, scratch origins, eight one-shots and MIDI aliases");
     return 0;
 }

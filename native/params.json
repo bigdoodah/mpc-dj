@@ -1728,7 +1728,11 @@
       "Cue 2",
       "Cue 3",
       "Cue 4",
-      "Cue"
+      "Cue",
+      "Cue 5",
+      "Cue 6",
+      "Cue 7",
+      "Cue 8"
     ],
     "default": "Jog",
     "automatable": false
@@ -1825,5 +1829,93 @@
     "default": 0,
     "automatable": false,
     "display": "string"
+  },
+  {
+    "key": "hot_cue5",
+    "name": "Hot Cue 5",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "hot_cue6",
+    "name": "Hot Cue 6",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "hot_cue7",
+    "name": "Hot Cue 7",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "hot_cue8",
+    "name": "Hot Cue 8",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "hot_midi5",
+    "name": "Cue 5 MIDI Note",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "hot_midi6",
+    "name": "Cue 6 MIDI Note",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "hot_midi7",
+    "name": "Cue 7 MIDI Note",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "hot_midi8",
+    "name": "Cue 8 MIDI Note",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
   }
 ]

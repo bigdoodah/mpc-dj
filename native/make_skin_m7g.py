@@ -17,8 +17,11 @@ def txt(d,xy,s,n=17,fg='#f7dfab',bold=False):d.text(xy,s,font=F(n,bold),fill=fg)
 def rounded(d,box,rad,fill,outline=None,w=1):d.rounded_rectangle(box,rad,fill=fill,outline=outline,width=w)
 
 CUE_X=(793,906,1019,1132)
-CUE_Y=293
-CUE_W,CUE_H=101,58
+CUE_Y=288
+CUE_W,CUE_H=101,36
+CUE_POS=[(x,CUE_Y+57*r) for r in range(2) for x in CUE_X]
+def cue_id(i): return 84+i if i<=4 else 177+i
+def cue_note_id(i): return 151+i if i<=4 else 181+i
 CUE_COLORS=('#ff6982','#68ddff','#6de1a7','#bca2ff')
 LABEL_SIZE,LABEL_FRAMES=96,80
 LABEL_BOUNDS=(183,187,222,222)
@@ -65,8 +68,8 @@ def base_deck():
     # The editable waveform now lives ONLY on the dedicated WAVE tab.
     # Keep the main page clear for live platter work and cutting.
     txt(d,(799,209),'BANK A  /  PERFORMANCE PADS',15,'#e5ebef',True)
-    txt(d,(799,242),'13 TECHNIQUES  •  NOTE ON / NOTE OFF',12,'#a9b8c2',True)
-    txt(d,(793,385),'CURRENT TECHNIQUE',13,'#dde4e8',True)
+    txt(d,(799,242),'8 TECHNIQUES  •  8 HOT CUES',12,'#a9b8c2',True)
+    txt(d,(793,423),'CURRENT TECHNIQUE',13,'#dde4e8',True)
     txt(d,(793,268),'HOT CUES   /   ARM TO STORE',11,'#dde4e8',True)
     txt(d,(797,473),'CROSSFADER   /   TOUCH ANYWHERE TO CUT',12,'#e1e6ea',True)
     rounded(d,(793,504,1232,563),10,'#151b1f','#8e9a9f',2)
@@ -137,13 +140,13 @@ def smallbtn(key,label,w=108,h=52):
         im.save(D/f'{key}_{"on" if active else "off"}.png')
 
 def cuepad(i):
-    accent=CUE_COLORS[i-1]
+    accent=CUE_COLORS[(i-1)%4]
     for active in (False,True):
         plate=Image.new('RGBA',(CUE_W,CUE_H),(0,0,0,0));d=ImageDraw.Draw(plate)
         rounded(d,(0,3,CUE_W-1,CUE_H-1),10,'#121b20')
         rounded(d,(1,0,CUE_W-2,CUE_H-5),9,accent if active else '#222e36',accent,2)
-        d.rounded_rectangle((12,9,34,12),2,fill='#19252c' if active else accent)
-        d.text((CUE_W//2,31),f'CUE {i}',font=F(20,True),
+        d.rounded_rectangle((8,6,16,9),2,fill='#19252c' if active else accent)
+        d.text((CUE_W//2,17),f'CUE {i}',font=F(20,True),
                fill='#151d23' if active else '#f3f5f7',anchor='mm')
         plate.save(D/f"hot{i}_{'on' if active else 'off'}.png")
 
@@ -152,7 +155,7 @@ def patterns_panel():
     rounded(d,(13,12,1267,613),15,'#182126','#aab7be',3)
     rounded(d,(28,24,1250,94),9,'#292e33','#b6bec2',2)
     txt(d,(49,35),'MPC DJ   /   BANK A PERFORMANCE',25,'#f0f2f3',True)
-    txt(d,(50,76),'A01–A13 one-shot scratches  •  A14 CUT  •  A15 cue  •  A16 hold cue',13,'#c2ccd2')
+    txt(d,(50,76),'A01–A08 HOT CUES  •  A09–A16 ONE-SHOT SCRATCHES',13,'#c2ccd2')
     txt(d,(49,107),'ONE SCRATCH PER PRESS   •   TAP AGAIN TO RESTART   •   HOLDING DOES NOT LOOP',15,'#dde3e7',True)
     txt(d,(48,552),'MOD WHEEL',17,'#ebeff2',True)
     txt(d,(699,556),'NOTE ASSIGNMENTS: OPEN PATS > LEARN',13,'#b7c3cc',True)
@@ -191,7 +194,7 @@ def bankpad(key,num,label,w=283,h=81):
         txt(d,(14,9),f'A{num:02d}  •  MIDI LEARN',12,'#ffa6a9' if on else '#c5d0d6',True)
         fs=19 if len(label)<11 else 16
         txt(d,(15,29),label,fs,'#ffffff' if on else '#e7ebee',True)
-        txt(d,(15,62),'HOLD TO MUTE' if num==14 else ('ONE SHOT' if num<=13 else ('HOLD / RELEASE' if num==16 else 'INSTANT')),10,'#f6c6c9' if on else '#aab9c2')
+        txt(d,(15,62),'HOT CUE' if num<=8 else 'ONE SHOT',10,'#f6c6c9' if on else '#aab9c2')
         im.save(D/f'{key}_{"on" if on else "off"}.png')
 
 def holdbtn(name,pid,x,y,w,h,key):
@@ -365,10 +368,10 @@ def refresh_preview_wave():
     bg.alpha_composite(Image.open(D/'crossfader_cap.png'),(1178,506))
     txt(draw,(1148,581),'100 BPM',14,'#e9eef1',True)
     bg.alpha_composite(Image.open(D/'hot_store_off.png'),(1147,250))
-    for i,x in enumerate(CUE_X,1):
-        bg.alpha_composite(Image.open(D/f'hot{i}_off.png'),(x,CUE_Y))
-        txt(draw,(x+17,CUE_Y+CUE_H+5),f'MIDI {59+i}',14,'#d5dfe5',True)
-    txt(draw,(806,416),'Manual',24,'#f4eee1',True)
+    for i,(x,y) in enumerate(CUE_POS,1):
+        bg.alpha_composite(Image.open(D/f'hot{i}_off.png'),(x,y))
+        txt(draw,(x+17,y+CUE_H+2),f'MIDI {59+i if i<=4 else 87+i}',12,'#d5dfe5',True)
+    txt(draw,(806,438),'Manual',24,'#f4eee1',True)
     # Unloaded wav bars remain empty: do not mislead with a fake sample.
     bg.convert('RGB').save(D/'preview_m7g.png')
     full=Image.open(D/'wave_panel.png').convert('RGBA')
@@ -396,13 +399,12 @@ def make():
     extra=['MANUAL','BABY','FORWARD','CHIRP','TRANSFORM','FLARE','CRAB','TEAR',
            'STAB','REVERSE STAB','2-CLICK FLARE','ORBIT','BOOMERANG','SCRIBBLE']
     for i,label in enumerate(extra):bigpad(f'bigpat{i}',label)
-    bank_labels=['Baby','Forward','Chirp','Transform','Flare','Crab','Tear','Stab','Reverse Stab',
-                 '2-Click Flare','Orbit','Boomerang','Scribble','CUT','CUE','HOLD CUE']
+    bank_labels=[f'Cue {i}' for i in range(1,9)]+['Baby','Forward','Chirp','Transform','Flare','Crab','Tear','Stab']
     for pad_no,label in enumerate(bank_labels,1):
         bankpad(f'bankpad{pad_no:02d}',pad_no,label)
 
     for key,label,w,h in [('modscratch','MOD SCR',80,34),('modfader','MOD FDR',80,34),('set_cue','SET CUE',90,50),('hold_cue','HOLD CUE',90,50),('hot_store','ARM',84,38),('src3','RECENT',119,50),('motor','START/STOP',102,50),('play','PLAY',100,50),('stop','STOP',100,50),('cue','CUE',100,50),('test_tap','TEST TAP',195,62),('rpm33','33',58,46),('rpm45','45',58,46),('rpm78','78',58,46),('pitch_reset','RESET',70,40),('touch','GRAB',99,44),('curve','CUT CURVE',100,46),('hamster','HAMSTER',100,46),('up','UP',93,43),('open','OPEN',93,43),('prev','PREV',93,43),('next','NEXT',93,43),('load','LOAD',180,49),('src0','SAMPLES',119,50),('src1','INTERNAL',119,50),('src2','USB / SD',119,50),('row','',928,37),('pack','PACK BANK',240,84),('recall','LOAD BANK',240,84),('learn_start','START LEARN',170,54),('learn_cancel','CANCEL',148,54),('learn_reset','RESET MAP',170,54),('cutlearn','LEARN CUT',170,50),('cutcancel','CANCEL CUT',148,50),('cutreset','RESET CUT',170,50),('testcut','TEST CUT',160,43)]:smallbtn(key,label,w,h)
-    for i in range(1,5):cuepad(i)
+    for i in range(1,9):cuepad(i)
     # Selection strip uses the real row state, separate from the tap target.
     rows=Image.new('RGBA',(952,47*2),(0,0,0,0))
     active=Image.new('RGBA',(952,47),(0,0,0,0))
@@ -441,11 +443,11 @@ def make():
       slider('Pitch slider',4,651,308,47,191,True),
       btn('Reset pitch',30,663,576,70,40,'pitch_reset'),
       value(31,810,142,405,31,'Loaded sample name',19),
-      value(97,806,406,400,53,'Active scratch technique',25),
+      value(97,806,436,400,34,'Active scratch technique',25),
       btn('HOT STORE armed',84,1147,250,84,38,'hot_store',2,1),
-      *[btn(f'CUE {i}',84+i,x,CUE_Y,CUE_W,CUE_H,f'hot{i}',2,1) for i,x in enumerate(CUE_X,1)],
-      *[value(151+i,x+17,CUE_Y+CUE_H,84,27,f'Cue {i} MIDI note',14,'ffd5dfe5')
-        for i,x in enumerate(CUE_X,1)],
+      *[btn(f'CUE {i}',cue_id(i),x,y,CUE_W,CUE_H,f'hot{i}',2,1) for i,(x,y) in enumerate(CUE_POS,1)],
+      *[value(cue_note_id(i),x+17,y+CUE_H,84,22,f'Cue {i} MIDI note',12,'ffd5dfe5')
+        for i,(x,y) in enumerate(CUE_POS,1)],
       ent('Instant-position touch crossfader','XYPad',{'version':1,
            'xPositionHandle':'Parameter 7','yPositionHandle':FADER_Y,
            'image':'crossfader_cap.png'},795,501,435,65),
@@ -461,28 +463,19 @@ def make():
     # Dedicated 4x4 PATS page mirrors MPC BANK A hardware orientation:
     # Top row A13..A16; bottom row A01..A04.
     expanded=[]
-    bank_labels=['Baby','Forward','Chirp','Transform','Flare','Crab','Tear','Stab',
-                 'Reverse Stab','2-Click Flare','Orbit','Boomerang','Scribble',
-                 'CUT','CUE','HOLD CUE']
+    bank_labels=[f'Cue {i}' for i in range(1,9)]+['Baby','Forward','Chirp','Transform','Flare','Crab','Tear','Stab']
     for row in range(4):
         for col in range(4):
             pad_no=(3-row)*4+col+1
             x=36+col*304; y=133+row*100
             key=f'bankpad{pad_no:02d}'
             label=bank_labels[pad_no-1]
-            if pad_no<=13:
-                pid=74+pad_no if pad_no<=7 else 111+pad_no-8
-                expanded.append(btn(f'Bank A pad {pad_no:02d} {label}',pid,x,y,283,81,key,2,1))
-            elif pad_no==14:
-                expanded.append(btn('Bank A pad 14 CUT (touch toggles)',139,x,y,283,81,key,1,1))
-            elif pad_no==15:
-                expanded.append(btn('Bank A pad 15 CUE',11,x,y,283,81,key,2,1))
+            if pad_no<=8:
+                pid=cue_id(pad_no)
             else:
-                expanded.append(ent('Bank A pad 16 HOLD CUE (touch release experimental)','Button',
-                  {'version':2,'onImage':key+'_on.png','offImage':key+'_off.png',
-                   'buttonId':1,'numButtonsInGroup':2,
-                   'handleName':'ResetOnGestureEnd/Parameter 83','gestureBehaviour':'Hold'},
-                   x,y,283,81))
+                technique=pad_no-8
+                pid=74+technique if technique<=7 else 111
+            expanded.append(btn(f'Bank A pad {pad_no:02d} {label}',pid,x,y,283,81,key,2,1))
     expanded.extend([
         btn('Mod wheel controls scratch',96,255,552,112,42,'modscratch',2,0),
         btn('Mod wheel controls fader',96,379,552,112,42,'modfader',2,1),
@@ -499,9 +492,9 @@ def make():
             pad_no=(3-row)*4+col+1
             learn.append(value(122+pad_no,61+col*303,264+row*68,250,36,
                                f'Mapped pad A{pad_no:02d}',22,'fff3f5f7'))
-    learn += [btn('Learn only A14 CUT MIDI note',140,648,566,170,50,'cutlearn',2,1),
+    learn += [btn('Learn a free CUT MIDI note',140,648,566,170,50,'cutlearn',2,1),
               btn('Cancel separate CUT learn',141,836,566,148,50,'cutcancel',2,1),
-              btn('Reset CUT note to Bank A14',142,1001,566,170,50,'cutreset',2,1),
+              btn('Clear CUT note',142,1001,566,170,50,'cutreset',2,1),
               value(143,53,519,600,30,'Current CUT mapping',17),
               value(144,656,519,546,30,'Last received MIDI note',17)]
     # Real sample waveform: 24 amplitudes (loaded audio, NOT a stock picture),

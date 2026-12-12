@@ -1,7 +1,7 @@
-# MPC DJ · v1.1.1 controller preset test build
+# MPC DJ · v1.2.0 eight hot cue test build
 
 A touchscreen scratch instrument for standalone 64-bit MPCs, with a
-velocity-controlled platter, a performance crossfader, four Hot Cues, and
+velocity-controlled platter, a performance crossfader, eight Hot Cues, and
 Scratch Takes with stereo 24-bit WAV export. Bring your own audio.
 
 Use MPC OS 3.10.1 or later with External Plugin Support enabled for the
@@ -10,13 +10,13 @@ The plugin can read local touchscreen events and open an ALSA MIDI output for
 sequencing. It stores bank metadata and user-created exports on device storage.
 The plugin itself does not change firmware or restart the MPC.
 
-v1.1.0 keeps VST2 ID `VnRT`, the first 171 parameter indexes, Scratch
-Capture MIDI, and the project format. DJ MIDI Learn is optional. This is an
+v1.2.0 keeps VST2 ID `VnRT`, the first 182 parameter indexes, Scratch
+Capture MIDI, and reads older projects. Save a separate project copy for v1.2.0. DJ MIDI Learn is optional. This is an
 independently maintained plugin, not an Akai or inMusic product.
 
 ## Install or roll back
 
-1. Save your project and back up the full v1.0.0 plugin folder, especially
+1. Save your project and back up the full previous plugin folder, especially
    **VST/samples**. Close MPC DJ before replacing it.
 2. Unzip the ARM64 install ZIP. Copy **portable/VinylG2 - VST - MPC DJ**
    into **VST2 Plugins** at the root of your USB drive or the MPC's user
@@ -54,7 +54,7 @@ For the digital DJ hardware presets, see the [controller preset guide](docs/cont
 
 Supported jog input is 7-bit CC (absolute wrap, absolute linear, two's
 complement, offset binary, or sign magnitude) and 14-bit absolute pitch bend.
-Crossfaders accept CC or pitch bend. Touch, Play, Stop, main Cue, and Cue 1–4
+Crossfaders accept CC or pitch bend. Touch, Play, Stop, main Cue, and Cue 1–8
 accept Notes or CC gates. Note On with zero velocity is a release. Use values
 64–127 to press and 0–63 to release a CC gate. Sensitivity and direction on this page apply to Jog. MIDI Learn learns the MIDI address, not the jog encoding.
 A dedicated touch signal gives immediate braking and a true lift. Without
@@ -108,8 +108,7 @@ moving or copying an event group. Starting mid-gesture is not supported.
 
 On channel 16, CC 102–103 = start, 104–105 = speed, 106–107 = flick,
 108 = grab/lift, 109 = motor state, 110 = fader, and 111–117 = Play, Stop,
-Cue, and Hot Cues 1–4. Existing MIDI mappings are unchanged outside these
-new lane assignments. No VST MIDI-out routing, network, extra service,
+Cue, and Hot Cues 1–4. CC 90–93 carry Hot Cues 5–8. No VST MIDI-out routing, network, extra service,
 or computer is needed. The port uses the standalone system's ALSA sequencer
 and does not modify firmware. If the port cannot open, live scratching and
 Scratch Takes still work, and the previous VST automation output remains
@@ -217,15 +216,15 @@ include either add-in, their overlay, remote server, or input injection.
   release, flick backward over the grooves with PLAY on, then try a faster
   flick with PLAY off. Press STOP to cancel the active coast and brake normally.
 - Default physical Bank A map is Notes, C major at C0 (Key 37 G2).
-  A01–A13 play one scratch per press, on the touchscreen or via MIDI.
+  A01–A08 select hot cues. A09–A16 play Baby, Forward, Chirp, Transform,
+  Flare, Crab, Tear and Stab from the selected cue for that sample.
   Holding does not loop and lifting early does not cut off the scratch.
   Press again to restart immediately. CC20 triggers once on each rising
-  edge. A14 is momentary CUT, A15 CUE,
-  and A16 HOLD CUE. Use **PATS > LEARN** if Live III or your chosen
+  edge. Learn CUT on a spare MIDI note. Use **PATS > LEARN** if Live III or your chosen
   Pad Perform layout sends different notes.
-- The four large **CUE** pads trigger on touch or MIDI Note On. Press **ARM** and
+- The eight **CUE** pads trigger on touch or MIDI Note On. Press **ARM** and
   then a cue pad to store the current position. The default MIDI notes are
-  **60, 61, 62, and 63**, respectively. If Bank A or CUT Learn uses one of
+  **60–63 and 92–95**, respectively. If Bank A or CUT Learn uses one of
   those notes, the affected cue gets a free note in the **88–127** range.
   The number under each pad shows its current assignment. Note Off never
   retriggers a cue. The dedicated CC15–18 cue shortcuts still work.

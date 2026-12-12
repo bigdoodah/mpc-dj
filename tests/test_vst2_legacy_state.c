@@ -47,6 +47,16 @@ if(f->dispatcher(f,23,0,0,&outchunk,0)!=(intptr_t)sizeof(vs_project_snapshot)){
  fprintf(stderr,"v3 to v4 saved chunk failed\n");return 2;
 }
 const vs_project_snapshot*newv4=(const vs_project_snapshot*)outchunk;
-if(newv4->version!=5u || newv4->bank_a_custom){fprintf(stderr,"old project should retain default map\n");return 2;}
+if(newv4->version!=VS_SNAPSHOT_VERSION || newv4->bank_a_custom){fprintf(stderr,"old project should retain default map\n");return 2;}
+/* Recreate the exact pre-extension v5 bytes and checksum. */
+vs_project_snapshot prev=*newv4;
+prev.version=5;prev.bytes=offsetof(vs_project_snapshot,extra_cue_frames);
+prev.cue_bits[0]=16;prev.cue_frames[0][4]=400;
+x=2166136261u;p=(const unsigned char*)&prev;
+for(size_t i=offsetof(vs_project_snapshot,bank);i<prev.bytes;i++){x^=p[i];x*=16777619u;}
+prev.checksum=x;
+if(f->dispatcher(f,24,0,prev.bytes,&prev,0)!=1)return 2;
+if(f->dispatcher(f,23,0,0,&outchunk,0)!=(intptr_t)sizeof prev)return 2;
+if(((vs_project_snapshot*)outchunk)->cue_frames[0][4]!=400)return 2;
 f->dispatcher(f,1,0,0,NULL,0);dlclose(lib);
 puts("PASS old v0.2.6 project chunk accepted, previous parameter values preserved");return 0;}

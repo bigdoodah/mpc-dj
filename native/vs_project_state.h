@@ -6,7 +6,7 @@
 #include <stdint.h>
 #define VS_SLOTS 8
 #define VS_SOURCE_PATH_MAX 4096
-#define VS_SNAPSHOT_VERSION 5u
+#define VS_SNAPSHOT_VERSION 6u
 #define VS_SNAPSHOT_MAGIC 0x32475356u  /* VSG2 on little-endian machines */
 #define VS_CONTROL_SLOTS 16
 
@@ -15,11 +15,12 @@ typedef struct {
     uint32_t bank;      /* 0=no bank, 1..16=bank backup */
     float controls[VS_CONTROL_SLOTS]; /* stable list, see vst2 bridge */
     char paths[VS_SLOTS][VS_SOURCE_PATH_MAX];
-    uint32_t cue_bits[VS_SLOTS]; /* bit 0 main cue, bits 1..4 hot cues */
+    uint32_t cue_bits[VS_SLOTS]; /* bit 0 main cue, bits 1..8 hot cues */
     double cue_frames[VS_SLOTS][5]; /* sample-frame positions at 44.1k */
     uint8_t bank_a_note[16]; /* physical A01..A16 note numbers (0..127) */
     uint8_t bank_a_custom;
     uint8_t reserved_midi[7]; /* v5: [0]=CUT override enabled, [1]=CUT note 0..127 */
+    double extra_cue_frames[VS_SLOTS][4]; /* v6 append: hot cues 5–8 */
 } vs_project_snapshot;
 /* Exact v0.3.2 project chunk, before Bank A MIDI Learn was appended. */
 typedef struct {

@@ -1,20 +1,10 @@
-MPC DJ 1.1.1 controller preset test build
-
-Standalone ARM64 experimental build based on the released 1.1.0. MIDI
-channel 16 / CC 8 can be explicitly mapped to the Crossfader for Numark
-controllers. No other channel 16 control can be mapped. Scratch Capture
-keeps its existing channel 16 / CC 102–117. An unassigned channel 16 / CC 8
-continues to follow the existing legacy behavior.
-
-See the separate preset ZIP for controller files and installation.
-The plugin package contains no full source code. Corresponding source
-is supplied in its own ZIP.
-
-Release regression (tests/run_release.sh with v1.0.0 source fixture)
-passed, including learn/replay isolation for the Numark fader, legacy
-project recall, SC1000 parity, momentum, and both scratch input paths.
-The preset pack parsed and passed decoder-input tests in v1.1.0 and
-v1.1.1 for all nine models, both decks. Every configured MIDI address
-was found in the pinned upstream mapping data.
-
-No physical MPC/controller hardware test was performed for this build.
+MPC DJ 1.2.0 • ARM64 test build
+Cross-compiled with Zig 0.13.0 targeting aarch64-linux-gnu.2.17.
+ELF64 AArch64 shared library with VSTPluginMain, GLIBC_2.17.
+The bundled FFmpeg executable matches the pinned decoder SHA-256.
+Nine host checks passed on Linux x86-64 using synthetic audio.
+Engine, hybrid cues, scratch regressions, eight physical cue assignments,
+MIDI learn, momentum, VST2 state, legacy states including v5, action acknowledgements.
+Nine skin tabs validated. Original 182 parameter keys retained in order.
+Physical MPC loading, touch, MIDI recording and playback require device testing.
+Back up VST/samples and save a copy of projects before trying this build.
