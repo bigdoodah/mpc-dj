@@ -104,6 +104,7 @@ typedef struct {
     /* Main cue + four hot cues, saved for all eight sample slots. */
     double cue_points[MAX_SLOTS][5];
     uint32_t cue_valid[MAX_SLOTS];
+    unsigned active_cue[MAX_SLOTS]; /* most recently selected cue per sample slot */
     int hot_store, hold_cue;
     _Atomic unsigned pending_cue_clear[MAX_SLOTS];
 } deck_t;
@@ -349,6 +350,8 @@ static void trigger_pattern(deck_t *d,int pattern){
 static void cue_jump(deck_t *d,int which){
     sample_t *s=d->slots[d->slot];
     if(!s||!s->data||s->frames<4)return;
+    if(which<0||which>4)return;
+    d->active_cue[d->slot]=(unsigned)which;
     d->head=(d->cue_valid[d->slot]&(1u<<which))?d->cue_points[d->slot][which]:0.0;
     if(d->head>=s->frames||d->head<0)d->head=0;
     align_record(d);
@@ -361,6 +364,7 @@ static void cue_store(deck_t *d,int which){
     if(!s||!s->data||s->frames<4)return;
     d->cue_points[d->slot][which]=d->head;
     d->cue_valid[d->slot]|=1u<<which;
+    d->active_cue[d->slot]=(unsigned)which;
 }
 static void cue_hold(deck_t *d,int enabled){
     if(enabled&&!d->hold_cue){d->hold_cue=1;cue_jump(d,0);}
@@ -1356,6 +1360,7 @@ static void render_chunk(deck_t*d,float*out,int frames){
         if(incoming){
             if(atomic_exchange_explicit(&d->pending_cue_clear[slot],0,memory_order_acq_rel)){
                 d->cue_valid[slot]=0;
+                d->active_cue[slot]=0;
                 memset(d->cue_points[slot],0,sizeof d->cue_points[slot]);
             }
             sample_t *old=d->slots[slot];d->slots[slot]=incoming;
@@ -1457,7 +1462,9 @@ static void render_chunk(deck_t*d,float*out,int frames){
             /* Sample-accurate pad trajectories and cuts, rendered by the same cubic voice. */
             double slope;float gate;
             double at=sc_gesture(pattern,d->phase,&slope,&gate)*SR;
-            double cue=(d->cue_valid[d->slot]&1u)?d->cue_points[d->slot][0]:0.;
+            unsigned selected=d->active_cue[d->slot];
+            if(selected>4)selected=0;
+            double cue=(d->cue_valid[d->slot]&(1u<<selected))?d->cue_points[d->slot][selected]:0.;
             x=cue+at;
             d->head=fmin(last,fmax(0.,x));
             d->speed=slope*bps;
@@ -1667,6 +1674,7 @@ void vs_restore_sources(void *inst, const vs_project_snapshot *snap){
     d->bank_a_revision++;
     for(int slot=0;slot<MAX_SLOTS;slot++){
         d->cue_valid[slot]=snap->cue_bits[slot]&31u;
+        d->active_cue[slot]=0;
         memcpy(d->cue_points[slot],snap->cue_frames[slot],sizeof d->cue_points[slot]);
         atomic_store_explicit(&d->pending_cue_clear[slot],0,memory_order_release);
     }
