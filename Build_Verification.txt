@@ -1,11 +1,9 @@
-MPC DJ 1.2.1 • ARM64 test build
-Zig 0.13.0, Linux AArch64, GLIBC 2.17, VSTPluginMain.
-Ten Linux x86-64 host checks passed using synthetic audio.
-VST state, legacy projects through v6, action notifications, Bank B and A13,
-engine playback, hybrid cues, scratch regressions, eight hot cues, Bank A Learn,
-and bidirectional platter momentum.
-The Bank B test checks audio and one-shot timing for all 16 gestures, A13 hold
-and release, conflicting MIDI notes, cancellation and saved pad mappings.
-205 parameters, first 190 keys unchanged. Ten touchscreen pages.
-Physical MPC loading, pad layout, touchscreen release and sequencer replay
-still require device testing. Back up projects and VST/samples first.
+MPC DJ 1.3.0 • ARM64 release
+Zig 0.13.0 targeting aarch64-linux-gnu.2.17. ELF64 AArch64, VSTPluginMain.
+Linux x86-64 host checks passed for the previous engine, hybrid cues, simulated A and B pad input,
+momentum, scratch rendering, VST2 state, legacy project states through version 7,
+and momentary parameter acknowledgements. The C/D test checks 32 presets, phrase
+length, audio, A13 mute, cancellation, duplicate assignments and project state.
+The VST test also checks MIDI Learn, loaded maps on a second instance, all 32 pad
+parameters and STOP CUTS. 247 parameters, first 205 keys retained. 12 skin pages.
+No on-device verification of this version. Save a copy of your project first.

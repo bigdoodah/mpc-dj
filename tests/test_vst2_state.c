@@ -37,7 +37,7 @@ int main(int argc,char **argv){
  OK(argc==2);
  void *lib=dlopen(argv[1],RTLD_NOW);if(!lib){fprintf(stderr,"dlopen: %s\n",dlerror());return 2;}
  AEffect*(*create)(Master)=dlsym(lib,"VSTPluginMain");OK(create);
- AEffect*f=create(master);OK(f&&f->numParams==205&&f->numOutputs==2&&(f->flags & (1<<5)));
+ AEffect*f=create(master);OK(f&&f->numParams==247&&f->numOutputs==2&&(f->flags & (1<<5)));
  /* Save plugin state and restore it in a second plugin instance. */
  f->setParameter(f,1,1.f); /* Tear */
  f->setParameter(f,7,.85f);
@@ -79,9 +79,35 @@ OK(initial>.01);
  play(g,512,l,r);
  OK(g->getParameter(g,1)>.98f);
  OK(g->getParameter(g,0)>.13f&&g->getParameter(g,0)<.16f);
+ /* Live VST setup on two non-overlapping banks, including a fresh instance. */
+ char display[32]={0};
+ f->setParameter(f,0,0);
+ const char *titles[]={"Double Punch", "Pullback Tear", "Swing Chirps", "Split Return", "Crab Return", "Triplet Rise", "Swing Orbit", "Stutter Flare", "Chirp Mirror", "Reverse Crab", "Scribble Drag", "Stop Time", "Swing Doubles", "Flare Ladder", "Reverse Drag", "Stab Finish", "Autobahn Relay", "Triplet Orbit", "Scribble Switch", "Crab Counter", "Five Over Four", "Stutter Weave", "Flare Cascade", "Reverse Ladder", "Speed Break", "Orbit Exchange", "Drag to Sprint", "Cross Rhythm", "Cut Conversation", "Double Time", "Backspin Relay", "Grand Finale"};
+ for(int bank=0;bank<2;bank++){
+    f->setParameter(f,237+bank*5,1.f);
+    for(int i=0;i<16;i++){
+      OK(evsend(f,0,0x93,bank?108+i:79+i,102));OK(evsend(f,30,0x83,bank?108+i:79+i,0));
+      play(f,64,l,r);
+    }
+    f->dispatcher(f,7,241+bank*5,0,display,0);OK(strstr(display,"SAVE PROJECT"));
+ }
+ bytes=f->dispatcher(f,23,0,0,&buffer,0);OK(bytes>0);
+ AEffect*h=create(master);OK(h);
+ OK(h->dispatcher(h,24,0,bytes,buffer,0)==1);
+ for(int i=0;i<32;i++){
+    int note=i<16?79+i:108+i-16;
+    OK(evsend(h,0,0x93,note,108));OK(evsend(h,17,0x83,note,0));play(h,64,l,r);
+    h->dispatcher(h,7,204,0,display,0);OK(!strcmp(display,titles[i]));
+    h->setParameter(h,74,1.f);play(h,64,l,r);
+    h->dispatcher(h,7,204,0,display,0);OK(!strcmp(display,"Manual"));
+    h->setParameter(h,205+i,1.f);play(h,64,l,r);
+    h->dispatcher(h,7,204,0,display,0);OK(!strcmp(display,titles[i]));
+ }
+ h->dispatcher(h,1,0,0,NULL,0);
+ puts("PASS C/D VST MIDI Learn, state recall on a new instance, 32 MIDI and touchscreen parameters, stop");
  g->dispatcher(g,1,0,0,NULL,0);
  f->dispatcher(f,1,0,0,NULL,0);
  dlclose(lib);
- puts("PASS: 205-param VST2, project chunk save/restore/checksum, delta-frame MIDI replay, Bank B slot trigger and CC patterns.");
+ puts("PASS: 247-param VST2, project chunk save/restore/checksum, delta-frame MIDI replay, Bank B slot trigger and CC patterns.");
  return 0;
 }

@@ -60,6 +60,8 @@ gcc "${CFLAGS[@]}" tests/test_touch_pattern_host_echo.c -ldl -lm -pthread -o "$T
 "$TMP/test_touch_pattern_host_echo" "$(pwd)/native/build/vinyl_scratch_g2-linux-test.so"
 
 # Bank A starts with the Key 37 G2 Notes C0 major map, before any MIDI Learn.
+gcc "${CFLAGS[@]}" "${CFILES[@]}" tests/test_banks_cd.c -lm -pthread -o "$TMP/test_banks_cd"
+"$TMP/test_banks_cd" "$TMP/fixtures"
 gcc "${CFLAGS[@]}" "${CFILES[@]}" tests/test_bank_b.c -lm -pthread -o "$TMP/test_bank_b"
 "$TMP/test_bank_b" "$TMP/fixtures"
 gcc "${CFLAGS[@]}" "${CFILES[@]}" tests/test_bank_a_16.c -lm -pthread -o "$TMP/test_bank_a_16"

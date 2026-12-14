@@ -1,6 +1,6 @@
 /* Generated from params.json. Do not edit manually. */
 #pragma once
-#define VS_PARAM_COUNT 205
+#define VS_PARAM_COUNT 247
 typedef struct {const char*key; const char*name; float minval,maxval,defval,default_norm; const char* const *choices; int nchoices,is_text,integer,momentary,automatable;} vs_param;
 static const char*const CHOICES_1[]={"Manual", "Baby", "Forward", "Chirp", "Transform", "Flare", "Crab", "Tear"};
 static const char*const CHOICES_2[]={"Off", "On"};
@@ -114,6 +114,46 @@ static const char*const CHOICES_199[]={"Off", "On"};
 static const char*const CHOICES_200[]={"Off", "On"};
 static const char*const CHOICES_201[]={"Off", "On"};
 static const char*const CHOICES_202[]={"Off", "On"};
+static const char*const CHOICES_205[]={"Off", "On"};
+static const char*const CHOICES_206[]={"Off", "On"};
+static const char*const CHOICES_207[]={"Off", "On"};
+static const char*const CHOICES_208[]={"Off", "On"};
+static const char*const CHOICES_209[]={"Off", "On"};
+static const char*const CHOICES_210[]={"Off", "On"};
+static const char*const CHOICES_211[]={"Off", "On"};
+static const char*const CHOICES_212[]={"Off", "On"};
+static const char*const CHOICES_213[]={"Off", "On"};
+static const char*const CHOICES_214[]={"Off", "On"};
+static const char*const CHOICES_215[]={"Off", "On"};
+static const char*const CHOICES_216[]={"Off", "On"};
+static const char*const CHOICES_217[]={"Off", "On"};
+static const char*const CHOICES_218[]={"Off", "On"};
+static const char*const CHOICES_219[]={"Off", "On"};
+static const char*const CHOICES_220[]={"Off", "On"};
+static const char*const CHOICES_221[]={"Off", "On"};
+static const char*const CHOICES_222[]={"Off", "On"};
+static const char*const CHOICES_223[]={"Off", "On"};
+static const char*const CHOICES_224[]={"Off", "On"};
+static const char*const CHOICES_225[]={"Off", "On"};
+static const char*const CHOICES_226[]={"Off", "On"};
+static const char*const CHOICES_227[]={"Off", "On"};
+static const char*const CHOICES_228[]={"Off", "On"};
+static const char*const CHOICES_229[]={"Off", "On"};
+static const char*const CHOICES_230[]={"Off", "On"};
+static const char*const CHOICES_231[]={"Off", "On"};
+static const char*const CHOICES_232[]={"Off", "On"};
+static const char*const CHOICES_233[]={"Off", "On"};
+static const char*const CHOICES_234[]={"Off", "On"};
+static const char*const CHOICES_235[]={"Off", "On"};
+static const char*const CHOICES_236[]={"Off", "On"};
+static const char*const CHOICES_237[]={"Off", "On"};
+static const char*const CHOICES_238[]={"Off", "On"};
+static const char*const CHOICES_239[]={"Off", "On"};
+static const char*const CHOICES_240[]={"Off", "On"};
+static const char*const CHOICES_242[]={"Off", "On"};
+static const char*const CHOICES_243[]={"Off", "On"};
+static const char*const CHOICES_244[]={"Off", "On"};
+static const char*const CHOICES_245[]={"Off", "On"};
 static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"slot","Record Slot",1.0f,8.0f,1.0f,0.0f,NULL,0,0,1,0,1},
  {"pattern","Scratch Pattern",0.0f,7.0f,0.0f,0.0f,CHOICES_1,8,0,1,0,1},
@@ -319,5 +359,47 @@ static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"bank_b_cancel","Bank B cancel",0.0f,1.0f,0.0f,0.0f,CHOICES_201,2,0,1,1,0},
  {"bank_b_reset","Bank B reset",0.0f,1.0f,0.0f,0.0f,CHOICES_202,2,0,1,1,0},
  {"bank_b_status","Bank B Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
- {"active_gesture","Active Gesture",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0}
+ {"active_gesture","Active Gesture",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"pattern_tap24","Double Punch",0.0f,1.0f,0.0f,0.0f,CHOICES_205,2,0,1,1,0},
+ {"pattern_tap25","Pullback Tear",0.0f,1.0f,0.0f,0.0f,CHOICES_206,2,0,1,1,0},
+ {"pattern_tap26","Swing Chirps",0.0f,1.0f,0.0f,0.0f,CHOICES_207,2,0,1,1,0},
+ {"pattern_tap27","Split Return",0.0f,1.0f,0.0f,0.0f,CHOICES_208,2,0,1,1,0},
+ {"pattern_tap28","Crab Return",0.0f,1.0f,0.0f,0.0f,CHOICES_209,2,0,1,1,0},
+ {"pattern_tap29","Triplet Rise",0.0f,1.0f,0.0f,0.0f,CHOICES_210,2,0,1,1,0},
+ {"pattern_tap30","Swing Orbit",0.0f,1.0f,0.0f,0.0f,CHOICES_211,2,0,1,1,0},
+ {"pattern_tap31","Stutter Flare",0.0f,1.0f,0.0f,0.0f,CHOICES_212,2,0,1,1,0},
+ {"pattern_tap32","Chirp Mirror",0.0f,1.0f,0.0f,0.0f,CHOICES_213,2,0,1,1,0},
+ {"pattern_tap33","Reverse Crab",0.0f,1.0f,0.0f,0.0f,CHOICES_214,2,0,1,1,0},
+ {"pattern_tap34","Scribble Drag",0.0f,1.0f,0.0f,0.0f,CHOICES_215,2,0,1,1,0},
+ {"pattern_tap35","Stop Time",0.0f,1.0f,0.0f,0.0f,CHOICES_216,2,0,1,1,0},
+ {"pattern_tap36","Swing Doubles",0.0f,1.0f,0.0f,0.0f,CHOICES_217,2,0,1,1,0},
+ {"pattern_tap37","Flare Ladder",0.0f,1.0f,0.0f,0.0f,CHOICES_218,2,0,1,1,0},
+ {"pattern_tap38","Reverse Drag",0.0f,1.0f,0.0f,0.0f,CHOICES_219,2,0,1,1,0},
+ {"pattern_tap39","Stab Finish",0.0f,1.0f,0.0f,0.0f,CHOICES_220,2,0,1,1,0},
+ {"pattern_tap40","Autobahn Relay",0.0f,1.0f,0.0f,0.0f,CHOICES_221,2,0,1,1,0},
+ {"pattern_tap41","Triplet Orbit",0.0f,1.0f,0.0f,0.0f,CHOICES_222,2,0,1,1,0},
+ {"pattern_tap42","Scribble Switch",0.0f,1.0f,0.0f,0.0f,CHOICES_223,2,0,1,1,0},
+ {"pattern_tap43","Crab Counter",0.0f,1.0f,0.0f,0.0f,CHOICES_224,2,0,1,1,0},
+ {"pattern_tap44","Five Over Four",0.0f,1.0f,0.0f,0.0f,CHOICES_225,2,0,1,1,0},
+ {"pattern_tap45","Stutter Weave",0.0f,1.0f,0.0f,0.0f,CHOICES_226,2,0,1,1,0},
+ {"pattern_tap46","Flare Cascade",0.0f,1.0f,0.0f,0.0f,CHOICES_227,2,0,1,1,0},
+ {"pattern_tap47","Reverse Ladder",0.0f,1.0f,0.0f,0.0f,CHOICES_228,2,0,1,1,0},
+ {"pattern_tap48","Speed Break",0.0f,1.0f,0.0f,0.0f,CHOICES_229,2,0,1,1,0},
+ {"pattern_tap49","Orbit Exchange",0.0f,1.0f,0.0f,0.0f,CHOICES_230,2,0,1,1,0},
+ {"pattern_tap50","Drag to Sprint",0.0f,1.0f,0.0f,0.0f,CHOICES_231,2,0,1,1,0},
+ {"pattern_tap51","Cross Rhythm",0.0f,1.0f,0.0f,0.0f,CHOICES_232,2,0,1,1,0},
+ {"pattern_tap52","Cut Conversation",0.0f,1.0f,0.0f,0.0f,CHOICES_233,2,0,1,1,0},
+ {"pattern_tap53","Double Time",0.0f,1.0f,0.0f,0.0f,CHOICES_234,2,0,1,1,0},
+ {"pattern_tap54","Backspin Relay",0.0f,1.0f,0.0f,0.0f,CHOICES_235,2,0,1,1,0},
+ {"pattern_tap55","Grand Finale",0.0f,1.0f,0.0f,0.0f,CHOICES_236,2,0,1,1,0},
+ {"bank_c_start","C LEARN C",0.0f,1.0f,0.0f,0.0f,CHOICES_237,2,0,1,1,0},
+ {"bank_c_cancel","C CANCEL",0.0f,1.0f,0.0f,0.0f,CHOICES_238,2,0,1,1,0},
+ {"bank_c_off","C MIDI OFF",0.0f,1.0f,0.0f,0.0f,CHOICES_239,2,0,1,1,0},
+ {"bank_c_preset","C C MAJOR",0.0f,1.0f,0.0f,0.0f,CHOICES_240,2,0,1,1,0},
+ {"bank_c_status","C MIDI Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_d_start","D LEARN D",0.0f,1.0f,0.0f,0.0f,CHOICES_242,2,0,1,1,0},
+ {"bank_d_cancel","D CANCEL",0.0f,1.0f,0.0f,0.0f,CHOICES_243,2,0,1,1,0},
+ {"bank_d_off","D MIDI OFF",0.0f,1.0f,0.0f,0.0f,CHOICES_244,2,0,1,1,0},
+ {"bank_d_preset","D 108\u2013123",0.0f,1.0f,0.0f,0.0f,CHOICES_245,2,0,1,1,0},
+ {"bank_d_status","D MIDI Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0}
 };

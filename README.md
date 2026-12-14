@@ -1,4 +1,4 @@
-# MPC DJ · v1.2.1 Bank B test build
+# MPC DJ · v1.3.0 Turntablist
 
 A touchscreen scratch instrument for standalone 64-bit MPCs, with a
 velocity-controlled platter, a performance crossfader, eight Hot Cues, and
@@ -10,9 +10,48 @@ The plugin can read local touchscreen events and open an ALSA MIDI output for
 sequencing. It stores bank metadata and user-created exports on device storage.
 The plugin itself does not change firmware or restart the MPC.
 
-v1.2.1 keeps VST2 ID `VnRT`, the first 190 parameter indexes, Scratch
-Capture MIDI, and reads older projects. Save a separate project copy for v1.2.1. DJ MIDI Learn is optional. This is an
+v1.3.0 keeps VST2 ID `VnRT`, the first 205 parameter indexes, Scratch
+Capture MIDI, and reads older projects. Save a separate project copy for v1.3.0. DJ MIDI Learn is optional. This is an
 independently maintained plugin, not an Akai or inMusic product.
+
+## Banks C and D
+
+On the M7G deck, open the BANK C or BANK D subpage. Load your own sound and
+select a cue in Bank A. Tap a preset to play once from that position. Tap again
+to restart. STOP CUTS returns to manual control. A13 cuts audio while held.
+Lengths use the plugin tempo. A sample with at least 0.3 seconds of sound after
+the cue gives the full motion room to play.
+
+Both new banks start in TOUCH ONLY to leave your working A and B setup intact.
+For physical pads, choose LEARN C and press C01 through C16 in order. Repeat with
+LEARN D and D01 through D16. Save a project copy. Each pad needs a unique note.
+If a note is in use, the prompt stays on that pad. CANCEL keeps the previous map.
+MIDI OFF clears that bank's physical map and leaves the screen pads available.
+The optional C MAJOR and 108–123 buttons load fixed maps. Use Learn unless your
+pad notes match. Mapped pads take precedence over overlapping keyboard sample
+shortcuts and may move the alternate hot cue notes shown on the deck. A recorded
+take on an overlapping MIDI note has priority. If the MPC does not send 16 distinct
+notes in a bank, use the screen pads or adjust the pad note range before learning.
+Check older projects on a copy before saving. Keep the working 1.2.1 folder backed up.
+
+| Pad | Bank C | Beats | Bank D | Beats |
+|---|---|---|---|---|
+| 01 | Double Punch | 1 | Autobahn Relay | 4 |
+| 02 | Pullback Tear | 1 | Triplet Orbit | 4 |
+| 03 | Swing Chirps | 1 | Scribble Switch | 4 |
+| 04 | Split Return | 1 | Crab Counter | 4 |
+| 05 | Crab Return | 1 | Five Over Four | 4 |
+| 06 | Triplet Rise | 1 | Stutter Weave | 4 |
+| 07 | Swing Orbit | 1 | Flare Cascade | 4 |
+| 08 | Stutter Flare | 1 | Reverse Ladder | 4 |
+| 09 | Chirp Mirror | 2 | Speed Break | 4 |
+| 10 | Reverse Crab | 2 | Orbit Exchange | 4 |
+| 11 | Scribble Drag | 2 | Drag to Sprint | 4 |
+| 12 | Stop Time | 2 | Cross Rhythm | 4 |
+| 13 | Swing Doubles | 2 | Cut Conversation | 8 |
+| 14 | Flare Ladder | 2 | Double Time | 8 |
+| 15 | Reverse Drag | 2 | Backspin Relay | 8 |
+| 16 | Stab Finish | 2 | Grand Finale | 8 |
 
 ## Bank B
 Select a cue in Bank A, then switch to physical Bank B or the BANK B subpage of PATS.
@@ -49,7 +88,7 @@ Save the project to retain the mapping. RESET B restores the C-major assumption.
 3. Enable **Preferences > Enhancements > External Plugin Support**.
    Rescan or restart, then choose **External Plugins > MPC DJ**.
    Try a copy of your project first.
-4. To roll back, remove this test build from the scan location and restore the v1.0.0
+4. To roll back, remove this version from the scan location and restore the v1.0.0
    folder or download the original [v1.0.0 release](https://github.com/bigdoodah/mpc-dj/releases/tag/v1.0.0).
    Both versions use **VnRT**, so do not scan them side by side.
 
@@ -200,7 +239,7 @@ grace period allows native UP to arrive before falling back to a clean
 release without invented momentum. A held finger with no lift signal
 remains grabbed. A second finger never takes over the platter.
 
-**Hardware status** — The v1.1.0 ZIP has not been run on a physical Key 37 G2
+**Hardware status** — The v1.3.0 ZIP has not been run on a physical Key 37 G2
 or Live III. Verify standalone loading, the DJ MIDI page and touchscreen
 controls, controller routing in and out of the sequencer, and jog, touch,
 crossfader, transport, and cue behavior with real controllers. Device access, exclusive touchscreen ownership, screen orientation,
