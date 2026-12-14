@@ -1,0 +1,39 @@
+name: Publish MPC DJ 1.3.4
+on:
+  push:
+    branches: [publish/mpc-dj-v1.3.4]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'bigdoodah/mpc-dj'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify tested installer and source tree
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = "a97d4cd887569c81acd8ff33739ad77c0f11ea53"
+          test "$(git rev-parse HEAD^:)" = "32a2c970061b8cf9d16fc760de408f246f7097c5"
+          git archive --format=zip --prefix=MPC-DJ-source/ -o release/MPC-DJ-1.3.4-source.zip HEAD^
+          cd release
+          echo '697ab6dc32073e1a32c2913457230728c33f9bb9a974d914ae020e0556e437a3  MPC-DJ-1.3.4-mpc-aarch64.zip' | sha256sum -c -
+          test "$(stat -c%s MPC-DJ-1.3.4-source.zip)" -gt 11000000
+          unzip -p MPC-DJ-1.3.4-source.zip MPC-DJ-source/native/engine.c | cmp - ../native/engine.c
+          for f in *.zip; do unzip -tq "$f"; done
+          sha256sum *.zip > SHA256SUMS
+      - name: Publish and verify release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd release
+          gh release create v1.3.4 --repo bigdoodah/mpc-dj --target a97d4cd887569c81acd8ff33739ad77c0f11ea53 --title 'MPC DJ v1.3.4 — Touchscreen and recording update' --notes-file notes.md --latest MPC-DJ-1.3.4-mpc-aarch64.zip MPC-DJ-1.3.4-source.zip SHA256SUMS
+          gh release download v1.3.4 --repo bigdoodah/mpc-dj -D verify
+          cmp SHA256SUMS verify/SHA256SUMS
+          (cd verify && sha256sum -c SHA256SUMS)
+          gh release view v1.3.4 --repo bigdoodah/mpc-dj --json url,assets,isDraft,isPrerelease
