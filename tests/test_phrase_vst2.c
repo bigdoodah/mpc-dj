@@ -39,10 +39,41 @@ static void note(Effect*e,int n,int velocity,int offset){
 static int contains(Effect*e,int i,const char*text){
  char s[48]={0};e->dispatch(e,7,i,0,s,0.f);return strstr(s,text)!=NULL;
 }
+static void transport_take(Effect*e){
+ /* No platter input. Preroll must not consume take time. */
+ e->set(e,162,1);
+ for(int i=0;i<80;i++)pump(e);
+ T(contains(e,167,"ARMED"));
+ for(int pass=0;pass<2;pass++){
+    if(pass){e->set(e,165,1);T(contains(e,167,"PLAYING"));}
+    double first=0.,gap=0.,last=0.;
+    for(int i=0;i<760;i++){
+        if(!pass){
+            if(i==0||i==610)e->set(e,36,1);
+            if(i==100)e->set(e,37,1);
+        }
+        double energy=pump(e);
+        if(i<100)first+=energy;
+        if(i>=540&&i<610)gap+=energy;
+        if(i>=610)last+=energy;
+        if(i==1||i==600)T(contains(e,167,pass?"PLAYING":"RECORDING"));
+    }
+    T(first>10.&&gap<.01&&last>10.);
+    if(!pass){
+        e->set(e,163,1);T(contains(e,167,"SAVED"));
+        e->set(e,37,1);
+        for(int i=0;i<520;i++)pump(e);
+        /* Cancelling an unused arm must leave this take intact. */
+        e->set(e,162,1);pump(e);e->set(e,163,1);
+    }
+ }
+ puts("PASS PLAY starts armed take, brake and restart replay without touch, unused arm preserves take");
+}
 int main(int argc,char**argv){
  T(argc==2||argc==3);void*lib=dlopen(argv[1],RTLD_NOW);T(lib);
  Effect*(*factory)(Master)=dlsym(lib,"VSTPluginMain");T(factory);
- Effect*e=factory(host);T(e&&e->parameters==182&&e->version==1101);
+ Effect*e=factory(host);T(e&&e->parameters==247&&e->version==1304);
+ Effect*transport=factory(host);T(transport);transport_take(transport);transport->dispatch(transport,1,0,0,NULL,0);
  e->set(e,151,.42f);e->set(e,162,1.f);
  T(contains(e,167,"ARMED"));for(int i=0;i<12;i++)T(pump(e)==0.);
  double captured=0.;

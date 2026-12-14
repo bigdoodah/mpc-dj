@@ -92,6 +92,8 @@ typedef struct {
     /* In the official MPC SDK, momentary controls reset AND notify their host.
      * Defer the notification until after the host's setParameter callback;
      * calling audioMasterAutomate reentrantly can trap the UI thread. */
+    struct { int i; float v; double stamp; char value[48]; } controls[64];
+    _Atomic unsigned read_pos,write_pos,writing,rendering;
     _Atomic unsigned char pending_reset[VS_PARAM_COUNT];
     _Atomic int pending_motor; /* -1 = no update, 0/1 = motor state */
     _Atomic int pending_pattern; /* -1 = no change, otherwise legacy 0..7 */
@@ -241,64 +243,24 @@ static float engine_value_locked(vs_instance *s,int32_t i){
     return denom>0?clamp01(((float)atof(buf)-p->minval)/denom):0.f;
 }
 static void capture_command(vs_instance*s,int cc,int armed_cue){
-    const uint8_t message[]={(uint8_t)cc,armed_cue?126:127};
+    uint8_t message[]={(uint8_t)cc,armed_cue?126:127};
+    if(cc==VS_CC_PLAY||cc==VS_CC_STOP){
+        message[0]=VS_CC_MOTOR;
+        message[1]=cc==VS_CC_PLAY?VS_MOTOR_PLAY:VS_MOTOR_STOP;
+    }
     (void)vs_midi_out(&s->midi_out,message,1);
 }
-static void set_float(AEffect *fx,int32_t i,float v){
-    vs_instance *s=instance(fx);const vs_param *p=param(i);if(!s||!p)return;
-    if(!isfinite(v))return;
-    v=clamp01(v);
-    if(i>=DJP_PROFILE&&i<=DJP_BINDING){
-        if(auto_notify==s)return;
-        pthread_mutex_lock(&s->lock);dj_param(s,i,v);pthread_mutex_unlock(&s->lock);return;
-    }
-    if(i==7&&auto_notify==s)return;
-    if(i>=VS_AUTO_FIRST&&i<VS_AUTO_FIRST+VS_AUTO_COUNT){
-        if(auto_notify==s)return;
-        const int k=i-VS_AUTO_FIRST;
-        pthread_mutex_lock(&s->lock);
-        if(!s->auto_writing && (s->auto_frames>=s->auto_echo_until[k] ||
-           fabsf(s->auto_echo[k]-v)>.00001f)){
-            s->auto_lane[k]=v;
-            s->auto_dirty|=VS_AUTO_BIT(k);
-        }
-        pthread_mutex_unlock(&s->lock);
-        return;
-    }
-    /* These are genuine read-only outputs for the native waveform/spinning
-     * display. A host automation echo must never be interpreted as a scratch. */
-    if(!strcmp(p->key,"spin_phase")||!strncmp(p->key,"wave_bin_",9)||!strcmp(p->key,"cue_info"))return;
-    char b[48];
-    if(p->is_text){
-        /* Browser row buttons are text readouts that can be tapped. */
-        if(!strncmp(p->key,"browse_row",10)){
-            pthread_mutex_lock(&s->lock);
-            s->api->set_param(s->deck,p->key,v>.5?"1":"0");
-            s->refresh_pending=1;
-            s->refresh_repeats=3;
-            pthread_mutex_unlock(&s->lock);
-        }
-        return;
-    }
-    if(p->nchoices){
-        int k=(int)lrintf(v*(p->nchoices-1));if(k<0)k=0;if(k>=p->nchoices)k=p->nchoices-1;
-        snprintf(b,sizeof(b),"%s",p->choices[k]);
-    }else{
-        float number=p->minval+v*(p->maxval-p->minval);
-        if(p->integer)snprintf(b,sizeof(b),"%.0f",number);
-        else snprintf(b,sizeof(b),"%.5f",number);
-    }
-    pthread_mutex_lock(&s->lock);
+static void apply_control_locked(vs_instance*s,int i,float v,char *b,double stamp){
+    const vs_param *p=param(i);
     if((i==48||i==49) && s->raw.route.status &&
-       vs_rt_host(&s->raw.route,i-48,v,vs_rt_now(),vs_raw_platter,s->deck)){
-        pthread_mutex_unlock(&s->lock);
+       vs_rt_host(&s->raw.route,i-48,v,stamp,vs_raw_platter,s->deck)){
         return;
     }
     /* Normalize fallback Y to the same upright screen convention as evdev.
      * Keep the original host value intact for the raw mapping handshake. */
     if(i==49 && (s->raw.route.invert_host_y==1 ||
        (s->raw.route.invert_host_y<0&&s->raw.route.learned_y==2)))
-        snprintf(b,sizeof b,"%.5f",1.f-v);
+        snprintf(b,48,"%.5f",1.f-v);
     /* The MPC host can echo our audioMasterAutomate readout updates back
      * through setParameter(). The old code interpreted even the SAME value
      * as a fresh technique-selection command, restarting the active technique from the cue and
@@ -309,7 +271,6 @@ static void set_float(AEffect *fx,int32_t i,float v){
        ((i==1 || i==97) && fabsf(v-engine_value_locked(s,i))<.0001f &&
         !(i==1 && v<.0001f && engine_value_locked(s,97)>.55f))){
         s->values[i]=v;
-        pthread_mutex_unlock(&s->lock);
         return;
     }
     int pat_tap=-1;
@@ -354,6 +315,94 @@ static void set_float(AEffect *fx,int32_t i,float v){
         s->refresh_pending=1;
         s->refresh_repeats=3;
     }
+}
+
+/* One consumer under the deck mutex. Concurrent producers and overflow
+ * fall back to the usual mutex path. Never wait on a producer in render. */
+static int enqueue_control(vs_instance*s,int i,float v,const char*b,double stamp){
+    if(atomic_exchange_explicit(&s->writing,1,memory_order_acquire))return 0;
+    unsigned w=atomic_load_explicit(&s->write_pos,memory_order_relaxed);
+    int room=w-atomic_load_explicit(&s->read_pos,memory_order_acquire)<64u;
+    if(room){
+        unsigned k=w%64u;
+        s->controls[k].i=i;
+        s->controls[k].v=v;
+        s->controls[k].stamp=stamp;
+        strcpy(s->controls[k].value,b);
+        atomic_store_explicit(&s->write_pos,w+1,memory_order_release);
+    }
+    atomic_store_explicit(&s->writing,0,memory_order_release);
+    return room;
+}
+static void drain_controls(vs_instance*s){
+    unsigned r=atomic_load_explicit(&s->read_pos,memory_order_relaxed);
+    unsigned end=atomic_load_explicit(&s->write_pos,memory_order_acquire);
+    while(r!=end){
+        unsigned k=r%64u;
+        apply_control_locked(s,s->controls[k].i,s->controls[k].v,
+                             s->controls[k].value,s->controls[k].stamp);
+        atomic_store_explicit(&s->read_pos,++r,memory_order_release);
+    }
+}
+static void set_float(AEffect *fx,int32_t i,float v){
+    vs_instance *s=instance(fx);const vs_param *p=param(i);if(!s||!p)return;
+    if(!isfinite(v))return;
+    v=clamp01(v);
+    if(i>=DJP_PROFILE&&i<=DJP_BINDING){
+        if(auto_notify==s)return;
+        pthread_mutex_lock(&s->lock);dj_param(s,i,v);pthread_mutex_unlock(&s->lock);return;
+    }
+    if((i==2||i==7)&&auto_notify==s)return;
+    if(i>=VS_AUTO_FIRST&&i<VS_AUTO_FIRST+VS_AUTO_COUNT){
+        if(auto_notify==s)return;
+        const int k=i-VS_AUTO_FIRST;
+        pthread_mutex_lock(&s->lock);
+        if(!s->auto_writing && (s->auto_frames>=s->auto_echo_until[k] ||
+           fabsf(s->auto_echo[k]-v)>.00001f)){
+            s->auto_lane[k]=v;
+            s->auto_dirty|=VS_AUTO_BIT(k);
+        }
+        pthread_mutex_unlock(&s->lock);
+        return;
+    }
+    /* These are genuine read-only outputs for the native waveform/spinning
+     * display. A host automation echo must never be interpreted as a scratch. */
+    if(!strcmp(p->key,"spin_phase")||!strncmp(p->key,"wave_bin_",9)||!strcmp(p->key,"cue_info"))return;
+    char b[48];
+    if(p->is_text){
+        /* Browser row buttons are text readouts that can be tapped. */
+        if(!strncmp(p->key,"browse_row",10)){
+            pthread_mutex_lock(&s->lock);
+            s->api->set_param(s->deck,p->key,v>.5?"1":"0");
+            s->refresh_pending=1;
+            s->refresh_repeats=3;
+            pthread_mutex_unlock(&s->lock);
+        }
+        return;
+    }
+    if(p->nchoices){
+        int k=(int)lrintf(v*(p->nchoices-1));if(k<0)k=0;if(k>=p->nchoices)k=p->nchoices-1;
+        snprintf(b,sizeof(b),"%s",p->choices[k]);
+    }else{
+        float number=p->minval+v*(p->maxval-p->minval);
+        if(p->integer)snprintf(b,sizeof(b),"%.0f",number);
+        else snprintf(b,sizeof(b),"%.5f",number);
+    }
+    int live=i==48||i==49||i==139||i==7||i==11||i==36||i==37||
+             (i>=82&&i<=88)||(i>=182&&i<=185)||!strncmp(p->key,"pattern_tap",11);
+    double stamp=(i==48||i==49)?vs_rt_now():0.;
+    if(live && atomic_load_explicit(&s->rendering,memory_order_acquire) &&
+       enqueue_control(s,i,v,b,stamp)){
+        /* The callback may have ended while we published the event. */
+        if(atomic_load_explicit(&s->rendering,memory_order_acquire))return;
+        pthread_mutex_lock(&s->lock);
+        drain_controls(s);
+        pthread_mutex_unlock(&s->lock);
+        return;
+    }
+    pthread_mutex_lock(&s->lock);
+    drain_controls(s);
+    apply_control_locked(s,i,v,b,stamp);
     pthread_mutex_unlock(&s->lock);
 }
 static float get_float(AEffect *fx,int32_t i){
@@ -446,6 +495,12 @@ static void send_motion(vs_instance*s,const VSAutoOut*out){
     }
     (void)vs_midi_out(&s->midi_out,data,n/2);
 }
+/* Do not feed sequencer playback back into the recording port. */
+static void replay_transport(vs_instance*s,int play){
+    s->midi_lane[VS_AUTO_MOTOR]=play?1.f:0.f;
+    s->api->set_param(s->deck,play?"deck_play":"deck_stop","On");
+    if(!play){s->midi_held=0;s->midi_start_parts=0;dj_abort(s);}
+}
 static int receive_motion(vs_instance*s,const unsigned char*m){
     const unsigned cc=m[1],v=m[2]&127u;
     if(m[0]!=0xbf)return 0;
@@ -482,17 +537,24 @@ static int receive_motion(vs_instance*s,const unsigned char*m){
             vs_auto_apply(s->deck,a,VS_AUTO_BIT(VS_AUTO_GRAB));
         }
     }else if(cc==VS_CC_MOTOR){
+        if(v==VS_MOTOR_PLAY||v==VS_MOTOR_STOP){
+            replay_transport(s,v==VS_MOTOR_PLAY);
+            return 1;
+        }
         a[VS_AUTO_MOTOR]=v>=64?1.f:0.f;
         if(s->midi_held)vs_auto_apply(s->deck,a,VS_AUTO_BIT(VS_AUTO_MOTOR));
     }else if(cc==VS_CC_FADER){
         a[VS_AUTO_FADER]=(float)v/127.f;
         vs_auto_apply(s->deck,a,VS_AUTO_BIT(VS_AUTO_FADER));
     }else if(v>=64){
+        if(cc==VS_CC_PLAY||cc==VS_CC_STOP){
+            replay_transport(s,cc==VS_CC_PLAY);
+            return 1;
+        }
         if(cc>=VS_CC_HOT1)s->api->set_param(s->deck,"hot_store",v==126?"On":"Off");
-        static const char*const commands[]={"deck_play","deck_stop","reset",
+        static const char*const commands[]={"reset",
             "hot_cue1","hot_cue2","hot_cue3","hot_cue4"};
-        s->api->set_param(s->deck,commands[cc-VS_CC_PLAY],"On");
-        if(cc==VS_CC_STOP){s->midi_held=0;s->midi_start_parts=0;dj_abort(s);}
+        s->api->set_param(s->deck,commands[cc-VS_CC_CUE],"On");
     }
     return 1;
 }
@@ -555,6 +617,8 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
     if(!s){for(int32_t i=0;i<frames;i++)output[0][i]=output[1][i]=0;return;}
     float block[256];int32_t pos=0;
     pthread_mutex_lock(&s->lock);
+    atomic_store_explicit(&s->rendering,1,memory_order_release);
+    drain_controls(s);
     if(s->raw.route.lift_at)
         vs_rt_flush(&s->raw.route,vs_rt_now(),vs_raw_platter,s->deck);
     if(s->auto_dirty){
@@ -563,6 +627,7 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
     }
     int event_index=0;
     while(pos<frames){
+        drain_controls(s);
         /* Replayed CC and pad events take effect at their host deltaFrames,
          * instead of at the start of the whole process block. */
         while(event_index<s->event_count && s->events[event_index].offset<=pos){
@@ -571,7 +636,7 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
         }
         uint64_t now=s->auto_frames+(uint64_t)pos;
         if(s->dj_deadline&&now>=s->dj_deadline){vs_dj_release(s->deck,1);s->dj_deadline=0;}
-        int take=frames-pos>128?128:frames-pos;
+        int take=frames-pos>64?64:frames-pos;
         if(s->dj_deadline&&s->dj_deadline-now<(uint64_t)take)take=(int)(s->dj_deadline-now);
         if(event_index<s->event_count){
             int delta=s->events[event_index].offset-pos;
@@ -584,6 +649,8 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
         }
         pos+=take;
     }
+    atomic_store_explicit(&s->rendering,0,memory_order_release);
+    drain_controls(s);
     /* Events beyond this buffer are preserved for the next call. */
     int kept=0;
     for(int i=event_index;i<s->event_count;i++){
@@ -653,11 +720,20 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
         /* Corresponds to SDK notifyHostParameterChanged() after resetting a
          * trigger. Never call into the MPC host with our audio mutex held. */
         for(int i=0;i<VS_PARAM_COUNT;i++){
-            if(atomic_exchange_explicit(&s->pending_reset[i],0,memory_order_acq_rel))
+            if(atomic_load_explicit(&s->pending_reset[i],memory_order_relaxed) &&
+               atomic_exchange_explicit(&s->pending_reset[i],0,memory_order_acq_rel))
                 s->master(fx,0,i,0,NULL,0.f); /* audioMasterAutomate */
         }
         int motor=atomic_exchange_explicit(&s->pending_motor,-1,memory_order_acq_rel);
-        if(motor>=0)s->master(fx,0,2,0,NULL,(float)motor);
+        if(motor>=0){
+            /* Publish the persistent Motor parameter as an edit, independent
+             * of the momentary buttons' spring-back acknowledgements. */
+            vs_instance *previous=auto_notify;auto_notify=s;
+            s->master(fx,43,2,0,NULL,0.f);
+            s->master(fx,0,2,0,NULL,(float)motor);
+            s->master(fx,44,2,0,NULL,0.f);
+            auto_notify=previous;
+        }
         int pat=atomic_exchange_explicit(&s->pending_pattern,-1,memory_order_acq_rel);
         if(pat>=0){float pv=(float)pat/7.f;expect_host_echo(s,1,pv);s->master(fx,0,1,0,NULL,pv);}
         if(dj_fader>=0.f){
@@ -1022,7 +1098,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
     case 45: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
     case 47: if(ptr){snprintf((char*)ptr,64,"VinylG2");return 1;}return 0;
     case 48: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
-    case 49: return 1300;
+    case 49: return 1304;
     case 51: /* effCanDo */
         if(ptr){const char *q=(const char*)ptr;
             if(!strcmp(q,"receiveVstEvents")||!strcmp(q,"receiveVstMidiEvent"))return 1;
@@ -1036,6 +1112,8 @@ __attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallbac
     if(!master)return NULL;
     AEffect *fx=calloc(1,sizeof(*fx));vs_instance *s=calloc(1,sizeof(*s));
     if(!fx||!s){free(fx);free(s);return NULL;}
+    atomic_init(&s->read_pos,0);atomic_init(&s->write_pos,0);
+    atomic_init(&s->writing,0);atomic_init(&s->rendering,0);
     atomic_init(&s->midi_out.head,0);
     atomic_init(&s->midi_out.tail,0);
     atomic_init(&s->midi_out.stop,0);
@@ -1086,7 +1164,7 @@ __attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallbac
     fx->flags=(1<<4)|(1<<5)|(1<<8); /* replacing, program chunks, instrument */
     fx->uniqueID=('V'<<24)|('n'<<16)|('R'<<8)|'T';
     s->spin_frame=-1;
-    fx->version=1300;fx->object=s;fx->user=(void*)master;
+    fx->version=1304;fx->object=s;fx->user=(void*)master;
     for(int i=0;i<VS_PARAM_COUNT;i++)s->values[i]=VS_PARAMS[i].default_norm;
     for(int i=0;i<VS_AUTO_COUNT;i++)s->auto_lane[i]=s->midi_lane[i]=VS_PARAMS[VS_AUTO_FIRST+i].default_norm;
     s->sample_rate=44100;s->block_size=128;

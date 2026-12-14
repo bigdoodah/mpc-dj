@@ -17,15 +17,8 @@ m7g.extend([
     btn('END',163,913,408,86,38,'take_end',2,1),
     value(167,1010,412,220,31,'take_status_main',14),
     value(97,1056,380,172,26,'Active scratch technique',12)])
-tray=Image.new('RGB',(1280,628),'#152128');g=ImageDraw.Draw(tray)
-rounded(g,(27,19,1253,609),16,'#1c282f','#6d5a40',2)
-txt(g,(62,44),'SCRATCH TAKES',34,'#f8ce80',True)
-txt(g,(63,101),'Choose a slot, then use TAKE REC on M7G. The first platter grab starts recording.',18,'#dce1e3')
-txt(g,(63,134),'Hit END to save. PREVIEW auditions it. LEARN PAD lets one MPC note replay the whole take.',18,'#dce1e3')
-rounded(g,(62,320,1209,418),10,'#121c21','#594a35',2)
-txt(g,(79,337),'SELECTED TAKE',14,'#d8b06d',True)
-txt(g,(62,541),'12 seconds per slot  /  Project save retains your moves; keep the original source sample.',16,'#acbbc2')
-tray.save(D/'takes_panel.png')
+from take_panel import render
+render(export=False)
 items=[btn('',164,65+i*285,196,245,82,'takeslot'+str(i+1),4,i) for i in range(4)]
 items += [value(167,79,362,460,39,'Take Status',23),
           value(168,576,362,618,39,'Take Info',23),

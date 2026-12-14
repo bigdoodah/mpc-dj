@@ -311,8 +311,22 @@ static void backspin_resumes(const char*path){
     T(resumed && slow<=6 && get(d,"debug_carry")==0);
     api->destroy(d);
 }
+static void early_move(const char *path){
+    void *d=new_deck(path,0);
+    VSRawRoute r={.status=VS_RT_READY};
+    VSRawPoint a=pos(VS_RT_DOWN,40.,.9,.50), b=pos(VS_RT_MOVE,40.008,.899,.53);
+    vs_rt_point(&r,&a,a.t,record,d);
+    vs_rt_point(&r,&b,b.t,record,d);
+    T(!r.owned);
+    vs_rt_host(&r,0,.899,40.009,record,d);
+    T(!r.owned);
+    T(vs_rt_host(&r,1,.53,40.010,record,d));
+    tick(d,1);
+    T(get(d,"debug_speed")>0.);
+    api->destroy(d);
+}
 int main(int argc,char**argv){
-    T(argc==2);api=mpc_engine();parser();route();route_inverted();physical_direction(argv[1]);
+    T(argc==2);api=mpc_engine();parser();early_move(argv[1]);route();route_inverted();physical_direction(argv[1]);
     for(int dir=-1;dir<=1;dir+=2){
         const double slow=flick(argv[1],dir,.035,0),fast=flick(argv[1],dir,.009,0);
         T(fast>2.5*slow);

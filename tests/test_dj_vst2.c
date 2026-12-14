@@ -53,7 +53,7 @@ int main(int argc,char**argv){
  Effect*(*factory)(Master)=dlsym(lib,"VSTPluginMain");T(factory);
  Effect*(*oldfactory)(Master)=dlsym(before,"VSTPluginMain");T(oldfactory);
  Effect*e=factory(host),*old=oldfactory(host);
- T(e&&old&&old->version==1000&&e->version==1101&&e->id==old->id&&old->parameters==171&&e->parameters==182);
+ T(e&&old&&old->version==1000&&e->version==1304&&e->id==old->id&&old->parameters==171&&e->parameters==247);
  for(int i=0;i<171;i++){
    char a[24]={0},b[24]={0};T(e->dispatch(e,8,i,0,a,0)&&old->dispatch(old,8,i,0,b,0)&&!strcmp(a,b));
    T(e->dispatch(e,26,i,0,NULL,0)==old->dispatch(old,26,i,0,NULL,0));
@@ -114,8 +114,8 @@ int main(int argc,char**argv){
  while(fread(msg,1,3,f)==3){
     T(msg[0]==0xbf);
     if(msg[1]>=VS_CC_PLAY&&msg[1]<=VS_CC_HOT4)buttons|=1u<<(msg[1]-VS_CC_PLAY);
-    if(msg[1]==VS_CC_PLAY)play++;
-    if(msg[1]==VS_CC_STOP)stop++;
+    if(msg[1]==VS_CC_MOTOR&&msg[2]==VS_MOTOR_PLAY){play++;buttons|=1;}
+    if(msg[1]==VS_CC_MOTOR&&msg[2]==VS_MOTOR_STOP){stop++;buttons|=2;}
     if(msg[1]>=VS_CC_HOT1&&msg[1]<=VS_CC_HOT4&&msg[2]==126)hot_store++;
     if(msg[1]==VS_CC_GRAB){if(msg[2])grab++;else lift++;}
     if(msg[1]==VS_CC_RATE_HI&&msg[2]>66)plus++;

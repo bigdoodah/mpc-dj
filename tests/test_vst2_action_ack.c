@@ -19,10 +19,14 @@ struct AEffect {
  void(*processReplacing)(AEffect*,float**,float**,int32_t);
  void(*processDoubleReplacing)(AEffect*,double**,double**,int32_t);char future[56];
 };
+static int edits,open_edit;
 static int ack[140], motor_ack, redraw;
 static float motor_value;
 static intptr_t host(AEffect*fx,int32_t op,int32_t index,intptr_t v,void*p,float value){
  (void)v;(void)p;
+ if(index==2&&op==43)open_edit++;
+ if(index==2&&op==0&&open_edit==1){edits++;fx->setParameter(fx,2,value);}
+ if(index==2&&op==44)open_edit--;
  if(op==0 && index>=0 && index<140){ack[index]++;if(index==2){motor_ack++;motor_value=value;}}
  if(op==42)redraw++;
  /* Behave like a host echo: a changed parameter may be written back. */
@@ -49,7 +53,7 @@ int main(int argc,char**argv){
  CHECK(fx->getParameter(fx,2)<.01f);
  fx->setParameter(fx,36,1.f);
  fx->processReplacing(fx,NULL,out,128);
- CHECK(ack[36]==1);CHECK(motor_ack==2 && motor_value==1.f);
+ CHECK(edits==2&&open_edit==0);CHECK(ack[36]==1);CHECK(motor_ack==2 && motor_value==1.f);
  CHECK(fx->getParameter(fx,2)>.99f);
  /* Continuous scratching must not cause host reset/UpdateDisplay storm. */
  int last=redraw;

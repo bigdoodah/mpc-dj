@@ -115,7 +115,20 @@ static void claim(VSRawRoute*r,double now,VSRawSink sink,void*a){
     if(!valid_y(cy)||hypot(r->point.x*1280.-RT_CX,r->point.y*800.-cy)>RT_HALF+12.)return;
     r->cy=cy;r->owned=1;r->status=VS_RT_ACTIVE;r->lift_at=0.;
     r->match_raw_y=r->point.y;r->match_host_y=r->y;r->matched_y=0;
-    VSRawPoint p=r->point;p.kind=VS_RT_DOWN;
+    /* Only after host confirmation, recover the last short stroke from
+     * this contact. Never infer a flick from a stale or off-disc point. */
+    VSRawPoint p=r->previous;
+    const double dt=r->point.t-p.t;
+    const double radius=hypot(p.x*1280.-RT_CX,p.y*800.-cy);
+    if(r->point.kind==VS_RT_MOVE && dt>=.002 && dt<=.030 &&
+       radius>=.22*RT_HALF && radius<=RT_HALF &&
+       (p.x!=r->point.x || p.y!=r->point.y)){
+        p.kind=VS_RT_DOWN;
+        emit(r,&p,sink,a);
+        emit(r,&r->point,sink,a);
+        return;
+    }
+    p=r->point;p.kind=VS_RT_DOWN;
     emit(r,&p,sink,a);
 }
 static void learn_y(VSRawRoute*r,double value,double now,VSRawSink sink,void*a){
@@ -167,11 +180,12 @@ void vs_rt_flush(VSRawRoute*r,double now,VSRawSink sink,void*a){
 void vs_rt_point(VSRawRoute*r,const VSRawPoint*p,double now,VSRawSink sink,void*a){
     switch(p->kind){
     case VS_RT_DOWN:
-        r->down=1;r->down_time=p->t;r->point=*p;r->tail=0.;
+        r->down=1;r->down_time=p->t;r->previous=*p;r->point=*p;r->tail=0.;
         claim(r,now,sink,a);break;
     case VS_RT_MOVE:
         if(r->lift_at&&hypot((p->x-r->lift_x)*1280.,(p->y-r->lift_y)*800.)>=4.)
             r->lift_at=0.;
+        r->previous=r->point;
         r->point=*p;
         if(r->owned)emit(r,p,sink,a);
         else claim(r,now,sink,a);

@@ -1,4 +1,8 @@
-# MPC DJ · v1.3.0 Turntablist
+# MPC DJ · v1.3.4 Touchscreen and recording update
+
+The 64 touchscreen pads now measure 294 × 90. Main deck cue targets measure 105 × 42, and the transport buttons sit below the platter. Scratch Capture sends deck PLAY and STOP on channel 16 as CC 109 values 126 and 1. The plugin also reports a Motor automation edit. For a first test, use sequencer REC with automation write off. Record PLAY, STOP, PLAY, STOP without touching the platter. Rewind and check CC 109 in List Edit.
+
+MPC DJ checks for live controls every 64 frames while rendering and recovers early motion after the host confirms a platter touch.
 
 A touchscreen scratch instrument for standalone 64-bit MPCs, with a
 velocity-controlled platter, a performance crossfader, eight Hot Cues, and
@@ -10,8 +14,8 @@ The plugin can read local touchscreen events and open an ALSA MIDI output for
 sequencing. It stores bank metadata and user-created exports on device storage.
 The plugin itself does not change firmware or restart the MPC.
 
-v1.3.0 keeps VST2 ID `VnRT`, the first 205 parameter indexes, Scratch
-Capture MIDI, and reads older projects. Save a separate project copy for v1.3.0. DJ MIDI Learn is optional. This is an
+v1.3.4 keeps VST2 ID `VnRT`, all 247 parameter indexes, Scratch
+Capture MIDI, and reads older projects. Save a separate project copy for v1.3.4. DJ MIDI Learn is optional. This is an
 independently maintained plugin, not an Akai or inMusic product.
 
 ## Banks C and D
@@ -88,8 +92,8 @@ Save the project to retain the mapping. RESET B restores the C-major assumption.
 3. Enable **Preferences > Enhancements > External Plugin Support**.
    Rescan or restart, then choose **External Plugins > MPC DJ**.
    Try a copy of your project first.
-4. To roll back, remove this version from the scan location and restore the v1.0.0
-   folder or download the original [v1.0.0 release](https://github.com/bigdoodah/mpc-dj/releases/tag/v1.0.0).
+4. To roll back, remove this version from the scan location and restore the v1.3.0
+   folder or download the [v1.3.0 release](https://github.com/bigdoodah/mpc-dj/releases/tag/v1.3.0).
    Both versions use **VnRT**, so do not scan them side by side.
 
 ## Map a MIDI controller
@@ -170,8 +174,11 @@ lanes. Preserve the whole set of paired CCs and both contact edges when
 moving or copying an event group. Starting mid-gesture is not supported.
 
 On channel 16, CC 102–103 = start, 104–105 = speed, 106–107 = flick,
-108 = grab/lift, 109 = motor state, 110 = fader, and 111–117 = Play, Stop,
-Cue, and Hot Cues 1–4. CC 90–93 carry Hot Cues 5–8. No VST MIDI-out routing, network, extra service,
+108 = grab/lift, 109 = motor, 110 = fader and 113–117 = Cue and Hot Cues 1–4.
+CC 109 values 0 and 127 remain scratch motor snapshots. Preserve the exact
+values 126 for PLAY and 1 for STOP. Older CC 111/112 clips still replay.
+Use v1.3.3 or later for new transport clips because earlier versions ignore standalone
+CC 109 events. CC 90–93 carry Hot Cues 5–8. No VST MIDI-out routing, network, extra service,
 or computer is needed. The port uses the standalone system's ALSA sequencer
 and does not modify firmware. If the port cannot open, live scratching and
 Scratch Takes still work, and the previous VST automation output remains
@@ -181,10 +188,11 @@ scratch motion to avoid recording the same pass twice.
 ## Record a scratch take
 
 1. Load your source sample. In **BANKS > TAKES**, choose one of four slots.
-   Go back to **M7G** and tap **TAKE REC**. The first platter grab starts the
-   take. Scratch as usual, then hit **END** after the last motion or coast
+   Go back to **M7G** and tap **TAKE REC**. Press **PLAY** or grab the platter to start recording.
+   **STOP** records the brake. Press **PLAY** again to resume in the same take.
+   Tap **END** after the last motion or coast
    you want to keep. END saves over the selected take. Each take is up to
-   about 12 seconds. An armed take with no scratch leaves the old take alone.
+   about 12 seconds. Tapping END before PLAY or a grab preserves the previous take.
 2. On **BANKS > TAKES**, tap **PREVIEW** to listen. Tap **LEARN PAD**, then
    press an unused MPC pad in Notes mode. You can also trigger the default
    MIDI notes **96–99**. Existing Bank A, cue and cut assignments keep
@@ -239,11 +247,7 @@ grace period allows native UP to arrive before falling back to a clean
 release without invented momentum. A held finger with no lift signal
 remains grabbed. A second finger never takes over the platter.
 
-**Hardware status** — The v1.3.0 ZIP has not been run on a physical Key 37 G2
-or Live III. Verify standalone loading, the DJ MIDI page and touchscreen
-controls, controller routing in and out of the sequencer, and jog, touch,
-crossfader, transport, and cue behavior with real controllers. Device access, exclusive touchscreen ownership, screen orientation,
-host XY pairing, and measured timing on real firmware are still unconfirmed.
+**Hardware status** — The author confirmed v1.3.4 works on an MPC Live III after enabling the Scratch Capture MIDI input. The Key 37 G2 and individual controller combinations still need testing. No hardware latency measurement is available.
 If the reader cannot claim an M7G gesture, host XY input still works and uses
 the same held-speed model and always-on momentum. Neither reference project verifies this
 plugin on a Key 37 G2.

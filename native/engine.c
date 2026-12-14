@@ -480,6 +480,19 @@ static int take_note_conflict(const deck_t*d,int slot,int n){
     for(int i=0;i<VS_TAKE_SLOTS;i++)if(i!=slot&&d->takes.take[i].note==(unsigned)n)return 1;
     return 0;
 }
+/* A new PLAY command or the first live grab can start an armed take.
+ * A running motor alone does not count. Further presses stay in this take. */
+static void take_begin(deck_t*d,const sample_t*s){
+    VSTakeBank*b=&d->takes;
+    if(b->record!=1)return;
+    VSTakeInfo*q=&b->draft;
+    const uint32_t source=take_fingerprint(s);
+    if(!source)return;
+    *q=(VSTakeInfo){.slot=(uint32_t)d->slot,.source=source,
+          .rate=(uint32_t)lrint(d->host_rate),.hop=(uint32_t)lrint(d->host_rate/1000.),.span=s->frames};
+    b->record=2;b->countdown=0;b->message=TK_REC;
+    d->take_source=s;
+}
 /* Capture the inputs to the PCM reader, not audio samples. This preserves
  * the sounding head and fader envelope without rerunning a touch UI, VST
  * automation, a second motor or a separate scratch model on replay. */
@@ -488,12 +501,8 @@ static inline void take_capture(deck_t*d,const sample_t*s,double head,double vol
     VSTakeInfo*q=&b->draft;
     if(b->record==1){
         if(!(flags&1)||d->replay_grab)return;
-        const uint32_t source=take_fingerprint(s);
-        if(!source)return;
-        *q=(VSTakeInfo){.slot=(uint32_t)d->slot,.source=source,
-              .rate=(uint32_t)lrint(d->host_rate),.hop=(uint32_t)lrint(d->host_rate/1000.),.span=s->frames};
-        b->record=2;b->countdown=0;b->message=TK_REC;
-        d->take_source=s;
+        take_begin(d,s);
+        if(b->record!=2)return;
     }
     if(d->slot!=(int)q->slot||d->take_source!=s){take_finish(b,0);return;}
     if(b->countdown){--b->countdown;return;}
@@ -1229,7 +1238,13 @@ static void set_param(void*inst,const char*k,const char*v){
         if(end&&!*end&&which>=1&&which<=8&&(!strcmp(v,"On")||!strcmp(v,"1")))hot_trigger(d,(int)which);
         return;
     }
-    if(!strcmp(k,"deck_play")) {if(!strcmp(v,"On")||!strcmp(v,"1"))d->motor=1;return;}
+    if(!strcmp(k,"deck_play")){
+        if(!strcmp(v,"On")||!strcmp(v,"1")){
+            d->motor=1;
+            take_begin(d,d->slots[d->slot]);
+        }
+        return;
+    }
     if(!strcmp(k,"deck_stop")) {if(!strcmp(v,"On")||!strcmp(v,"1")){
         d->motor=0;trigger_pattern(d,0);
         d->takes.play=-1;
@@ -1393,7 +1408,7 @@ static int get_param(void*inst,const char*k,char*b,int n){
     if(!strcmp(k,"take_export_status"))return snprintf(b,n,"%s",d->export_status);
     if(!strcmp(k,"take_slot"))return snprintf(b,n,"%d",d->takes.pick+1);
     if(!strcmp(k,"take_status")){
-        static const char*const status[]={"READY","ARMED / GRAB RECORD","RECORDING","SAVED","PLAYING",
+        static const char*const status[]={"READY","ARMED / PLAY OR GRAB","RECORDING","SAVED","PLAYING",
             "EMPTY","LOAD SOURCE SLOT","PRESS MIDI PAD","NOTE IN USE","12s / SAVED","NOTE LEARNED"};
         const VSTakeBank*t=&d->takes;return snprintf(b,n,"%d  %s",t->pick+1,status[t->message]);
     }
@@ -1612,12 +1627,15 @@ static void render_chunk(deck_t*d,float*out,int frames){
                 }
                 sc_plan(&d->voice,d->speed,d->voice_gain,error,
                         d->hold_cue?1.:motor,d->motor||d->hold_cue,held,cut,d->host_rate);
+                /* Short ramp for live fingers only. Preserve controller,
+                 * automation and free-running motor timing. */
+                const unsigned run=touch_velocity&&!d->replay_grab&&!d->dj_held?64u:SC_QUANTUM;
                 if(touch_velocity){
                     const double next=(d->replay_grab?d->replay_rate:vs_hand_rate(&d->hand,clock_seconds(d)))/BASE_RPS;
                     d->voice.rate_to=next;
-                    d->voice.rate_step=(next-d->speed)/SC_QUANTUM;
+                    d->voice.rate_step=(next-d->speed)/run;
                     d->voice.gain_to=fmin(1.,fabs(next)*.875*d->voice.fader);
-                    d->voice.gain_step=(d->voice.gain_to-d->voice_gain)/SC_QUANTUM;
+                    d->voice.gain_step=(d->voice.gain_to-d->voice_gain)/run;
                 }else if(d->carry_active){
                     const double goal=d->motor?motor:0.;
                     double next;
@@ -1655,7 +1673,7 @@ static void render_chunk(deck_t*d,float*out,int frames){
                     d->voice.gain_to=fmin(1.,fabs(d->voice.rate_to)*.875*d->voice.fader);
                     d->voice.gain_step=(d->voice.gain_to-d->voice_gain)/SC_QUANTUM;
                 }
-                d->quantum=SC_QUANTUM;
+                d->quantum=run;
             }
             if(d->slip_left)--d->slip_left;
             volume=d->voice_gain;

@@ -16,7 +16,7 @@ for b,letter in enumerate('CD'):
  im=Image.new('RGB',(1280,628),'#10171e');d=ImageDraw.Draw(im)
  txt(d,(38,25),['BANK C    /    CUTS & COMBOS','BANK D    /    TURNTABLIST'][b],28,'#f5f8fa',True)
  txt(d,(39,75),'ONE SHOT    /    SELECT CUE IN A    /    TAP TO RESTART    /    LEARN '+letter+'01–'+letter+'16',15,accent,True)
- txt(d,(931,23),'PLAYING     /     MPC DJ 1.3.0',13,accent,True)
+ txt(d,(931,23),'PLAYING     /     MPC DJ 1.3.4',13,accent,True)
  d.line((36,106,1231,106),fill='#435765',width=2);im.save(D/panel)
  items=[value(204,931,48,309,39,'Playing',23)]
  ids=[]

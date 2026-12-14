@@ -4,6 +4,9 @@
 #include <stdatomic.h>
 #include <stdint.h>
 #define VS_MIDI_Q 512u
+/* CC109: 0 and 127 remain grab snapshots. Standalone transport edges
+ * alternate on one lane without depending on a grab or a second CC. */
+enum { VS_MOTOR_STOP=1, VS_MOTOR_PLAY=126 };
 enum {
     VS_CC_START_HI=102,VS_CC_START_LO,VS_CC_RATE_HI,VS_CC_RATE_LO,
     VS_CC_LIFT_HI,VS_CC_LIFT_LO,VS_CC_GRAB,VS_CC_MOTOR,VS_CC_FADER,

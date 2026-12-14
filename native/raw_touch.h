@@ -24,7 +24,7 @@ typedef struct {
     int invert_host_y,learned_y,matched_y;
     double match_raw_y,match_host_y;
     double lift_at,lift_x,lift_y;
-    VSRawPoint point;
+    VSRawPoint point, previous;
     int mask,down,owned,status;
 } VSRawRoute;
 /* All route functions run under the same mutex as the engine. */

@@ -1,9 +1,12 @@
-MPC DJ 1.3.0 • ARM64 release
+MPC DJ 1.3.4 • ARM64 release
+Simulated TAKE REC verified PLAY start, brake, restart, preview, scratch start and cancellation.
+Simulated MIDI capture and playback verified CC 109 PLAY (126) and STOP (1), plus legacy CC 111/112 replay.
+Performance touch bounds checked by native/performance_targets.py.
 Zig 0.13.0 targeting aarch64-linux-gnu.2.17. ELF64 AArch64, VSTPluginMain.
-Linux x86-64 host checks passed for the previous engine, hybrid cues, simulated A and B pad input,
+Linux x86-64 host checks passed for early platter motion, mid-buffer button delivery, hybrid cues, simulated A and B pad input,
 momentum, scratch rendering, VST2 state, legacy project states through version 7,
 and momentary parameter acknowledgements. The C/D test checks 32 presets, phrase
 length, audio, A13 mute, cancellation, duplicate assignments and project state.
 The VST test also checks MIDI Learn, loaded maps on a second instance, all 32 pad
 parameters and STOP CUTS. 247 parameters, first 205 keys retained. 12 skin pages.
-No on-device verification of this version. Save a copy of your project first.
+Author confirmed operation on an MPC Live III. Key 37 G2 unverified. Save a copy of your project first.
