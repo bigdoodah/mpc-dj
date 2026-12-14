@@ -12,16 +12,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Verify installer and package corresponding source
         run: |
           set -eu
           cd release
-          test "$(git rev-parse HEAD^)" = "1c6f17f5d12a57a8e11af4ac46e95e757b2cd9f3"
+          test "$(git rev-parse HEAD^^)" = "1c6f17f5d12a57a8e11af4ac46e95e757b2cd9f3"
           echo 'e4db98caf911e9710a702fae06fd0042bf194dfb6611dbd70f0aaab32bab627b  MPC-DJ-1.3.0-mpc-aarch64.zip' | sha256sum -c -
-          git archive --format=zip --prefix=MPC-DJ-source/ -o MPC-DJ-1.3.0-source.zip 1c6f17f5d12a57a8e11af4ac46e95e757b2cd9f3
+          git -C .. archive --format=zip --prefix=MPC-DJ-source/ -o release/MPC-DJ-1.3.0-source.zip 1c6f17f5d12a57a8e11af4ac46e95e757b2cd9f3
           unzip -tq MPC-DJ-1.3.0-source.zip
+          unzip -p MPC-DJ-1.3.0-source.zip MPC-DJ-source/native/engine.c | cmp - ../native/engine.c
+          test "$(stat -c%s MPC-DJ-1.3.0-source.zip)" -gt 11000000
           sha256sum *.zip > SHA256SUMS
       - name: Publish verified assets
         env:
@@ -29,5 +31,8 @@ jobs:
         run: |
           set -eu
           cd release
-          gh release create v1.3.0 --repo bigdoodah/mpc-dj --target 1c6f17f5d12a57a8e11af4ac46e95e757b2cd9f3 --title 'MPC DJ 1.3.0 — Turntablist' --notes-file notes.md --latest *.zip SHA256SUMS
+          gh release upload v1.3.0 MPC-DJ-1.3.0-source.zip SHA256SUMS --repo bigdoodah/mpc-dj --clobber
+          mkdir verify
+          gh release download v1.3.0 --repo bigdoodah/mpc-dj -D verify
+          (cd verify && sha256sum -c SHA256SUMS && unzip -tq MPC-DJ-1.3.0-source.zip)
           gh release view v1.3.0 --repo bigdoodah/mpc-dj --json url,assets,isDraft,isPrerelease
