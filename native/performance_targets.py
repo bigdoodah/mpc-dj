@@ -51,7 +51,7 @@ for b,low in enumerate("cd"):
     im=Image.new("RGB",(1280,628),"#10171e");d=ImageDraw.Draw(im)
     ui.txt(d,(38,25),["BANK C    /    CUTS & COMBOS","BANK D    /    TURNTABLIST"][b],28,"#f5f8fa",True)
     ui.txt(d,(39,75),f"ONE SHOT    /    SELECT CUE IN A    /    TAP TO RESTART    /    LEARN {low.upper()}01–{low.upper()}16",15,accent,True)
-    ui.txt(d,(931,23),"PLAYING     /     MPC DJ 1.3.4",13,accent,True)
+    ui.txt(d,(931,23),"PLAYING     /     MPC DJ 1.3.6",13,accent,True)
     d.line((36,106,1231,106),fill="#435765",width=2);im.save(D/f"scratch_{low}.png")
 deck={c['componentData']['name']:c for c in tabs['M7G']}
 ui.CUE_W,ui.CUE_H=105,42

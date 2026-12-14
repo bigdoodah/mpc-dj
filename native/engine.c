@@ -7,6 +7,7 @@
  * Never performs file I/O, allocation or locks inside render().
  */
 #include "engine.h"
+#include "live_timing.h"
 #include "browser.h"
 #include "vs_project_state.h"
 #include <pthread.h>
@@ -59,7 +60,9 @@ typedef struct {
     int carry_active, carry_prime, carry_touch;
     double carry_seed;
     int last_pattern;
-    float pad_gain;
+    float pad_gain, live_gain, gain_target, gain_delta;
+    unsigned gain_left;
+    int preset_cut;
     VSPlatter platter;
     VSHandVelocity hand;
     unsigned long long live_grab_id;
@@ -273,7 +276,7 @@ static void *create(const char *dir){
     }
     if(pthread_mutex_init(&d->source_mu,NULL)!=0){free(d);return NULL;}
     d->slot=0;d->motor=0;d->host_rate=SR;d->rpm=0;d->bpm=100;d->crossfade=1;d->cue_fade=1;d->mute_gain=1;
-    d->cut_in=.035f;d->voice.rng=0xbeefface;
+    d->live_gain=d->gain_target=1.f;d->cut_in=.035f;d->voice.rng=0xbeefface;
     atomic_init(&d->pending_audition,NULL);
     atomic_init(&d->cancel_audition,0);
     d->touch_x=d->touch_y=.5f;
@@ -348,7 +351,14 @@ static inline void align_record(deck_t *d){
     d->visual_phase=vs_turn_wrap(d->head*BASE_RPS/SR);
 }
 float vs_record_phase(const void *deck){const deck_t*d=deck;return (float)(d->takes.play>=0?vs_turn_wrap(d->takes.position*BASE_RPS/SR):d->visual_phase);}
+/* Pure readout. Never send preset edges to the real control or capture port. */
+float vs_fader_display(const void *deck){
+    const deck_t*d=deck;
+    int closed=(d->pattern&&!d->hold_cue&&d->preset_cut)||d->cut_pad||d->a13_down;
+    return closed?(d->hamster?1.f:0.f):d->crossfade;
+}
 static void trigger_pattern(deck_t *d,int pattern){
+    d->preset_cut=0;
     if(d->pattern!=pattern)d->bank_a_revision++;
     d->pattern=pattern;
     d->phase=0.;
@@ -1506,6 +1516,13 @@ static void render_chunk(deck_t*d,float*out,int frames){
      * Both audio and display still follow the same signed PCM position. */
     double carry_mix=0.;
     const float cut=fader_gain(d),mute_step=(float)(1./(.0015*d->host_rate));
+    /* A short independent de-click ramp keeps the crossfader responsive
+     * even in the middle of a 256-frame free-running motor quantum. */
+    if(cut!=d->gain_target){
+        d->gain_target=cut;
+        d->gain_left=VS_LIVE_FRAMES;
+        d->gain_delta=(cut-d->live_gain)/VS_LIVE_FRAMES;
+    }
     const double bps=d->bpm/60.,phase_step=bps/d->host_rate;
     const double last=have_sample?s->frames-1.:0.;
     double visual_origin=d->head,wrap_frames=0.,hand_frames=0.;
@@ -1593,7 +1610,8 @@ static void render_chunk(deck_t*d,float*out,int frames){
             d->speed=slope*bps/duration;
             double speed=fabs(d->speed);
             double level=speed>=1.?1.:log1p(4*speed)*.6213349;
-            d->pad_gain+=(float)(a_gain*(gate*cut*level-d->pad_gain));
+            d->preset_cut=gate<.5f;
+            d->pad_gain+=(float)(a_gain*(gate*level-d->pad_gain));
             if(d->pad_gain<1.e-7f)d->pad_gain=0.f;
             volume=.90*d->pad_gain;
             d->phase+=phase_step/duration;
@@ -1626,10 +1644,10 @@ static void render_chunk(deck_t*d,float*out,int frames){
                     }
                 }
                 sc_plan(&d->voice,d->speed,d->voice_gain,error,
-                        d->hold_cue?1.:motor,d->motor||d->hold_cue,held,cut,d->host_rate);
+                        d->hold_cue?1.:motor,d->motor||d->hold_cue,held,1.f,d->host_rate);
                 /* Short ramp for live fingers only. Preserve controller,
                  * automation and free-running motor timing. */
-                const unsigned run=touch_velocity&&!d->replay_grab&&!d->dj_held?64u:SC_QUANTUM;
+                const unsigned run=touch_velocity&&!d->replay_grab&&!d->dj_held?VS_LIVE_FRAMES:SC_QUANTUM;
                 if(touch_velocity){
                     const double next=(d->replay_grab?d->replay_rate:vs_hand_rate(&d->hand,clock_seconds(d)))/BASE_RPS;
                     d->voice.rate_to=next;
@@ -1705,7 +1723,11 @@ static void render_chunk(deck_t*d,float*out,int frames){
         /* Bank A CUT is a finite, 1.5ms ramp, independent of the SC
          * transport and of the physical fader position. MIDI stays sample-timed. */
         d->mute_gain=(d->cut_pad||d->a13_down)?fmaxf(0.f,d->mute_gain-mute_step):fminf(1.f,d->mute_gain+mute_step);
-        volume*=d->cue_fade*d->mute_gain;
+        if(d->gain_left){
+            d->live_gain+=d->gain_delta;
+            if(!--d->gain_left)d->live_gain=d->gain_target;
+        }
+        volume*=d->cue_fade*d->mute_gain*d->live_gain;
         if(d->takes.record)take_capture(d,s,x,volume,(d->platter.xy&&d->platter.held?1u:0u)|
             (d->carry_active?2u:0u)|(cut<.001f||d->cut_pad||d->a13_down?4u:0u));
         if(have_sample && volume>1.e-7 && x>=0. && x<s->frames){

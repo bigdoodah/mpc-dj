@@ -16,6 +16,7 @@
 #include <stdatomic.h>
 #include <time.h>
 #include "engine.h"
+#include "live_timing.h"
 #include "param_table.h"
 #include "vs_project_state.h"
 #include "sc1000/platter.h"
@@ -32,7 +33,7 @@ enum {
     DJP_PROFILE=171,DJP_TARGET,DJP_LEARN,DJP_CLEAR,DJP_SAVE,DJP_CANCEL,
     DJP_MODE,DJP_SENSITIVITY,DJP_INVERT,DJP_STATUS,DJP_BINDING
 };
-_Static_assert(DJP_BINDING+66==VS_PARAM_COUNT,"DJ parameter indexes changed");
+_Static_assert(DJP_BINDING+67==VS_PARAM_COUNT,"DJ parameter indexes changed");
 
 #define VS_RAW_NAME "MPC DJ"
 void vs_raw_platter(void*,int,double,double,double);
@@ -92,11 +93,12 @@ typedef struct {
     /* In the official MPC SDK, momentary controls reset AND notify their host.
      * Defer the notification until after the host's setParameter callback;
      * calling audioMasterAutomate reentrantly can trap the UI thread. */
-    struct { int i; float v; double stamp; char value[48]; } controls[64];
+    struct { int i; float v; double stamp; union {char value[48]; VSRawPoint raw;}; } controls[64];
     _Atomic unsigned read_pos,write_pos,writing,rendering;
     _Atomic unsigned char pending_reset[VS_PARAM_COUNT];
     _Atomic int pending_motor; /* -1 = no update, 0/1 = motor state */
     _Atomic int pending_pattern; /* -1 = no change, otherwise legacy 0..7 */
+    int cap_frame;
     int spin_frame, spin_elapsed; /* throttle display callbacks in audio-frame time */
     _Atomic int expected_pattern_echo[2]; /* 1, 97: host may echo our UI indicator */
     _Atomic uint64_t expected_pattern_echo_until[2];
@@ -133,6 +135,7 @@ static void get_string_locked(vs_instance *s,const char*k,char*out,size_t n){
     out[0]=0;
     if(!s->api->get_param(s->deck,k,out,(int)n))out[0]=0;
 }
+extern float vs_fader_display(const void*);
 extern float vs_record_phase(const void *deck);
 /* Address exact filmstrip frames regardless of host frame rounding. */
 static int phase_frame(float phase){
@@ -223,6 +226,7 @@ static float engine_value_locked(vs_instance *s,int32_t i){
     const vs_param *p=param(i);if(!p)return 0.f;
     if(i>=DJP_PROFILE&&i<=DJP_BINDING)return dj_value(s,i);
     if(i>=VS_AUTO_FIRST&&i<VS_AUTO_FIRST+VS_AUTO_COUNT)return s->auto_lane[i-VS_AUTO_FIRST];
+    if(i==247)return vs_fader_display(s->deck);
     if(i==46)return frame_value(phase_frame(vs_record_phase(s->deck)));
     if(p->momentary)return 0.f;
     if(p->is_text){
@@ -319,7 +323,7 @@ static void apply_control_locked(vs_instance*s,int i,float v,char *b,double stam
 
 /* One consumer under the deck mutex. Concurrent producers and overflow
  * fall back to the usual mutex path. Never wait on a producer in render. */
-static int enqueue_control(vs_instance*s,int i,float v,const char*b,double stamp){
+static int enqueue_control(vs_instance*s,int i,float v,const char*b,double stamp,const VSRawPoint*raw){
     if(atomic_exchange_explicit(&s->writing,1,memory_order_acquire))return 0;
     unsigned w=atomic_load_explicit(&s->write_pos,memory_order_relaxed);
     int room=w-atomic_load_explicit(&s->read_pos,memory_order_acquire)<64u;
@@ -328,7 +332,8 @@ static int enqueue_control(vs_instance*s,int i,float v,const char*b,double stamp
         s->controls[k].i=i;
         s->controls[k].v=v;
         s->controls[k].stamp=stamp;
-        strcpy(s->controls[k].value,b);
+        if(raw)s->controls[k].raw=*raw;
+        else strcpy(s->controls[k].value,b);
         atomic_store_explicit(&s->write_pos,w+1,memory_order_release);
     }
     atomic_store_explicit(&s->writing,0,memory_order_release);
@@ -339,14 +344,29 @@ static void drain_controls(vs_instance*s){
     unsigned end=atomic_load_explicit(&s->write_pos,memory_order_acquire);
     while(r!=end){
         unsigned k=r%64u;
-        apply_control_locked(s,s->controls[k].i,s->controls[k].v,
+        if(s->controls[k].i<0)
+            vs_rt_point(&s->raw.route,&s->controls[k].raw,s->controls[k].stamp,vs_raw_platter,s->deck);
+        else apply_control_locked(s,s->controls[k].i,s->controls[k].v,
                              s->controls[k].value,s->controls[k].stamp);
         atomic_store_explicit(&s->read_pos,++r,memory_order_release);
     }
 }
+/* Keep raw positions and host XY confirmations in one ordered queue.
+ * Ownership and cancellation still run under the deck lock. */
+static void raw_input(void *arg,const VSRawPoint *p){
+    vs_instance*s=arg;
+    double now=vs_rt_now();
+    int queued=atomic_load_explicit(&s->rendering,memory_order_acquire)&&
+        enqueue_control(s,-1,0,NULL,now,p);
+    if(queued&&atomic_load_explicit(&s->rendering,memory_order_acquire))return;
+    pthread_mutex_lock(&s->lock);
+    drain_controls(s);
+    if(!queued)vs_rt_point(&s->raw.route,p,now,vs_raw_platter,s->deck);
+    pthread_mutex_unlock(&s->lock);
+}
 static void set_float(AEffect *fx,int32_t i,float v){
     vs_instance *s=instance(fx);const vs_param *p=param(i);if(!s||!p)return;
-    if(!isfinite(v))return;
+    if(i==247||!isfinite(v))return;
     v=clamp01(v);
     if(i>=DJP_PROFILE&&i<=DJP_BINDING){
         if(auto_notify==s)return;
@@ -388,11 +408,11 @@ static void set_float(AEffect *fx,int32_t i,float v){
         if(p->integer)snprintf(b,sizeof(b),"%.0f",number);
         else snprintf(b,sizeof(b),"%.5f",number);
     }
-    int live=i==48||i==49||i==139||i==7||i==11||i==36||i==37||
+    int live=i==162||i==163||i==165||i==48||i==49||i==139||i==7||i==11||i==36||i==37||
              (i>=82&&i<=88)||(i>=182&&i<=185)||!strncmp(p->key,"pattern_tap",11);
     double stamp=(i==48||i==49)?vs_rt_now():0.;
     if(live && atomic_load_explicit(&s->rendering,memory_order_acquire) &&
-       enqueue_control(s,i,v,b,stamp)){
+       enqueue_control(s,i,v,b,stamp,NULL)){
         /* The callback may have ended while we published the event. */
         if(atomic_load_explicit(&s->rendering,memory_order_acquire))return;
         pthread_mutex_lock(&s->lock);
@@ -636,7 +656,7 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
         }
         uint64_t now=s->auto_frames+(uint64_t)pos;
         if(s->dj_deadline&&now>=s->dj_deadline){vs_dj_release(s->deck,1);s->dj_deadline=0;}
-        int take=frames-pos>64?64:frames-pos;
+        int take=frames-pos>VS_LIVE_FRAMES?VS_LIVE_FRAMES:frames-pos;
         if(s->dj_deadline&&s->dj_deadline-now<(uint64_t)take)take=(int)(s->dj_deadline-now);
         if(event_index<s->event_count){
             int delta=s->events[event_index].offset-pos;
@@ -672,6 +692,9 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
     /* Publish the latest hand/transport phase on the audio clock. Publish updates
      * on the same callback path as working MPC button acknowledgements,
      * not from a thread that the host may ignore. No call under our lock. */
+    const int cap=(int)lrintf(100.f*clamp01(vs_fader_display(s->deck)));
+    const int cap_changed=cap!=s->cap_frame;
+    s->cap_frame=cap;
     const int frame=phase_frame(vs_record_phase(s->deck));
     const int pace=s->sample_rate>0?s->sample_rate:44100;
     const int elapsed=s->spin_elapsed;
@@ -741,6 +764,7 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
             s->master(fx,0,7,0,NULL,dj_fader);
             auto_notify=previous;
         }
+        if(cap_changed)s->master(fx,0,247,0,NULL,cap*.01f);
         if(publish>=0)s->master(fx,0,46,0,NULL,frame_value(publish));
         if(ask||kick)s->master(fx,42,0,0,NULL,0.f);
     }
@@ -950,6 +974,8 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
     case 0: /* effOpen; start AFTER the VST2 instance is initialised */
         if(s&&!s->display_started){
             vs_midi_start(&s->midi_out);
+            s->raw.dispatch=raw_input;
+            s->raw.dispatch_arg=s;
             if(!s->raw.started)
                 vs_rt_start(&s->raw,&s->lock,s->raw.config,s->deck,vs_raw_platter);
             atomic_store(&s->display_stop,0);
@@ -1098,7 +1124,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
     case 45: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
     case 47: if(ptr){snprintf((char*)ptr,64,"VinylG2");return 1;}return 0;
     case 48: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
-    case 49: return 1304;
+    case 49: return 1306;
     case 51: /* effCanDo */
         if(ptr){const char *q=(const char*)ptr;
             if(!strcmp(q,"receiveVstEvents")||!strcmp(q,"receiveVstMidiEvent"))return 1;
@@ -1163,8 +1189,8 @@ __attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallbac
     fx->numInputs=0;fx->numOutputs=2;
     fx->flags=(1<<4)|(1<<5)|(1<<8); /* replacing, program chunks, instrument */
     fx->uniqueID=('V'<<24)|('n'<<16)|('R'<<8)|'T';
-    s->spin_frame=-1;
-    fx->version=1304;fx->object=s;fx->user=(void*)master;
+    s->cap_frame=-1;s->spin_frame=-1;
+    fx->version=1306;fx->object=s;fx->user=(void*)master;
     for(int i=0;i<VS_PARAM_COUNT;i++)s->values[i]=VS_PARAMS[i].default_norm;
     for(int i=0;i<VS_AUTO_COUNT;i++)s->auto_lane[i]=s->midi_lane[i]=VS_PARAMS[VS_AUTO_FIRST+i].default_norm;
     s->sample_rate=44100;s->block_size=128;

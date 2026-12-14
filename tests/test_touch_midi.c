@@ -43,8 +43,8 @@ static void cc(Effect*e,const unsigned char *b){
 int main(int argc,char**argv){
  T(argc==3);void*lib=dlopen(argv[1],RTLD_NOW);T(lib);
  Effect*(*factory)(Master)=dlsym(lib,"VSTPluginMain");T(factory);
- Effect*e=factory(host),*r=factory(host);T(e&&r&&e->version==1304);
- T(e->parameters==247&&e->id==0x566e5254);
+ Effect*e=factory(host),*r=factory(host);T(e&&r&&e->version==1306);
+ T(e->parameters==248&&e->id==0x566e5254);
  char brand[64]={0};
  T(e->dispatch(e,45,0,0,brand,0)&&!strcmp(brand,"MPC DJ"));
  T(e->dispatch(e,48,0,0,brand,0)&&!strcmp(brand,"MPC DJ"));

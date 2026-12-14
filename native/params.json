@@ -2544,5 +2544,13 @@
     "type": "readout",
     "automatable": false,
     "poll": false
+  },
+  {
+    "key": "fader_display",
+    "name": "Fader Display",
+    "min": 0,
+    "max": 1,
+    "default": 1,
+    "automatable": false
   }
 ]

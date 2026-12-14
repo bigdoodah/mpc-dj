@@ -1,8 +1,10 @@
-# MPC DJ · v1.3.4 Touchscreen and recording update
+# MPC DJ · v1.3.6 Animated crossfader and 18-frame controls
+
+On M7G, trigger Transform or a Bank D routine with the physical pads. The fader cap follows the programmed cuts and A13. Drag it during a preset to change the open position. Reversed fader mode also reverses the closing direction. A preset without cuts leaves the cap at your chosen position. The display uses a read-only parameter at index 247, separate from the manual fader and recorded MIDI. The host screen may skip very short cuts. Use the complete new skin and plugin together.
 
 The 64 touchscreen pads now measure 294 × 90. Main deck cue targets measure 105 × 42, and the transport buttons sit below the platter. Scratch Capture sends deck PLAY and STOP on channel 16 as CC 109 values 126 and 1. The plugin also reports a Motor automation edit. For a first test, use sequencer REC with automation write off. Record PLAY, STOP, PLAY, STOP without touching the platter. Rewind and check CC 109 in List Edit.
 
-MPC DJ checks for live controls every 64 frames while rendering and recovers early motion after the host confirms a platter touch.
+MPC DJ checks for live controls every 18 frames or sooner while rendering and recovers early motion after the host confirms a platter touch. Live platter and crossfader ramps are 18 frames. At 48 kHz each interval is 0.375 ms. The host buffer and physical touchscreen add their own delays.
 
 A touchscreen scratch instrument for standalone 64-bit MPCs, with a
 velocity-controlled platter, a performance crossfader, eight Hot Cues, and
@@ -14,8 +16,8 @@ The plugin can read local touchscreen events and open an ALSA MIDI output for
 sequencing. It stores bank metadata and user-created exports on device storage.
 The plugin itself does not change firmware or restart the MPC.
 
-v1.3.4 keeps VST2 ID `VnRT`, all 247 parameter indexes, Scratch
-Capture MIDI, and reads older projects. Save a separate project copy for v1.3.4. DJ MIDI Learn is optional. This is an
+v1.3.6 keeps VST2 ID `VnRT`, the original 247 parameter indexes, Scratch
+Capture MIDI, and reads older projects. Save a separate project copy for v1.3.6. DJ MIDI Learn is optional. This is an
 independently maintained plugin, not an Akai or inMusic product.
 
 ## Banks C and D
@@ -92,8 +94,8 @@ Save the project to retain the mapping. RESET B restores the C-major assumption.
 3. Enable **Preferences > Enhancements > External Plugin Support**.
    Rescan or restart, then choose **External Plugins > MPC DJ**.
    Try a copy of your project first.
-4. To roll back, remove this version from the scan location and restore the v1.3.0
-   folder or download the [v1.3.0 release](https://github.com/bigdoodah/mpc-dj/releases/tag/v1.3.0).
+4. To roll back, remove this version from the scan location and restore the v1.3.4
+   folder or download the [v1.3.4 release](https://github.com/bigdoodah/mpc-dj/releases/tag/v1.3.4).
    Both versions use **VnRT**, so do not scan them side by side.
 
 ## Map a MIDI controller
@@ -247,7 +249,7 @@ grace period allows native UP to arrive before falling back to a clean
 release without invented momentum. A held finger with no lift signal
 remains grabbed. A second finger never takes over the platter.
 
-**Hardware status** — The author confirmed v1.3.4 works on an MPC Live III after enabling the Scratch Capture MIDI input. The Key 37 G2 and individual controller combinations still need testing. No hardware latency measurement is available.
+**Hardware status** — The author reported improved response with v1.3.6 on an MPC Live III. The Key 37 G2 and individual controller combinations still need testing. No hardware latency measurement is available.
 If the reader cannot claim an M7G gesture, host XY input still works and uses
 the same held-speed model and always-on momentum. Neither reference project verifies this
 plugin on a Key 37 G2.

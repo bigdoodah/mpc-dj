@@ -1,4 +1,4 @@
-MPC DJ 1.3.4 • ARM64 release
+MPC DJ 1.3.6 • ARM64 18-frame release
 Simulated TAKE REC verified PLAY start, brake, restart, preview, scratch start and cancellation.
 Simulated MIDI capture and playback verified CC 109 PLAY (126) and STOP (1), plus legacy CC 111/112 replay.
 Performance touch bounds checked by native/performance_targets.py.
@@ -8,5 +8,8 @@ momentum, scratch rendering, VST2 state, legacy project states through version 7
 and momentary parameter acknowledgements. The C/D test checks 32 presets, phrase
 length, audio, A13 mute, cancellation, duplicate assignments and project state.
 The VST test also checks MIDI Learn, loaded maps on a second instance, all 32 pad
-parameters and STOP CUTS. 247 parameters, first 205 keys retained. 12 skin pages.
-Author confirmed operation on an MPC Live III. Key 37 G2 unverified. Save a copy of your project first.
+parameters and STOP CUTS. 248 parameters, first 247 keys retained. 12 skin pages.
+Author reported improved response on an MPC Live III. No hardware latency measurement. Save a copy of your project first.
+
+Simulated host checked all 55 presets, 52 with cuts at the tested settings.
+Verified 18-frame control handoff across 16 buffer sizes, fader closure, reversal and readout isolation.

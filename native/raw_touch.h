@@ -42,6 +42,8 @@ typedef struct {
     char config[4096];
     void *sink_arg;
     VSRawSink sink;
+    void (*dispatch)(void*,const VSRawPoint*);
+    void *dispatch_arg;
 } VSRawReader;
 void vs_rt_start(VSRawReader*,pthread_mutex_t*,const char*,void*,VSRawSink);
 void vs_rt_stop(VSRawReader*);

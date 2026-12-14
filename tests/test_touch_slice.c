@@ -6,7 +6,7 @@
 #include <assert.h>
 extern void vs_render_float(void*,float*,int);
 static AEffect *effect;
-static int offset,acks;
+static int offset,acks,total;
 static intptr_t mock_host(AEffect *fx,int32_t op,int32_t i,intptr_t v,void *p,float x){
     (void)fx;(void)v;(void)p;
     if(op==0 && i==75 && x==0)acks++;
@@ -17,22 +17,33 @@ void intercept_render(void *deck,float *samples,int frames){
     if(offset==0){
         effect->setParameter(effect,75,1.f);
         effect->setParameter(effect,75,0.f);
-        assert(atomic_load(&s->write_pos)==2);
-    }else if(offset==64){
-        assert(atomic_load(&s->read_pos)==2);
+        VSRawPoint down={.kind=VS_RT_DOWN,.t=vs_rt_now(),.x=.35,.y=.4};
+        raw_input(s,&down);
+        assert(atomic_load(&s->write_pos)==3);
+        assert(!s->raw.route.down);
+    }else if(offset==18){
+        assert(atomic_load(&s->read_pos)==3);
+        assert(s->raw.route.down&&!s->raw.route.owned);
         assert(atomic_load(&s->pending_reset[75]));
         assert(atomic_load(&s->pending_pattern)==1);
     }
-    assert(frames==64);
+    assert(frames==(total-offset>18?18:total-offset));
     vs_render_float(deck,samples,frames);
     offset+=frames;
 }
 int main(void){
-    effect=VSTPluginMain(mock_host);
-    assert(effect);
-    float left[512],right[512],*out[]={left,right};
-    effect->processReplacing(effect,NULL,out,512);
-    assert(offset==512 && acks==1);
-    effect->dispatcher(effect,1,0,0,NULL,0);
-    puts("PASS touch press during 512-frame render applied by frame 64, one reset");
+    const int sizes[]={1,17,18,19,31,32,36,37,64,96,127,128,256,511,512,1024};
+    for(unsigned i=0;i<sizeof sizes/sizeof sizes[0];i++){
+        total=sizes[i];offset=acks=0;
+        effect=VSTPluginMain(mock_host);
+        assert(effect);
+        float left[1025],right[1025],*out[]={left,right};
+        left[total]=right[total]=99.f;
+        effect->processReplacing(effect,NULL,out,total);
+        assert(offset==total && acks==1);
+        assert(left[total]==99.f&&right[total]==99.f);
+        assert(atomic_load(&instance(effect)->read_pos)==3);
+        effect->dispatcher(effect,1,0,0,NULL,0);
+    }
+    puts("PASS 16 buffer sizes, at most 18 frames per slice, raw and button delivery, one reset, intact guard samples");
 }

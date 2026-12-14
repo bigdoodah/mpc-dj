@@ -1,6 +1,6 @@
 /* Generated from params.json. Do not edit manually. */
 #pragma once
-#define VS_PARAM_COUNT 247
+#define VS_PARAM_COUNT 248
 typedef struct {const char*key; const char*name; float minval,maxval,defval,default_norm; const char* const *choices; int nchoices,is_text,integer,momentary,automatable;} vs_param;
 static const char*const CHOICES_1[]={"Manual", "Baby", "Forward", "Chirp", "Transform", "Flare", "Crab", "Tear"};
 static const char*const CHOICES_2[]={"Off", "On"};
@@ -401,5 +401,6 @@ static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"bank_d_cancel","D CANCEL",0.0f,1.0f,0.0f,0.0f,CHOICES_243,2,0,1,1,0},
  {"bank_d_off","D MIDI OFF",0.0f,1.0f,0.0f,0.0f,CHOICES_244,2,0,1,1,0},
  {"bank_d_preset","D 108\u2013123",0.0f,1.0f,0.0f,0.0f,CHOICES_245,2,0,1,1,0},
- {"bank_d_status","D MIDI Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0}
+ {"bank_d_status","D MIDI Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"fader_display","Fader Display",0.0f,1.0f,1.0f,1.0f,NULL,0,0,0,0,0}
 };

@@ -1651,13 +1651,41 @@
               "version": 2,
               "componentData": {
                 "version": 1,
+                "name": "Live fader display",
+                "type": "Image",
+                "data": {
+                  "version": 2,
+                  "imageType": "FilmStrip",
+                  "colour": "0",
+                  "image": "fader_motion.png",
+                  "numFrames": 101,
+                  "handleName": "Parameter 247"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "795 501 435 65"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
                 "name": "Instant-position touch crossfader",
                 "type": "XYPad",
                 "data": {
                   "version": 1,
                   "xPositionHandle": "Parameter 7",
                   "yPositionHandle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0.5 displayString 'Mid' name 'Mid' value 0.5",
-                  "image": "crossfader_cap.png"
+                  "image": "fader_touch.png"
                 }
               },
               "handle remapping": {

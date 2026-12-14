@@ -326,6 +326,7 @@ static void *rt_worker(void*arg){
                 }
                 VSRawPoint point;
                 if(!vs_rt_parse(&p,e,&point))continue;
+                if(r->dispatch){r->dispatch(r->dispatch_arg,&point);continue;}
                 pthread_mutex_lock(r->lock);
                 vs_rt_point(&r->route,&point,vs_rt_now(),r->sink,r->sink_arg);
                 pthread_mutex_unlock(r->lock);
