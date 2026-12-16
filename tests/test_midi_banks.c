@@ -30,14 +30,14 @@ int main(int argc,char **argv){
     assert(setenv("VS_BANK_ROOT",argv[2],1)==0);
     const mpc_engine_t *e=mpc_engine();
     void *d=e->create(argv[1]);assert(d);
-    note(e,d,24);check(e,d,"pattern_ext","Baby");check(e,d,"slot","1");
-    note(e,d,45);check(e,d,"pattern_ext","Scribble");check(e,d,"slot","1");
+    note(e,d,38);check(e,d,"pattern_ext","Baby");check(e,d,"slot","1");
+    note(e,d,60);check(e,d,"pattern_ext","Scribble");check(e,d,"slot","1");
     note(e,d,80);check(e,d,"slot","1");
     note(e,d,81);check(e,d,"slot","2");
     note(e,d,80);check(e,d,"slot","1");
     note(e,d,100);check(e,d,"slot","1"); /* unmapped note ignored */
-    note(e,d,47);check(e,d,"cut_pad","On");check(e,d,"pattern_ext","Scribble");
-    {uint8_t off[3]={0x80,47,0};e->midi(d,off,3);}
+    note(e,d,45);check(e,d,"cut_pad","On");check(e,d,"pattern_ext","Scribble");
+    {uint8_t off[3]={0x80,45,0};e->midi(d,off,3);}
     check(e,d,"cut_pad","Off");
     cc(e,d,4,127);check(e,d,"pattern","Tear");
     cc(e,d,4,0);check(e,d,"pattern","Manual");

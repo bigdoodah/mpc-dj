@@ -95,6 +95,9 @@ typedef struct {
     int bank_a_custom, bank_a_learn_active, bank_a_learn_next;
     int bank_a_duplicate, bank_a_last_note;
     unsigned bank_a_revision;
+    int map_view,map_pad,map_mode,map_pending;
+    char map_path[4096],map_msg[32];
+    unsigned char map_write[64];
     float pitch, scratch, crossfade, bpm, cue_fade, cut_in, mute_gain;
     double head;
     double visual_phase; /* touch phase while gripped, PCM displacement otherwise */
@@ -266,6 +269,7 @@ static void copy_sources(void *context,char paths[8][4096]){
     memcpy(paths,d->sources,sizeof d->sources);
     pthread_mutex_unlock(&d->source_mu);
 }
+#include "pad_map.h"
 static void takes_init(VSTakeBank*);
 static void *create(const char *dir){
     deck_t *d=(deck_t*)calloc(1,sizeof(*d));if(!d)return NULL;
@@ -283,6 +287,7 @@ static void *create(const char *dir){
     d->bank_number=1;d->active_bank=0;d->midi_pattern_selected=1;
     memcpy(d->bank_a_note,kDefaultBankANotes,sizeof d->bank_a_note);
     memcpy(d->b_note,default_b,16);
+    map_load(d,dir);
     memset(d->bank_a_candidate,255,sizeof(d->bank_a_candidate));
     d->bank_a_last_note=-1;
     d->last_midi_note=-1;
@@ -822,6 +827,7 @@ static void midi(void *inst,const uint8_t *m,int len){
         d->last_midi_velocity=(int)m[2];
         d->last_midi_down=down;
         if(!down&&number==d->bank_a_note[12])d->a13_down=0;
+        if(d->map_mode){if(down)map_hit(d,number);return;}
         if(d->learning){
             if(down){
                 int b=d->learning-1;
@@ -1092,6 +1098,11 @@ void vs_dj_release(void*inst,int coast){
 }
 static void set_param(void*inst,const char*k,const char*v){
     deck_t*d=(deck_t*)inst;if(!d||!k||!v)return;
+    if(!strncmp(k,"map_",4)){
+        if(!strcmp(v,"On")||!strcmp(v,"1"))map_command(d,k);
+        return;
+    }
+    if((strstr(k,"_start")||strstr(k,"_learn"))&&!strcmp(v,"On")&&d->map_mode)map_cancel(d);
     if(!strncmp(k,"take_",5)){
         VSTakeBank*b=&d->takes;
         const int on=!strcmp(v,"On")||!strcmp(v,"1");
@@ -1345,6 +1356,15 @@ static void set_param(void*inst,const char*k,const char*v){
 }
 static int get_param(void*inst,const char*k,char*b,int n){
     deck_t*d=(deck_t*)inst;if(!d||!k||!b||n<2)return 0;
+    if(!strcmp(k,"map_status")){
+        if(d->map_msg[0])return snprintf(b,n,"%s",d->map_msg);
+        return snprintf(b,n,"Bank %c  /  %s",'A'+d->map_view,map_enabled(d,d->map_view)?"tap to edit":"touch only");
+    }
+    if(!strncmp(k,"map_label",9)){
+        int i=atoi(k+9),j=d->map_view;if(i<0||i>=16)return 0;
+        if(!map_enabled(d,j))return snprintf(b,n,"%c%02d    --",'A'+j,i+1);
+        return snprintf(b,n,"%c%02d    %d",'A'+j,i+1,map_bank(d,j)[i]);
+    }
     if(vs_browser_get(d->browser,k,b,n))return (int)strlen(b);
     if(!strcmp(k,"deck_play")||!strcmp(k,"deck_stop")||!strcmp(k,"test_tap")||
        !strcmp(k,"set_cue")||!strncmp(k,"hot_cue",7)||!strncmp(k,"browse_quick",12)||
@@ -1803,6 +1823,7 @@ void vs_snapshot_sources(void *inst, vs_project_snapshot *snap){
 void vs_restore_sources(void *inst, const vs_project_snapshot *snap){
     deck_t*d=(deck_t*)inst;if(!d||!snap)return;
     pthread_mutex_lock(&d->source_mu);
+    map_cancel(d);
     d->active_bank=(int)snap->bank;
     if(d->active_bank)d->bank_number=d->active_bank;
     memcpy(d->sources,snap->paths,sizeof d->sources);

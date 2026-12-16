@@ -53,7 +53,7 @@ int main(int argc,char**argv){
  Effect*(*factory)(Master)=dlsym(lib,"VSTPluginMain");T(factory);
  Effect*(*oldfactory)(Master)=dlsym(before,"VSTPluginMain");T(oldfactory);
  Effect*e=factory(host),*old=oldfactory(host);
- T(e&&old&&old->version==1000&&e->version==1306&&e->id==old->id&&old->parameters==171&&e->parameters==248);
+ T(e&&old&&old->version==1000&&e->version==1307&&e->id==old->id&&old->parameters==171&&e->parameters==289);
  for(int i=0;i<171;i++){
    char a[24]={0},b[24]={0};T(e->dispatch(e,8,i,0,a,0)&&old->dispatch(old,8,i,0,b,0)&&!strcmp(a,b));
    T(e->dispatch(e,26,i,0,NULL,0)==old->dispatch(old,26,i,0,NULL,0));

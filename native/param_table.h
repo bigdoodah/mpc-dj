@@ -1,6 +1,6 @@
 /* Generated from params.json. Do not edit manually. */
 #pragma once
-#define VS_PARAM_COUNT 248
+#define VS_PARAM_COUNT 289
 typedef struct {const char*key; const char*name; float minval,maxval,defval,default_norm; const char* const *choices; int nchoices,is_text,integer,momentary,automatable;} vs_param;
 static const char*const CHOICES_1[]={"Manual", "Baby", "Forward", "Chirp", "Transform", "Flare", "Crab", "Tear"};
 static const char*const CHOICES_2[]={"Off", "On"};
@@ -154,6 +154,30 @@ static const char*const CHOICES_242[]={"Off", "On"};
 static const char*const CHOICES_243[]={"Off", "On"};
 static const char*const CHOICES_244[]={"Off", "On"};
 static const char*const CHOICES_245[]={"Off", "On"};
+static const char*const CHOICES_248[]={"Off", "On"};
+static const char*const CHOICES_249[]={"Off", "On"};
+static const char*const CHOICES_250[]={"Off", "On"};
+static const char*const CHOICES_251[]={"Off", "On"};
+static const char*const CHOICES_252[]={"Off", "On"};
+static const char*const CHOICES_253[]={"Off", "On"};
+static const char*const CHOICES_254[]={"Off", "On"};
+static const char*const CHOICES_255[]={"Off", "On"};
+static const char*const CHOICES_256[]={"Off", "On"};
+static const char*const CHOICES_257[]={"Off", "On"};
+static const char*const CHOICES_258[]={"Off", "On"};
+static const char*const CHOICES_259[]={"Off", "On"};
+static const char*const CHOICES_260[]={"Off", "On"};
+static const char*const CHOICES_261[]={"Off", "On"};
+static const char*const CHOICES_262[]={"Off", "On"};
+static const char*const CHOICES_263[]={"Off", "On"};
+static const char*const CHOICES_264[]={"Off", "On"};
+static const char*const CHOICES_265[]={"Off", "On"};
+static const char*const CHOICES_266[]={"Off", "On"};
+static const char*const CHOICES_267[]={"Off", "On"};
+static const char*const CHOICES_268[]={"Off", "On"};
+static const char*const CHOICES_269[]={"Off", "On"};
+static const char*const CHOICES_270[]={"Off", "On"};
+static const char*const CHOICES_288[]={"Off", "On"};
 static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"slot","Record Slot",1.0f,8.0f,1.0f,0.0f,NULL,0,0,1,0,1},
  {"pattern","Scratch Pattern",0.0f,7.0f,0.0f,0.0f,CHOICES_1,8,0,1,0,1},
@@ -402,5 +426,46 @@ static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"bank_d_off","D MIDI OFF",0.0f,1.0f,0.0f,0.0f,CHOICES_244,2,0,1,1,0},
  {"bank_d_preset","D 108\u2013123",0.0f,1.0f,0.0f,0.0f,CHOICES_245,2,0,1,1,0},
  {"bank_d_status","D MIDI Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
- {"fader_display","Fader Display",0.0f,1.0f,1.0f,1.0f,NULL,0,0,0,0,0}
+ {"fader_display","Fader Display",0.0f,1.0f,1.0f,1.0f,NULL,0,0,0,0,0},
+ {"map_auto","Auto map",0.0f,1.0f,0.0f,0.0f,CHOICES_248,2,0,1,1,0},
+ {"map_save","Save map",0.0f,1.0f,0.0f,0.0f,CHOICES_249,2,0,1,1,0},
+ {"map_cancel","Cancel map",0.0f,1.0f,0.0f,0.0f,CHOICES_250,2,0,1,1,0},
+ {"map_view0","View A",0.0f,1.0f,0.0f,0.0f,CHOICES_251,2,0,1,1,0},
+ {"map_view1","View B",0.0f,1.0f,0.0f,0.0f,CHOICES_252,2,0,1,1,0},
+ {"map_view2","View C",0.0f,1.0f,0.0f,0.0f,CHOICES_253,2,0,1,1,0},
+ {"map_view3","View D",0.0f,1.0f,0.0f,0.0f,CHOICES_254,2,0,1,1,0},
+ {"map_fix0","Assign pad 1",0.0f,1.0f,0.0f,0.0f,CHOICES_255,2,0,1,1,0},
+ {"map_fix1","Assign pad 2",0.0f,1.0f,0.0f,0.0f,CHOICES_256,2,0,1,1,0},
+ {"map_fix2","Assign pad 3",0.0f,1.0f,0.0f,0.0f,CHOICES_257,2,0,1,1,0},
+ {"map_fix3","Assign pad 4",0.0f,1.0f,0.0f,0.0f,CHOICES_258,2,0,1,1,0},
+ {"map_fix4","Assign pad 5",0.0f,1.0f,0.0f,0.0f,CHOICES_259,2,0,1,1,0},
+ {"map_fix5","Assign pad 6",0.0f,1.0f,0.0f,0.0f,CHOICES_260,2,0,1,1,0},
+ {"map_fix6","Assign pad 7",0.0f,1.0f,0.0f,0.0f,CHOICES_261,2,0,1,1,0},
+ {"map_fix7","Assign pad 8",0.0f,1.0f,0.0f,0.0f,CHOICES_262,2,0,1,1,0},
+ {"map_fix8","Assign pad 9",0.0f,1.0f,0.0f,0.0f,CHOICES_263,2,0,1,1,0},
+ {"map_fix9","Assign pad 10",0.0f,1.0f,0.0f,0.0f,CHOICES_264,2,0,1,1,0},
+ {"map_fix10","Assign pad 11",0.0f,1.0f,0.0f,0.0f,CHOICES_265,2,0,1,1,0},
+ {"map_fix11","Assign pad 12",0.0f,1.0f,0.0f,0.0f,CHOICES_266,2,0,1,1,0},
+ {"map_fix12","Assign pad 13",0.0f,1.0f,0.0f,0.0f,CHOICES_267,2,0,1,1,0},
+ {"map_fix13","Assign pad 14",0.0f,1.0f,0.0f,0.0f,CHOICES_268,2,0,1,1,0},
+ {"map_fix14","Assign pad 15",0.0f,1.0f,0.0f,0.0f,CHOICES_269,2,0,1,1,0},
+ {"map_fix15","Assign pad 16",0.0f,1.0f,0.0f,0.0f,CHOICES_270,2,0,1,1,0},
+ {"map_label0","Pad note 1",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label1","Pad note 2",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label2","Pad note 3",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label3","Pad note 4",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label4","Pad note 5",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label5","Pad note 6",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label6","Pad note 7",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label7","Pad note 8",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label8","Pad note 9",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label9","Pad note 10",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label10","Pad note 11",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label11","Pad note 12",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label12","Pad note 13",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label13","Pad note 14",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label14","Pad note 15",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_label15","Pad note 16",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_status","Pad map status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"map_check","Check pads",0.0f,1.0f,0.0f,0.0f,CHOICES_288,2,0,1,1,0}
 };

@@ -72,7 +72,7 @@ static void transport_take(Effect*e){
 int main(int argc,char**argv){
  T(argc==2||argc==3);void*lib=dlopen(argv[1],RTLD_NOW);T(lib);
  Effect*(*factory)(Master)=dlsym(lib,"VSTPluginMain");T(factory);
- Effect*e=factory(host);T(e&&e->parameters==248&&e->version==1306);
+ Effect*e=factory(host);T(e&&e->parameters==289&&e->version==1307);
  Effect*transport=factory(host);T(transport);transport_take(transport);transport->dispatch(transport,1,0,0,NULL,0);
  e->set(e,151,.42f);e->set(e,162,1.f);
  T(contains(e,167,"ARMED"));for(int i=0;i<12;i++)T(pump(e)==0.);

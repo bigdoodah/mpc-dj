@@ -2552,5 +2552,456 @@
     "max": 1,
     "default": 1,
     "automatable": false
+  },
+  {
+    "key": "map_auto",
+    "name": "Auto map",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_save",
+    "name": "Save map",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_cancel",
+    "name": "Cancel map",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_view0",
+    "name": "View A",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_view1",
+    "name": "View B",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_view2",
+    "name": "View C",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_view3",
+    "name": "View D",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix0",
+    "name": "Assign pad 1",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix1",
+    "name": "Assign pad 2",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix2",
+    "name": "Assign pad 3",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix3",
+    "name": "Assign pad 4",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix4",
+    "name": "Assign pad 5",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix5",
+    "name": "Assign pad 6",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix6",
+    "name": "Assign pad 7",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix7",
+    "name": "Assign pad 8",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix8",
+    "name": "Assign pad 9",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix9",
+    "name": "Assign pad 10",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix10",
+    "name": "Assign pad 11",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix11",
+    "name": "Assign pad 12",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix12",
+    "name": "Assign pad 13",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix13",
+    "name": "Assign pad 14",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix14",
+    "name": "Assign pad 15",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_fix15",
+    "name": "Assign pad 16",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_label0",
+    "name": "Pad note 1",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label1",
+    "name": "Pad note 2",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label2",
+    "name": "Pad note 3",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label3",
+    "name": "Pad note 4",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label4",
+    "name": "Pad note 5",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label5",
+    "name": "Pad note 6",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label6",
+    "name": "Pad note 7",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label7",
+    "name": "Pad note 8",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label8",
+    "name": "Pad note 9",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label9",
+    "name": "Pad note 10",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label10",
+    "name": "Pad note 11",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label11",
+    "name": "Pad note 12",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label12",
+    "name": "Pad note 13",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label13",
+    "name": "Pad note 14",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label14",
+    "name": "Pad note 15",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_label15",
+    "name": "Pad note 16",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_status",
+    "name": "Pad map status",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "map_check",
+    "name": "Check pads",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
   }
 ]

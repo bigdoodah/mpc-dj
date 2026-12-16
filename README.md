@@ -1,4 +1,93 @@
-# MPC DJ · v1.3.6 Animated crossfader and 18-frame controls
+# MPC DJ 1.3.7 · ARM64
+
+Use a copy of your project. This build has been tested with a software host and
+a simulated MIDI port. Please verify it on the MPC before using it live.
+
+## Pad Perform setup for Banks A–D
+
+1. Select the MPC DJ track and open **Pad Perform** on the MPC. Set **Type** to **Chromatic**, **Root** to **C**, **Octave** to **0** and **Banks** to **Continuous**. If the Scale field is visible, leave it on Major. Chromatic is the Type setting.
+2. Stop playback. In MPC DJ open **PAD MAP**, tap **AUTO MAP A–D**, then press physical **A01** once. If A01 reads 24, the banks span 24–39, 40–55, 56–71 and 72–87.
+3. Tap **CHECK PADS** and verify D14, D15 and D16. With A01 at 24, they should read 85, 86 and 87. Tap **CANCEL / EXIT CHECK** to resume playing.
+4. Tap **SAVE DEFAULT** for new instances and save your project separately. Existing MIDI clips keep their original notes. Try a project copy before remapping.
+
+## Record the touchscreen
+
+All 55 scratch presets now send MIDI, including repeated taps. Open MPC DJ once, then enable **Track** for **SC1000 Touch MIDI / Scratch Capture** in **Preferences → MIDI/Sync**. Select that input on the armed plugin track, keep channel 16 intact and turn **Monitor** and **Timing Correct** off. Use sequencer **REC** or **OVERDUB**. Automation Write can stay off.
+
+In List Edit, look for **CC118** for screen presets and **CC119** for A13 press and release. Physical pads still record notes. Screen presets work before mapping physical pads.
+
+## Other changes
+
+- Banks A–D are grouped together. Pad Map includes individual edits, duplicate detection and saved defaults.
+- Fader cut-in moved to M7G → Controls. Manual mapping and external controllers are under Pad Map.
+- Install the ARM64 ZIP with its matching skin. Back up VST/samples first. See Install_and_Use.md for installation and rollback.
+
+Verified with a Linux software host and simulated MIDI. Physical MPC validation is pending.
+
+## Install on the Key 37 Gen 2 or Live III
+
+1. Close MPC DJ. Back up the entire old plugin folder, including VST/samples.
+   Move it outside VST2 Plugins and any other scan locations.
+2. Copy the folder named VinylG2 - VST - MPC DJ from portable into VST2 Plugins
+   on your storage device. Copy your previous VST/samples contents, including
+   hidden profiles, into the new VST/samples folder. Use the bundled skin and
+   binary together. Keep just one copy in scan locations.
+3. Rescan or restart. Open MPC DJ and check for PAD MAP. To roll back, restore
+   your previous folder and project backup. Older builds ignore the new CCs.
+
+## Record screen presses first
+
+No pad mapping is required for touchscreen recording. Open MPC DJ, load a sample,
+and choose a cue with sound after it. Open Preferences > MIDI/Sync and enable
+Track for SC1000 Touch MIDI / Scratch Capture. On the armed MPC DJ instrument
+track choose that port as MIDI input, All channels, Monitor Off and Timing
+Correct off. Keep channel 16 intact on playback. Leave Automation Write off.
+
+Start the MPC sequencer with REC + PLAY START or OVERDUB. On screen, tap A01,
+B01 twice, C01, then D16. Allow time for each to play. During D16 hold A13
+briefly and release before stopping the sequencer. Rewind to before the first
+cue. In List Edit, expect CC114 for A01, four CC118 events and two CC119
+events. If you also tap STOP CUTS, expect another CC118. Use the same sample,
+cue positions and plugin tempo for playback. The latest tap restarts the deck.
+The messages trigger routines, so keep them as discrete events without thinning,
+smoothing or drawing ramps. Check both cut edges if playback sounds muted.
+A screen preset appears as MIDI CC data. Physical pad hits remain MIDI notes.
+If hits double, check that the return port is not monitored back into the plugin.
+
+## Assign the physical pads
+
+1. On the MPC DJ track set Pad Perform to Chromatic, root C, octave 0, Banks
+   Continuous. This setting is made on the MPC. Keep the layout unchanged.
+2. Stop playback. Open PAD MAP, tap AUTO MAP A–D and hit physical A01 once.
+   A starting note from 0 to 64 fits. A01 = 24 gives A 24–39, B 40–55,
+   C 56–71 and D 72–87. Active takes and separately learned cuts are protected.
+3. Tap CHECK PADS. Play A01, B01, C01 and D14–D16 and check the displayed
+   assignments. This is a silent mode. Press CANCEL / EXIT CHECK when finished.
+   Auto Map assumes a consecutive range. If two pads actually send the same
+   note, adjust Pad Perform first. Check that physical notes reach this track.
+4. To change one assignment, select its bank on PAD MAP, tap EDIT beside the
+   destination and press a free physical note. If the note is in use, the
+   display names its owner. Use CANCEL to leave learn mode without a change.
+5. SAVE DEFAULT writes all 64 assignments to VST/samples/.mpc-dj-pads-v1 for
+   new instances. Save the project separately for project recall. Existing
+   project maps take precedence. Earlier recorded notes are not transposed.
+6. Use MANUAL under PAD MAP for custom 16-note banks. Select LEARN A, B, C or D
+   and press the 16 pads in order from bottom left to top right. DJ MIDI is
+   for external controllers. Fader cut-in is now under M7G > CONTROLS.
+
+## MIDI reference
+
+Channel 16 CC118 sends a single command per press. Subtract 64 if the value
+is 64 or greater. This alternating offset keeps repeated taps distinct.
+1 stops cuts, 2–5 trigger A09–A12, 6 triggers B01, 7–9 trigger A14–A16,
+10–24 trigger B02–B16, 25–40 trigger C01–C16, 41–56 trigger D01–D16.
+57/58 hold and release Cue, 59 sets Cue, 60 resets pitch, 61–63 change RPM.
+CC119 is A13 down (127) and up (0). The eight Hot Cues, transport and platter
+still use their previous channels and CC numbers. Scratch Capture covers
+performance controls. Import, mapping, TAKE REC and file management stay local.
+The sequencer's record button is separate from the plugin's TAKE REC.
+
+## Deck notes
 
 On M7G, trigger Transform or a Bank D routine with the physical pads. The fader cap follows the programmed cuts and A13. Drag it during a preset to change the open position. Reversed fader mode also reverses the closing direction. A preset without cuts leaves the cap at your chosen position. The display uses a read-only parameter at index 247, separate from the manual fader and recorded MIDI. The host screen may skip very short cuts. Use the complete new skin and plugin together.
 
@@ -16,25 +105,24 @@ The plugin can read local touchscreen events and open an ALSA MIDI output for
 sequencing. It stores bank metadata and user-created exports on device storage.
 The plugin itself does not change firmware or restart the MPC.
 
-v1.3.6 keeps VST2 ID `VnRT`, the original 247 parameter indexes, Scratch
-Capture MIDI, and reads older projects. Save a separate project copy for v1.3.6. DJ MIDI Learn is optional. This is an
+v1.3.7 keeps VST2 ID `VnRT`, the original 248 parameter indexes, Scratch
+Capture MIDI, and reads older projects. Save a separate project copy for v1.3.7. DJ MIDI Learn is optional. This is an
 independently maintained plugin, not an Akai or inMusic product.
 
 ## Banks C and D
 
-On the M7G deck, open the BANK C or BANK D subpage. Load your own sound and
+In BANK A, open the BANK C or BANK D subpage. Load your own sound and
 select a cue in Bank A. Tap a preset to play once from that position. Tap again
 to restart. STOP CUTS returns to manual control. A13 cuts audio while held.
 Lengths use the plugin tempo. A sample with at least 0.3 seconds of sound after
 the cue gives the full motion room to play.
 
 Both new banks start in TOUCH ONLY to leave your working A and B setup intact.
-For physical pads, choose LEARN C and press C01 through C16 in order. Repeat with
+For physical pads, open PAD MAP > MANUAL, choose LEARN C and press C01 through C16 in order. Repeat with
 LEARN D and D01 through D16. Save a project copy. Each pad needs a unique note.
 If a note is in use, the prompt stays on that pad. CANCEL keeps the previous map.
 MIDI OFF clears that bank's physical map and leaves the screen pads available.
-The optional C MAJOR and 108–123 buttons load fixed maps. Use Learn unless your
-pad notes match. Mapped pads take precedence over overlapping keyboard sample
+Use PAD MAP for automatic assignment. Mapped pads take precedence over overlapping keyboard sample
 shortcuts and may move the alternate hot cue notes shown on the deck. A recorded
 take on an overlapping MIDI note has priority. If the MPC does not send 16 distinct
 notes in a bank, use the screen pads or adjust the pad note range before learning.
@@ -60,7 +148,7 @@ Check older projects on a copy before saving. Keep the working 1.2.1 folder back
 | 16 | Stab Finish | 2 | Grand Finale | 8 |
 
 ## Bank B
-Select a cue in Bank A, then switch to physical Bank B or the BANK B subpage of PATS.
+Select a cue in Bank A, then switch to physical Bank B or the BANK B subpage of BANK A.
 B01–B13 last one beat at the plugin tempo. B14–B16 last two. Tap again to restart.
 The lower row starts at B01. The upper row ends at B16.
 
@@ -79,7 +167,7 @@ The default assumes C-major Notes continues from A16 to MIDI notes
 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77.
 These take priority over older keyboard shortcuts, including cue notes 60 and 62.
 Check existing MIDI clips before saving. For another layout, learn Bank A first,
-then choose LEARN B and press B01 through B16 in order. Use different notes
+then choose PAD MAP > MANUAL > LEARN B and press B01 through B16 in order. Use different notes
 for each bank. A duplicate keeps the same step active. CANCEL keeps the old map.
 Save the project to retain the mapping. RESET B restores the C-major assumption.
 
@@ -222,8 +310,8 @@ take data.
 ## Streamlined controls
 
 The **TEST** and **WAVE** pages are removed. Use **M7G** to scratch and
-**IMPORT** to load samples. Cues and Scratch Takes are unchanged. **AUDIO**
-remains its own tab for crossfader cut-in. Legacy MIDI and host
+**IMPORT** to load samples. Cues and Scratch Takes are unchanged. **M7G > CONTROLS**
+is the page for crossfader cut-in. Legacy MIDI and host
 parameter IDs remain available for existing projects.
 
 The VST only opens the local touchscreen read-only and never grabs or injects
@@ -289,7 +377,7 @@ include either add-in, their overlay, remote server, or input injection.
   Hold A13 to cut and release to resume. A14–A16 play Crab, Tear and Stab.
   Holding does not loop and lifting early does not cut off the scratch.
   Press again to restart immediately. CC20 triggers once on each rising
-  edge. Learn CUT on a spare MIDI note. Use **PATS > LEARN** if Live III or your chosen
+  edge. Learn CUT on a spare MIDI note. Use **PAD MAP > MANUAL** if Live III or your chosen
   Pad Perform layout sends different notes.
 - The eight **CUE** pads trigger on touch or MIDI Note On. Press **ARM** and
   then a cue pad to store the current position. The default MIDI notes are

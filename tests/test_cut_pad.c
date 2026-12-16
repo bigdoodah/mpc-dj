@@ -20,30 +20,30 @@ static long long magnitude(const mpc_engine_t*e,void*d,int blocks){
 int main(int argc,char**argv){
  T(argc==2);const mpc_engine_t*e=mpc_engine();void*d=e->create(argv[1]);T(d);
  T(matches(e,d,"cut_pad","Off"));
- /* Physical A14 is Note 49 before MIDI Learn; no scratch cancellation. */
- event(e,d,0x90,24,100);T(matches(e,d,"pattern_ext","Baby"));
+ /* Physical A13 is Note 45 before MIDI Learn; no scratch cancellation. */
+ event(e,d,0x90,38,100);T(matches(e,d,"pattern_ext","Baby"));
  long long normal=magnitude(e,d,24);T(normal>5000);
- event(e,d,0x90,47,100);T(matches(e,d,"cut_pad","On"));
+ event(e,d,0x90,45,100);T(matches(e,d,"cut_pad","On"));
  T(matches(e,d,"pattern_ext","Baby"));
  T(magnitude(e,d,24)==0);
- event(e,d,0x80,47,0);T(matches(e,d,"cut_pad","Off"));
+ event(e,d,0x80,45,0);T(matches(e,d,"cut_pad","Off"));
  T(matches(e,d,"pattern_ext","Baby"));T(magnitude(e,d,24)>5000);
- event(e,d,0x90,24,0);T(matches(e,d,"pattern_ext","Baby"));
+ event(e,d,0x90,38,0);T(matches(e,d,"pattern_ext","Baby"));
  e->set_param(d,"pattern_tap0","On");
  /* Cut does not touch the crossfader value, even when its value is changed. */
  e->set_param(d,"fader","83");T(matches(e,d,"fader","83.0"));
- event(e,d,0x90,47,100);T(magnitude(e,d,8)==0);
- event(e,d,0x90,47,0);T(matches(e,d,"cut_pad","Off"));
+ event(e,d,0x90,45,100);T(magnitude(e,d,8)==0);
+ event(e,d,0x90,45,0);T(matches(e,d,"cut_pad","Off"));
  T(matches(e,d,"fader","83.0"));
  e->set_param(d,"deck_play","On");T(magnitude(e,d,20)>5000);
- /* CC22 is another gate; touchscreen A14 uses a tap-toggle bool. */
+ /* CC22 is another gate; touchscreen A13 uses a held gate. */
  event(e,d,0xb0,22,127);T(matches(e,d,"cut_pad","On"));
  event(e,d,0xb0,22,0);T(matches(e,d,"cut_pad","Off"));
  e->set_param(d,"cut_pad","On");T(matches(e,d,"cut_pad","On"));
  e->set_param(d,"cut_pad","Off");T(matches(e,d,"cut_pad","Off"));
  /* Held CUT is transient, not a saved-project state. */
- event(e,d,0x90,47,100);vs_project_snapshot snap={0};snap.version=VS_SNAPSHOT_VERSION;
+ event(e,d,0x90,45,100);vs_project_snapshot snap={0};snap.version=VS_SNAPSHOT_VERSION;
  vs_snapshot_sources(d,&snap);vs_restore_sources(d,&snap);T(matches(e,d,"cut_pad","Off"));
- e->destroy(d);puts("PASS: A14 CUT mutes audio, releases to same fader position, preserves the playing one-shot, CC22, VST parameter, and clears on restore");
+ e->destroy(d);puts("PASS: A13 CUT mutes audio, releases to same fader position, preserves the playing one-shot, CC22, VST parameter, and clears on restore");
  return 0;
 }

@@ -6,6 +6,7 @@
 #define _GNU_SOURCE 1
 #endif
 #include <stdint.h>
+#include <unistd.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,7 +34,7 @@ enum {
     DJP_PROFILE=171,DJP_TARGET,DJP_LEARN,DJP_CLEAR,DJP_SAVE,DJP_CANCEL,
     DJP_MODE,DJP_SENSITIVITY,DJP_INVERT,DJP_STATUS,DJP_BINDING
 };
-_Static_assert(DJP_BINDING+67==VS_PARAM_COUNT,"DJ parameter indexes changed");
+_Static_assert(DJP_BINDING==181 && VS_PARAM_COUNT==289,"DJ parameter indexes changed");
 
 #define VS_RAW_NAME "MPC DJ"
 void vs_raw_platter(void*,int,double,double,double);
@@ -65,6 +66,7 @@ typedef struct {
     AEffect *fx;
     VSRawReader raw;
     VSMidiOut midi_out;
+    int tap_phase,screen_cut,screen_hold;
     float midi_lane[VS_AUTO_COUNT];
     unsigned midi_high[3],midi_start_parts;
     int midi_held;
@@ -285,6 +287,7 @@ static void apply_control_locked(vs_instance*s,int i,float v,char *b,double stam
     }
     const int cue_index=(i>=85&&i<=88)?i-85:(i>=182&&i<=185)?i-182+4:-1;
     const int armed_cue=cue_index>=0&&v>.5f&&engine_value_locked(s,84)>.5f;
+    int rpm_changed=i==3&&fabsf(v-engine_value_locked(s,3))>.001f;
     s->api->set_param(s->deck,p->key,b);
     int cc=-1;
     if(v>.5f){
@@ -294,6 +297,24 @@ static void apply_control_locked(vs_instance*s,int i,float v,char *b,double stam
         if(cue_index>=0)cc=cue_index<4?VS_CC_HOT1+cue_index:VS_CC_HOT5+cue_index-4;
     }
     if(cc>=0)capture_command(s,cc,armed_cue);
+    /* One command per tap, even in touch-only banks. Alternate bit 6
+       so repeated hits remain distinct for MIDI recorders. */
+    int command=(pat_tap>=0&&v>.5f)?pat_tap+1:0;
+    if(i==83&&s->screen_hold!=(v>.5f)){
+        s->screen_hold=v>.5f;command=s->screen_hold?57:58;
+    }
+    if(i==82&&v>.5f)command=59;
+    if(i==30&&v>.5f)command=60;
+    if(rpm_changed)command=61+(int)lrintf(v*2.f);
+    if(command){
+        uint8_t msg[]={118,(uint8_t)(command+s->tap_phase)};
+        if(vs_midi_out(&s->midi_out,msg,1))s->tap_phase^=64;
+    }
+    if(i==139&&s->screen_cut!=(v>.5f)){
+        s->screen_cut=v>.5f;
+        uint8_t msg[]={119,s->screen_cut?127:0};
+        vs_midi_out(&s->midi_out,msg,1);
+    }
     if(i==37&&v>.5f)dj_abort(s);
     if(pat_tap>=0 && v>.5f && pat_tap<=7){
         float newpat=engine_value_locked(s,1);
@@ -524,6 +545,19 @@ static void replay_transport(vs_instance*s,int play){
 static int receive_motion(vs_instance*s,const unsigned char*m){
     const unsigned cc=m[1],v=m[2]&127u;
     if(m[0]!=0xbf)return 0;
+    if(cc==118){
+        unsigned code=v&63u;
+        if(code>=61)s->api->set_param(s->deck,"rpm",VS_PARAMS[3].choices[code-61]);
+        else if(code==60)s->api->set_param(s->deck,"pitch_reset","On");
+        else if(code==59)s->api->set_param(s->deck,"set_cue","On");
+        else if(code>=57)s->api->set_param(s->deck,"hold_cue",code==57?"On":"Off");
+        else if(code>=1){
+            int id=code<=8?73+code:code<=14?102+code:code<=24?175+code:180+code;
+            s->api->set_param(s->deck,VS_PARAMS[id].key,"On");
+        }
+        return 1;
+    }
+    if(cc==119){s->api->set_param(s->deck,"cut_pad",v>=64?"On":"Off");return 1;}
     if(cc>=VS_CC_HOT5&&cc<=VS_CC_HOT8){
         if(v>=64){static const char*const extra[]={"hot_cue5","hot_cue6","hot_cue7","hot_cue8"};
             s->api->set_param(s->deck,"hot_store",v==126?"On":"Off");
@@ -775,7 +809,24 @@ static void process(AEffect *fx,float **in,float **out,int32_t n){render(fx,in,o
  * platter publishing. Get a consistent snapshot, then release the lock
  * before calling the host. */
 /* File IO runs after releasing the render mutex. */
+extern int vs_map_pending(void*,char*,unsigned char*);
+extern void vs_map_result(void*,int);
 static void dj_flush(vs_instance*s){
+    char path[4096];unsigned char notes[64];
+    pthread_mutex_lock(&s->lock);
+    int write_map=vs_map_pending(s->deck,path,notes);
+    pthread_mutex_unlock(&s->lock);
+    if(write_map){
+        int ok=0;
+        char tmp[4120];snprintf(tmp,sizeof tmp,"%s.XXXXXX",path);
+        int fd=*path?mkstemp(tmp):-1;
+        if(fd>=0){
+            int full=write(fd,notes,64)==64;
+            ok=close(fd)==0&&full&&rename(tmp,path)==0;
+            if(!ok)unlink(tmp);
+        }
+        pthread_mutex_lock(&s->lock);vs_map_result(s->deck,ok);pthread_mutex_unlock(&s->lock);
+    }
     for(int slot=0;slot<DJ_PROFILES;slot++){
         unsigned bit=1u<<slot;DJMap profile;
         pthread_mutex_lock(&s->lock);
@@ -1124,7 +1175,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
     case 45: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
     case 47: if(ptr){snprintf((char*)ptr,64,"VinylG2");return 1;}return 0;
     case 48: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
-    case 49: return 1306;
+    case 49: return 1307;
     case 51: /* effCanDo */
         if(ptr){const char *q=(const char*)ptr;
             if(!strcmp(q,"receiveVstEvents")||!strcmp(q,"receiveVstMidiEvent"))return 1;
@@ -1190,7 +1241,7 @@ __attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallbac
     fx->flags=(1<<4)|(1<<5)|(1<<8); /* replacing, program chunks, instrument */
     fx->uniqueID=('V'<<24)|('n'<<16)|('R'<<8)|'T';
     s->cap_frame=-1;s->spin_frame=-1;
-    fx->version=1306;fx->object=s;fx->user=(void*)master;
+    fx->version=1307;fx->object=s;fx->user=(void*)master;
     for(int i=0;i<VS_PARAM_COUNT;i++)s->values[i]=VS_PARAMS[i].default_norm;
     for(int i=0;i<VS_AUTO_COUNT;i++)s->auto_lane[i]=s->midi_lane[i]=VS_PARAMS[VS_AUTO_FIRST+i].default_norm;
     s->sample_rate=44100;s->block_size=128;
