@@ -1,7 +1,12 @@
-# MPC DJ 1.3.7 · ARM64
+# MPC DJ 1.3.9 · ARM64
 
-Use a copy of your project. This build has been tested with a software host and
-a simulated MIDI port. Please verify it on the MPC before using it live.
+## Platter and crossfader reliability
+
+- Faster live controls use a 16-audio-frame interval. Manual fader animation is limited to 60 updates per second. Cut transitions still update immediately.
+- Under heavy MIDI traffic, the plugin prioritizes platter lifts and cut releases. Scratch Capture reserves space for both releases, including the final flick and fader data. Extreme overload can still drop intermediate messages.
+- If a grab or cut gets stuck, release A13 and tap **STOP** inside MPC DJ. Start the deck again. Existing recordings with a missing lift may need a fresh pass or an edit restoring CC108 to zero.
+
+Back up **VST/samples** and install the complete **MPC-DJ-1.3.9-mpc-aarch64.zip** with its matching skin. Test on a project copy.
 
 ## Pad Perform setup for Banks A–D
 
@@ -16,13 +21,9 @@ All 55 scratch presets now send MIDI, including repeated taps. Open MPC DJ once,
 
 In List Edit, look for **CC118** for screen presets and **CC119** for A13 press and release. Physical pads still record notes. Screen presets work before mapping physical pads.
 
-## Other changes
+## Verification
 
-- Banks A–D are grouped together. Pad Map includes individual edits, duplicate detection and saved defaults.
-- Fader cut-in moved to M7G → Controls. Manual mapping and external controllers are under Pad Map.
-- Install the ARM64 ZIP with its matching skin. Back up VST/samples first. See Install_and_Use.md for installation and rollback.
-
-Verified with a Linux software host and simulated MIDI. Physical MPC validation is pending.
+The software tests covered 10,000 simulated grabs across 44.1 and 48 kHz and 2,000 full MIDI output queues with both release orders. No stuck releases or fully silent strokes occurred in the revised grab test. Physical MPC testing is still pending.
 
 ## Install on the Key 37 Gen 2 or Live III
 
@@ -93,7 +94,7 @@ On M7G, trigger Transform or a Bank D routine with the physical pads. The fader 
 
 The 64 touchscreen pads now measure 294 × 90. Main deck cue targets measure 105 × 42, and the transport buttons sit below the platter. Scratch Capture sends deck PLAY and STOP on channel 16 as CC 109 values 126 and 1. The plugin also reports a Motor automation edit. For a first test, use sequencer REC with automation write off. Record PLAY, STOP, PLAY, STOP without touching the platter. Rewind and check CC 109 in List Edit.
 
-MPC DJ checks for live controls every 18 frames or sooner while rendering and recovers early motion after the host confirms a platter touch. Live platter and crossfader ramps are 18 frames. At 48 kHz each interval is 0.375 ms. The host buffer and physical touchscreen add their own delays.
+MPC DJ checks for live controls every 16 frames or sooner while rendering and recovers early motion after the host confirms a platter touch. Live platter and crossfader ramps are 16 frames. At 48 kHz each interval is 0.333 ms. The host buffer and physical touchscreen add their own delays.
 
 A touchscreen scratch instrument for standalone 64-bit MPCs, with a
 velocity-controlled platter, a performance crossfader, eight Hot Cues, and
@@ -105,8 +106,8 @@ The plugin can read local touchscreen events and open an ALSA MIDI output for
 sequencing. It stores bank metadata and user-created exports on device storage.
 The plugin itself does not change firmware or restart the MPC.
 
-v1.3.7 keeps VST2 ID `VnRT`, the original 248 parameter indexes, Scratch
-Capture MIDI, and reads older projects. Save a separate project copy for v1.3.7. DJ MIDI Learn is optional. This is an
+v1.3.9 keeps VST2 ID `VnRT`, the original 248 parameter indexes, Scratch
+Capture MIDI, and reads older projects. Save a separate project copy for v1.3.9. DJ MIDI Learn is optional. This is an
 independently maintained plugin, not an Akai or inMusic product.
 
 ## Banks C and D

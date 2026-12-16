@@ -97,7 +97,7 @@ for m in maps:
 im=Image.open(D/'patterns_panel.png');d=ImageDraw.Draw(im)
 d.rectangle((665,545,1260,608),fill='#141b20');title(740,555,'PAD MAP    /    AUTO MAP A–D',17);im.save(D/'patterns_panel.png')
 im=Image.open(D/'deck_panel.png');d=ImageDraw.Draw(im)
-d.rectangle((1038,35,1236,89),fill='#1c2327');title(1062,42,'MPC DJ 1.3.7',18);im.save(D/'deck_panel.png')
+d.rectangle((1038,35,1236,89),fill='#1c2327');title(1062,42,'MPC DJ 1.3.9',18);im.save(D/'deck_panel.png')
 page['tabs']=new;q['Screen Mode Q-Links']['map']=maps
 for j,p in enumerate(params[248:],248):
  if 'options' in p:page['replacementStrings'].append(dict(key='Parameter '+str(j),value=p['options']))

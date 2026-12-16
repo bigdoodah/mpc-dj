@@ -357,10 +357,13 @@ static inline void align_record(deck_t *d){
 }
 float vs_record_phase(const void *deck){const deck_t*d=deck;return (float)(d->takes.play>=0?vs_turn_wrap(d->takes.position*BASE_RPS/SR):d->visual_phase);}
 /* Pure readout. Never send preset edges to the real control or capture port. */
+int vs_fader_gated(const void*deck){
+    const deck_t*d=deck;
+    return (d->pattern&&!d->hold_cue&&d->preset_cut)||d->cut_pad||d->a13_down;
+}
 float vs_fader_display(const void *deck){
     const deck_t*d=deck;
-    int closed=(d->pattern&&!d->hold_cue&&d->preset_cut)||d->cut_pad||d->a13_down;
-    return closed?(d->hamster?1.f:0.f):d->crossfade;
+    return vs_fader_gated(deck)?(d->hamster?1.f:0.f):d->crossfade;
 }
 static void trigger_pattern(deck_t *d,int pattern){
     d->preset_cut=0;
@@ -772,6 +775,20 @@ static void platter_move(deck_t *d,float angle);
 /* MIDI performance mapping. CCs represent continuous gestures, not just
  * presets: an MPC instrument track can record/replay them. The bridge also
  * respects each VstMidiEvent's deltaFrames within its audio block. */
+/* A release must still get through a saturated host MIDI queue. */
+int vs_cut_release(void*inst,const unsigned char*m){
+    deck_t*d=inst;
+    int kind=m[0]&0xf0;
+    if(kind==0xb0)return (m[1]==22&&m[2]<64)||
+        (m[0]==0xbf&&m[1]==119&&m[2]<64)||
+        m[1]==120||m[1]==123;
+    if(kind!=0x80&&(kind!=0x90||m[2]!=0))return 0;
+    return m[1]==d->bank_a_note[12]||(d->cut_note_custom&&m[1]==d->cut_note);
+}
+static void clear_cuts(deck_t*d){
+    d->a13_down=d->cut_pad=0;
+    d->midi_cut_revision++;
+}
 static void midi(void *inst,const uint8_t *m,int len){
     deck_t*d=(deck_t*)inst;if(!d||len<3)return;
     const unsigned kind=m[0]&0xf0;
@@ -798,6 +815,7 @@ static void midi(void *inst,const uint8_t *m,int len){
                 break;
             }
             case 21: d->midi_pattern_selected=1+(m[2]*13)/128;break; /* 1..13 */
+            case 120: case 123: clear_cuts(d);break;
             case 22: d->cut_pad=m[2]>=64;break; /* optional MIDI CC cut gate */
             case 23: platter_move(d,(float)m[2]/128.f);break; /* full circle, wraps back to 0 */
             case 24: seek_sample(d,t);break; /* absolute sample head, not velocity */
@@ -1267,6 +1285,7 @@ static void set_param(void*inst,const char*k,const char*v){
         return;
     }
     if(!strcmp(k,"deck_stop")) {if(!strcmp(v,"On")||!strcmp(v,"1")){
+        clear_cuts(d);
         d->motor=0;trigger_pattern(d,0);
         d->takes.play=-1;
         clear_grip(d);d->touch=0;}return;}

@@ -87,7 +87,7 @@ typedef struct {
     int auto_writing,auto_tail;
     int sample_rate;
     int block_size;
-    vs_midi_event events[256];
+    vs_midi_event events[512];
     int event_count;
     int refresh_pending;
     int refresh_frames;
@@ -100,7 +100,7 @@ typedef struct {
     _Atomic unsigned char pending_reset[VS_PARAM_COUNT];
     _Atomic int pending_motor; /* -1 = no update, 0/1 = motor state */
     _Atomic int pending_pattern; /* -1 = no change, otherwise legacy 0..7 */
-    int cap_frame;
+    int cap_frame,cap_elapsed,cap_gated;
     int spin_frame, spin_elapsed; /* throttle display callbacks in audio-frame time */
     _Atomic int expected_pattern_echo[2]; /* 1, 97: host may echo our UI indicator */
     _Atomic uint64_t expected_pattern_echo_until[2];
@@ -137,6 +137,8 @@ static void get_string_locked(vs_instance *s,const char*k,char*out,size_t n){
     out[0]=0;
     if(!s->api->get_param(s->deck,k,out,(int)n))out[0]=0;
 }
+extern int vs_cut_release(void*,const unsigned char*);
+extern int vs_fader_gated(const void*);
 extern float vs_fader_display(const void*);
 extern float vs_record_phase(const void *deck);
 /* Address exact filmstrip frames regardless of host frame rounding. */
@@ -315,7 +317,11 @@ static void apply_control_locked(vs_instance*s,int i,float v,char *b,double stam
         uint8_t msg[]={119,s->screen_cut?127:0};
         vs_midi_out(&s->midi_out,msg,1);
     }
-    if(i==37&&v>.5f)dj_abort(s);
+    if(i==37&&v>.5f){
+        dj_abort(s);
+        s->screen_cut=0;
+        s->cap_frame=-1;
+    }
     if(pat_tap>=0 && v>.5f && pat_tap<=7){
         float newpat=engine_value_locked(s,1);
         atomic_store_explicit(&s->pending_pattern,(int)lrintf(newpat*7.f),memory_order_release);
@@ -537,10 +543,13 @@ static void send_motion(vs_instance*s,const VSAutoOut*out){
     (void)vs_midi_out(&s->midi_out,data,n/2);
 }
 /* Do not feed sequencer playback back into the recording port. */
+static int priority_release(vs_instance*s,const unsigned char*m){
+    return (m[0]==0xbf&&m[1]==VS_CC_GRAB&&m[2]<64)||vs_cut_release(s->deck,m);
+}
 static void replay_transport(vs_instance*s,int play){
     s->midi_lane[VS_AUTO_MOTOR]=play?1.f:0.f;
     s->api->set_param(s->deck,play?"deck_play":"deck_stop","On");
-    if(!play){s->midi_held=0;s->midi_start_parts=0;dj_abort(s);}
+    if(!play){s->screen_cut=0;s->cap_frame=-1;s->midi_held=0;s->midi_start_parts=0;dj_abort(s);}
 }
 static int receive_motion(vs_instance*s,const unsigned char*m){
     const unsigned cc=m[1],v=m[2]&127u;
@@ -654,6 +663,7 @@ static int receive_dj(vs_instance*s,const unsigned char*m,uint64_t frame){
         const int k=action-DJ_PLAY;
         int armed=((action>=DJ_CUE1&&action<=DJ_CUE4)||(action>=DJ_CUE5&&action<=DJ_CUE8))&&engine_value_locked(s,84)>.5f;
         if(action==DJ_STOP){
+            s->screen_cut=0;s->cap_frame=-1;
             /* Must keep the Stop binding pressed until a real release. */
             vs_dj_release(s->deck,0);s->dj_touch=0;s->dj_deadline=0;
             map->b[DJ_JOG].previous=-1;
@@ -715,7 +725,7 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
     s->event_count=kept;
     /* Send infrequent host redraw requests after control changes so value
      * labels and asynchronous browser status have a chance to update. */
-    s->refresh_frames+=frames;
+    if(s->refresh_frames<11025)s->refresh_frames+=frames;
     int ask=0;
     if(s->refresh_pending && s->refresh_frames>=11025){
         s->refresh_frames=0;
@@ -727,8 +737,17 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
      * on the same callback path as working MPC button acknowledgements,
      * not from a thread that the host may ignore. No call under our lock. */
     const int cap=(int)lrintf(100.f*clamp01(vs_fader_display(s->deck)));
-    const int cap_changed=cap!=s->cap_frame;
-    s->cap_frame=cap;
+    /* Coalesce intermediate cap positions only. The audio gain and
+       incoming controls are still processed at the live slice rate.
+       A change of gate is shown immediately, including A13 release. */
+    const int interval=((s->sample_rate>0?s->sample_rate:44100)+59)/60;
+    s->cap_elapsed=frames>=interval-s->cap_elapsed?interval:s->cap_elapsed+frames;
+    const int gated=vs_fader_gated(s->deck);
+    const int edge=gated!=s->cap_gated;
+    s->cap_gated=gated;
+    const int cap_changed=cap!=s->cap_frame&&
+        (s->cap_frame<0||edge||s->cap_elapsed>=interval);
+    if(cap_changed){s->cap_frame=cap;s->cap_elapsed=0;}
     const int frame=phase_frame(vs_record_phase(s->deck));
     const int pace=s->sample_rate>0?s->sample_rate:44100;
     const int elapsed=s->spin_elapsed;
@@ -1154,14 +1173,33 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
         if(s && ptr){
             const unsigned char *evs=(const unsigned char*)ptr;
             int count=*(const int32_t*)evs;
-            if(count<0||count>256)return 0;
+            if(count<0||count>65536)return 0;
             const unsigned char *const*events=(const unsigned char*const*)(evs+16);
             pthread_mutex_lock(&s->lock);
             for(int n=0;n<count;n++){
                 const unsigned char *e=events[n];if(!e||*(const int32_t*)e!=1)continue;
                 int32_t bytes=*(const int32_t*)(e+4);
-                if(bytes<27||s->event_count>=256)continue;
+                if(bytes<27)continue;
                 int delta=*(const int32_t*)(e+8);if(delta<0)delta=0;
+                const unsigned char *m=e+24;
+                /* The last consecutive CC110 at one offset is the audible
+                   value. Never combine a movement across a trigger. */
+                int last=s->event_count-1;
+                if(last>=0&&m[0]==0xbf&&m[1]==VS_CC_FADER&&
+                   s->events[last].offset==delta&&
+                   !memcmp(s->events[last].data,m,2)){
+                    s->events[last].data[2]=m[2];continue;
+                }
+                if(s->event_count==512){
+                    if(!priority_release(s,m))continue;
+                    /* Preserve releases even when every normal slot was used.
+                       Evict one non-release, keeping all remaining offsets. */
+                    int j=511;
+                    while(j>=0&&priority_release(s,s->events[j].data))j--;
+                    if(j<0)j=511;
+                    memmove(&s->events[j],&s->events[j+1],(size_t)(511-j)*sizeof(s->events[0]));
+                    s->event_count--;
+                }
                 int k=s->event_count++;
                 while(k>0&&s->events[k-1].offset>delta){s->events[k]=s->events[k-1];k--;}
                 s->events[k].offset=delta;
@@ -1175,7 +1213,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
     case 45: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
     case 47: if(ptr){snprintf((char*)ptr,64,"VinylG2");return 1;}return 0;
     case 48: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
-    case 49: return 1307;
+    case 49: return 1309;
     case 51: /* effCanDo */
         if(ptr){const char *q=(const char*)ptr;
             if(!strcmp(q,"receiveVstEvents")||!strcmp(q,"receiveVstMidiEvent"))return 1;
@@ -1241,7 +1279,7 @@ __attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallbac
     fx->flags=(1<<4)|(1<<5)|(1<<8); /* replacing, program chunks, instrument */
     fx->uniqueID=('V'<<24)|('n'<<16)|('R'<<8)|'T';
     s->cap_frame=-1;s->spin_frame=-1;
-    fx->version=1307;fx->object=s;fx->user=(void*)master;
+    fx->version=1309;fx->object=s;fx->user=(void*)master;
     for(int i=0;i<VS_PARAM_COUNT;i++)s->values[i]=VS_PARAMS[i].default_norm;
     for(int i=0;i<VS_AUTO_COUNT;i++)s->auto_lane[i]=s->midi_lane[i]=VS_PARAMS[VS_AUTO_FIRST+i].default_norm;
     s->sample_rate=44100;s->block_size=128;

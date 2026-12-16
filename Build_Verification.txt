@@ -1,7 +1,11 @@
-MPC DJ 1.3.7 build for ARM64. Based on bigdoodah/mpc-dj v1.3.6.
-Zig 0.15.2, aarch64-linux-gnu.2.17, VST ID VnRT. Existing indexes 0–247 preserved.
-Test command in source: bash tests/run_137.sh
-Linux host and MIDI simulation only. No physical MPC validation.
+MPC DJ 1.3.9 ARM64 release. Zig 0.15.2, aarch64-linux-gnu.2.17.
+Software host, synthetic three-second stereo fixtures and simulated MIDI.
+No MPC hardware, physical audio driver or touchscreen latency measurement.
+bash tests/run_139.sh
+The platter test checks for fully silent strokes and compares engine phase
+with sample displacement while away from clip edges. It does not measure
+the timing of the physical screen. Address and undefined behavior checks
+passed with leak detection disabled because ptrace prevented LeakSanitizer.
 PASS 31 routed CCs: seven buttons, both scratch directions, sample anchor, cuts, and release
 PASS 55 presets, stop cuts, retrigger, cut edges, 8 cues, 64 pad map, check/edit, collision, overflow, default reload and no physical echo
 PASS 32 C/D pads, duration, audio, A13 CUT, note conflicts, cancellation and recall
@@ -13,4 +17,38 @@ PASS: 289-param VST2, project chunk save/restore/checksum, delta-frame MIDI repl
 PASS: Hand-speed-driven and PCM-synced audio-callback platter updates, initial notifications=1, waveform bins=24, redraws=3
 PASS: momentary buttons notify host; motor state follows PLAY/STOP; scratch controls avoid redraw storms.
 Tracked 55 presets, 52 with cuts, 1299 display updates
-PASS reversed cut, manual takeover, no echo writes, silence after 18 frames
+PASS reversed cut, manual takeover, no echo writes, silence after 16 frames
+Display notifications in 10s: 577
+After burst: manual 1.00, shown 1.00, energy 7.069
+PASS MIDI pressure, physical and touchscreen cut releases, STOP, all notes off, output reserve
+PASS 18 buffer sizes, at most 16 frames per slice, raw and button delivery, one reset, intact guard samples
+44100 Hz 5000 grabs: 0 silent strokes, 0 stuck releases, worst phase error 0.00000162 turns
+48000 Hz 5000 grabs: 0 silent strokes, 0 stuck releases, worst phase error 0.00000163 turns
+MIDI grip after overloaded release: 0
+Capture lift delivered with 510 queued CCs: 1
+PASS 2000 full output queues, both release orders
+raw_touch
+raw reverse, 35 ms samples, speed -0.79366, coast 0.0251 turns
+raw reverse, 9 ms samples, speed -2.79251, coast 0.0884 turns
+raw forward, 35 ms samples, speed +0.79366, coast 0.0251 turns
+raw forward, 9 ms samples, speed +2.79251, coast 0.0884 turns
+raw reverse, 9 ms samples, speed -2.78631, coast 0.0852 turns
+PASS held PCM and graphics share signed velocity, with no positional repayment
+PASS PLAY continuity on weak lifts, missing evdev UP fallback, and true reverse coast
+PASS physical clockwise/counterclockwise, inverted host Y, nudge/impulse rejection and no motor wind-up
+PASS raw evdev frames, ownership, fallback, held brake, signed device-time flick, and motor friction
+sc1000_core
+PASS SC1000 Lab voice parity, motor + held push/pull. Peak 1.0430813e-07, normalized RMS 4.1881193e-07
+PASS radial grasp, stationary hold, direction and seam, spindle handling, timeout, callback partition invariance at 48 kHz.
+sc1000_release
+Explicit lift: grip cleared in 1 ms, quarter motor speed in 1 ms, one platter frame in 29 ms
+No finger-up from firmware: grip cleared in 81 ms, quarter motor speed in 81 ms, one platter frame in 109 ms
+PASS smooth reverse lift, deliberate GRAB hold, stopped deck stays stopped, and pad-to-motor recovery
+sc1000_momentum
+10 ms stroke +0.0022 turns: release +0.39x, first 72 ms +0.015 turns
+10 ms stroke +0.0120 turns: release +2.15x, first 72 ms +0.082 turns
+10 ms stroke -0.0022 turns: release -0.39x, first 72 ms -0.015 turns
+10 ms stroke -0.0120 turns: release -2.15x, first 72 ms -0.082 turns
+PASS bidirectional flick intensity, brake, motor recovery, stationary lift, regrab, stale fallback
+wave_platter
+PASS: actual sample waveform bins, waveform scrub input, XY platter, PLAY spin, STOP coast and brake

@@ -14,7 +14,12 @@ static double pump(AEffect*f,int n){
     f->processReplacing(f,NULL,channels,n);
     double energy=0;
     for(int i=0;i<n;i++)energy+=fabs(l[i])+fabs(r[i]);
-    assert(fabsf(f->getParameter(f,247)-cap)<.0051f);
+    /* Host notifications may trail the audio for one display interval.
+       Gate transitions are still checked synchronously below. */
+    static int lag;
+    if(fabsf(f->getParameter(f,247)-cap)>=.0051f){
+        lag+=n;assert(lag<735);
+    }else lag=0;
     return energy;
 }
 int main(void){
@@ -44,9 +49,11 @@ int main(void){
     f->setParameter(f,7,.32f);f->setParameter(f,139,0);pump(f,128);assert(fabsf(cap-.32f)<.001f);
     f->setParameter(f,9,0);f->setParameter(f,7,1);f->setParameter(f,36,1);
     for(int i=0;i<50;i++)pump(f,128);
-    assert(pump(f,19)>0.);
-    f->setParameter(f,7,0);pump(f,18);assert(pump(f,64)==0.);
-    f->setParameter(f,7,1);assert(pump(f,18)>0.);
+    assert(pump(f,19)>0.);assert(cap>.99f);
+    f->setParameter(f,7,0);pump(f,16);assert(pump(f,64)==0.);
+    f->setParameter(f,7,1);assert(pump(f,16)>0.);
+    for(int i=0;i<8;i++)pump(f,128);
+    assert(cap>.99f);
     f->dispatcher(f,1,0,0,NULL,0);
-    puts("PASS reversed cut, manual takeover, no echo writes, silence after 18 frames");
+    puts("PASS reversed cut, manual takeover, no echo writes, silence after 16 frames");
 }

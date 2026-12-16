@@ -9,7 +9,24 @@ int vs_midi_out(VSMidiOut*m,const uint8_t*data,unsigned n){
     if(atomic_load_explicit(&m->ready,memory_order_acquire)!=1)return 0;
     const unsigned h=atomic_load_explicit(&m->head,memory_order_relaxed);
     const unsigned t=atomic_load_explicit(&m->tail,memory_order_acquire);
-    if(h-t+n>VS_MIDI_Q){atomic_store(&m->overflow,1);return 0;}
+    /* Normal traffic cannot consume the final platter and cut releases.
+       Each release may arrive first, even if the worker never drains. */
+    const int cut_up=n==1&&data[0]==119&&data[1]==0;
+    const int lift=n&&n<=4&&data[2*n-2]==VS_CC_GRAB&&data[2*n-1]==0;
+    unsigned reserve=VS_RELEASE_SLOTS;
+    if(cut_up||lift){
+        reserve=0;
+        /* After the first release, reserve the remainder for the other.
+           Ignore redundant releases if no intervening press could fit. */
+        unsigned used=h-t;
+        unsigned normal=VS_MIDI_Q-VS_RELEASE_SLOTS;
+        for(unsigned j=normal;j<used;j++){
+            unsigned slot=(t+j)%VS_MIDI_Q;
+            if(m->queue[slot][0]==(cut_up?119:VS_CC_GRAB)&&m->queue[slot][1]==0)return 1;
+        }
+        if(used<=normal)reserve=cut_up?4:1;
+    }
+    if(h-t+n>VS_MIDI_Q-reserve){atomic_store(&m->overflow,1);return 0;}
     for(unsigned i=0;i<n;i++){
         m->queue[(h+i)%VS_MIDI_Q][0]=data[2*i];
         m->queue[(h+i)%VS_MIDI_Q][1]=data[2*i+1];

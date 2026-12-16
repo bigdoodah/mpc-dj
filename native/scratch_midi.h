@@ -3,7 +3,8 @@
 #include <pthread.h>
 #include <stdatomic.h>
 #include <stdint.h>
-#define VS_MIDI_Q 512u
+#define VS_MIDI_Q 1024u
+#define VS_RELEASE_SLOTS 5u /* flick pair + fader + lift + A13 up */
 /* CC109: 0 and 127 remain grab snapshots. Standalone transport edges
  * alternate on one lane without depending on a grab or a second CC. */
 enum { VS_MOTOR_STOP=1, VS_MOTOR_PLAY=126 };
