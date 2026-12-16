@@ -1,0 +1,23 @@
+name: Publish MPC DJ 1.4.0
+on:
+  push:
+    branches: [publish-mpc-dj-1.4.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify package and publish tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = "f7bdbe744a3128c1e9458778efd08ddd3538aef7"
+          echo '36f34b1f24d65596bbb5f488ee92c8a6d3c31d5acb53e5bc734e40c8b15616ab  MPC-DJ-1.4.0-mpc-aarch64.zip' | sha256sum -c -
+          git archive --format=zip --output=MPC-DJ-1.4.0-source.zip f7bdbe744a3128c1e9458778efd08ddd3538aef7
+          gh release create v1.4.0 --target f7bdbe744a3128c1e9458778efd08ddd3538aef7 --title "MPC DJ v1.4.0 · Six pad banks and 32 new scratch routines" --notes-file docs/Release-1.4.0.md MPC-DJ-1.4.0-mpc-aarch64.zip MPC-DJ-1.4.0-source.zip
