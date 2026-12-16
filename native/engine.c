@@ -27,6 +27,7 @@
 #include "sc1000/phrases.h"
 #include "sc1000/gestures.h"
 #include "sc1000/routines.h"
+#include "sc1000/battle.h"
 #include "raw_touch.h"
 
 #define SR 44100
@@ -68,17 +69,13 @@ typedef struct {
     unsigned long long live_grab_id;
     double live_grab_start, replay_rate;
     int replay_grab;
-    VSTakeBank takes;
-    int export_request; /* slot plus one; -1 while busy */
-    char export_status[64],export_dir[PATH_MAX];
-    const sample_t *take_source,*take_play_source;
 
     pthread_mutex_t source_mu; /* never taken by render() */
     char sources[MAX_SLOTS][VS_SOURCE_PATH_MAX];
     int bank_number, active_bank;
     int slot, pattern, curve, hamster, motor, touch, rpm, reset, pitch_range;
     int modwheel_mode; /* 0: CC1 scratch, 1: CC1 crossfader */
-    unsigned char extra[2][16],stage[16],enabled[2];
+    unsigned char extra[4][16],stage[16],enabled[4];
     int learning,step,conflict;
     unsigned char b_note[16], b_stage[16];
     int b_custom,b_learning,b_next,b_conflict,a13_down;
@@ -97,7 +94,7 @@ typedef struct {
     unsigned bank_a_revision;
     int map_view,map_pad,map_mode,map_pending;
     char map_path[4096],map_msg[32];
-    unsigned char map_write[64];
+    unsigned char map_write[96];
     float pitch, scratch, crossfade, bpm, cue_fade, cut_in, mute_gain;
     double head;
     double visual_phase; /* touch phase while gripped, PCM displacement otherwise */
@@ -270,14 +267,8 @@ static void copy_sources(void *context,char paths[8][4096]){
     pthread_mutex_unlock(&d->source_mu);
 }
 #include "pad_map.h"
-static void takes_init(VSTakeBank*);
 static void *create(const char *dir){
     deck_t *d=(deck_t*)calloc(1,sizeof(*d));if(!d)return NULL;
-    takes_init(&d->takes);
-    if(dir){
-        const int n=snprintf(d->export_dir,sizeof d->export_dir,"%s/MPC DJ Exports",dir);
-        if(n<0||(size_t)n>=sizeof d->export_dir)d->export_dir[0]=0;
-    }
     if(pthread_mutex_init(&d->source_mu,NULL)!=0){free(d);return NULL;}
     d->slot=0;d->motor=0;d->host_rate=SR;d->rpm=0;d->bpm=100;d->crossfade=1;d->cue_fade=1;d->mute_gain=1;
     d->live_gain=d->gain_target=1.f;d->cut_in=.035f;d->voice.rng=0xbeefface;
@@ -355,7 +346,7 @@ static inline double nominal_rpm(const deck_t *d){return d->rpm==2?1.3:(d->rpm==
 static inline void align_record(deck_t *d){
     d->visual_phase=vs_turn_wrap(d->head*BASE_RPS/SR);
 }
-float vs_record_phase(const void *deck){const deck_t*d=deck;return (float)(d->takes.play>=0?vs_turn_wrap(d->takes.position*BASE_RPS/SR):d->visual_phase);}
+float vs_record_phase(const void *deck){return (float)((const deck_t*)deck)->visual_phase;}
 /* Pure readout. Never send preset edges to the real control or capture port. */
 int vs_fader_gated(const void*deck){
     const deck_t*d=deck;
@@ -408,15 +399,14 @@ static void hot_midi_notes(const deck_t *d,int notes[8]){
     unsigned char used[128]={0};
     for(int i=0;i<16;i++)if(d->bank_a_note[i]<128)used[d->bank_a_note[i]]=1;
     if(d->cut_note_custom&&d->cut_note>=0&&d->cut_note<128)used[d->cut_note]=1;
-    for(int i=0;i<VS_TAKE_SLOTS;i++)if(d->takes.take[i].note<128)used[d->takes.take[i].note]=1;
     for(int i=0;i<16;i++)used[d->b_note[i]]=1;
-    for(int b=0;b<2;b++)if(d->enabled[b])for(int i=0;i<16;i++)used[d->extra[b][i]]=1;
+    for(int b=0;b<4;b++)if(d->enabled[b])for(int i=0;i<16;i++)used[d->extra[b][i]]=1;
     int next=88;
     for(int i=0;i<8;i++){
         int preferred=i<4?60+i:92+i-4;
         if(!used[preferred])notes[i]=preferred;
         else {
-            while(next<128&&(used[next]||(next>=96&&next<=99)))next++;
+            while(next<128&&(used[next]))next++;
             notes[i]=next<128?next++:-1;
         }
         if(notes[i]>=0)used[notes[i]]=1;
@@ -436,262 +426,21 @@ static void seek_sample(deck_t *d,double position){
     d->phase=0.;d->quantum=0;d->cue_fade=0.f;
     if(!d->motor&&!d->hold_cue)reset_voice(d);
 }
-enum { TK_IDLE,TK_ARMED,TK_REC,TK_SAVED,TK_PLAY,TK_EMPTY,TK_SOURCE,TK_LEARN,TK_CONFLICT,TK_LIMIT,TK_ASSIGNED };
-static void takes_init(VSTakeBank*b){
-    b->play=-1;b->staging=VS_TAKE_SLOTS;
-    for(int i=0;i<VS_TAKE_SLOTS;i++){b->buffer[i]=(unsigned char)i;b->take[i].note=96+i;}
-}
-static uint32_t take_fingerprint(const sample_t*s){
-    if(!s||!s->data||s->frames<4)return 0;
-    uint32_t hash=(2166136261u^s->frames)*16777619u;
-    for(unsigned i=0;i<32;i++){
-        unsigned at=(unsigned)((uint64_t)(s->frames-1)*i/31);
-        for(unsigned ch=0;ch<2;ch++){
-            uint32_t word;
-            memcpy(&word,&s->data[2*at+ch],sizeof word);
-            hash=(hash^word)*16777619u;
-        }
-    }
-    return hash?hash:1;
-}
-static void take_finish(VSTakeBank*b,int limit){
-    if(b->record==2&&b->draft.count>=2){
-        const unsigned char old=b->buffer[b->pick];
-        b->buffer[b->pick]=b->staging;b->staging=old;
-        b->draft.note=b->take[b->pick].note;
-        b->take[b->pick]=b->draft;
-        b->message=limit?TK_LIMIT:TK_SAVED;
-    }else b->message=TK_IDLE;
-    b->record=0;
-}
-static void take_play(deck_t*d,int slot){
-    VSTakeBank*b=&d->takes;
-    if(b->record)return;
-    const VSTakeInfo*q=&b->take[slot];
-    if(q->count<2){b->message=TK_EMPTY;return;}
-    sample_t*s=d->slots[q->slot];
-    if(take_fingerprint(s)!=q->source){b->message=TK_SOURCE;return;}
-    clear_grip(d);
-    d->pattern=d->last_pattern=0;
-    d->take_play_source=s;
-    b->play=slot;b->cursor=0.;b->position=b->points[b->buffer[slot]][0].at;
-    b->message=TK_PLAY;
-}
 static int extra_pad(const deck_t*d,int note){
-    for(int b=0;b<2;b++)if(d->enabled[b])
+    for(int b=0;b<4;b++)if(d->enabled[b])
         for(int i=0;i<16;i++)if(d->extra[b][i]==note)return b*16+i;
     return -1;
 }
 static int occupied(const deck_t*d,int b,int n){
     if(memchr(d->bank_a_note,n,16)||memchr(d->b_note,n,16)||
-       (d->cut_note_custom&&d->cut_note==n)||
-       (d->enabled[1-b]&&memchr(d->extra[1-b],n,16)))return 1;
-    for(int i=0;i<VS_TAKE_SLOTS;i++)if(d->takes.take[i].count&&d->takes.take[i].note==(unsigned)n)return 1;
+       (d->cut_note_custom&&d->cut_note==n))return 1;
+    for(int j=0;j<4;j++)if(j!=b&&d->enabled[j]&&memchr(d->extra[j],n,16))return 1;
     return 0;
 }
-static int take_note_conflict(const deck_t*d,int slot,int n){
-    if(extra_pad(d,n)>=0||memchr(d->b_note,n,16)||n==56 || (n>=64&&n<=87))return 1; /* legacy scratch / slot triggers */
-    for(int i=0;i<16;i++)if(d->bank_a_note[i]==n)return 1;
-    if(d->cut_note_custom&&d->cut_note==n)return 1;
-    int hot[8];hot_midi_notes(d,hot);
-    for(int i=0;i<8;i++)if(hot[i]==n)return 1;
-    for(int i=0;i<VS_TAKE_SLOTS;i++)if(i!=slot&&d->takes.take[i].note==(unsigned)n)return 1;
-    return 0;
-}
-/* A new PLAY command or the first live grab can start an armed take.
- * A running motor alone does not count. Further presses stay in this take. */
-static void take_begin(deck_t*d,const sample_t*s){
-    VSTakeBank*b=&d->takes;
-    if(b->record!=1)return;
-    VSTakeInfo*q=&b->draft;
-    const uint32_t source=take_fingerprint(s);
-    if(!source)return;
-    *q=(VSTakeInfo){.slot=(uint32_t)d->slot,.source=source,
-          .rate=(uint32_t)lrint(d->host_rate),.hop=(uint32_t)lrint(d->host_rate/1000.),.span=s->frames};
-    b->record=2;b->countdown=0;b->message=TK_REC;
-    d->take_source=s;
-}
-/* Capture the inputs to the PCM reader, not audio samples. This preserves
- * the sounding head and fader envelope without rerunning a touch UI, VST
- * automation, a second motor or a separate scratch model on replay. */
-static inline void take_capture(deck_t*d,const sample_t*s,double head,double volume,unsigned flags){
-    VSTakeBank*b=&d->takes;
-    VSTakeInfo*q=&b->draft;
-    if(b->record==1){
-        if(!(flags&1)||d->replay_grab)return;
-        take_begin(d,s);
-        if(b->record!=2)return;
-    }
-    if(d->slot!=(int)q->slot||d->take_source!=s){take_finish(b,0);return;}
-    if(b->countdown){--b->countdown;return;}
-    if(q->count>=VS_TAKE_POINTS){take_finish(b,1);return;}
-    double step=d->head-head;
-    if(step>q->span*.5)step-=q->span;
-    if(step<-(q->span*.5))step+=q->span;
-    if(fabs(step)>32.)step=0.;
-    b->points[b->staging][q->count++]=(VSTakePoint){(float)head,(float)step,(float)volume,flags};
-    b->countdown=q->hop-1;
-}
-static inline double take_frame(const VSTakeInfo*q,const VSTakePoint*points,const sample_t*s,
-                                double cursor,float*out){
-    const unsigned i=(unsigned)cursor;
-    const VSTakePoint*p=&points[i];
-    const double alpha=cursor-i;
-    double x=p->at+alpha*p->step*q->hop,gain=p->gain;
-    if(i+1<q->count){
-        double travel=(double)p[1].at-p->at;
-        if(!(p->flags&1)){
-            if(travel>q->span*.5)travel-=q->span;
-            if(travel<-(q->span*.5))travel+=q->span;
-        }
-        /* Interpolate ordinary motion. A cue/seek discontinuity is a
-         * discontinuity, not a fast fake sweep across the source. */
-        if(fabs(travel-p->step*q->hop)<=fmax(12.,q->hop*1.5))x=p->at+alpha*travel;
-        gain+=alpha*(p[1].gain-gain);
-    }else gain*=1.-alpha;
-    if(p->flags&1)x=fmin(q->span-1.,fmax(0.,x));
-    else if(x<0.||x>=q->span)x-=floor(x/q->span)*q->span;
-    for(int ch=0;ch<2;ch++)out[ch]=gain>1.e-7?(float)fmin(1.,fmax(-1.,gain*
-                             sc_read_stride(s->data+ch,s->frames,x,2))):0.f;
-    return x;
-}
-static inline void take_audio(deck_t*d,float *out){
-    VSTakeBank*b=&d->takes;
-    const VSTakeInfo*q=&b->take[b->play];
-    const unsigned i=(unsigned)b->cursor;
-    const sample_t*s=d->slots[q->slot];
-    if(i>=q->count){b->play=-1;b->message=TK_IDLE;return;}
-    if(s!=d->take_play_source){
-        if(take_fingerprint(s)!=q->source){b->play=-1;b->message=TK_SOURCE;return;}
-        d->take_play_source=s;
-    }
-    b->position=take_frame(q,b->points[b->buffer[b->play]],s,b->cursor,out);
-    b->cursor+=(double)q->rate/(q->hop*d->host_rate);
-    if(b->cursor>=q->count){b->play=-1;b->message=TK_IDLE;}
-}
-
-
-struct VSTakeExport {
-    VSTakeInfo info;
-    const sample_t *source;
-    int slot;
-    char dir[PATH_MAX];
-    VSTakePoint points[];
-};
-/* Called by the display worker with the existing deck lock held. Only the
- * small take trajectory is copied; the immutable PCM is pinned, not copied. */
-VSTakeExport *vs_take_export_claim(void *inst){
-    deck_t*d=inst;
-    if(d->export_request<=0)return NULL;
-    const int slot=d->export_request-1;
-    d->export_request=0;
-    if(!d->export_dir[0]){strcpy(d->export_status,"NO EXPORT FOLDER");return NULL;}
-    const VSTakeInfo*q=&d->takes.take[slot];
-    if(q->count<2){strcpy(d->export_status,"TAKE EMPTY");return NULL;}
-    sample_t*s=d->slots[q->slot];
-    if(take_fingerprint(s)!=q->source){strcpy(d->export_status,"LOAD TAKE SOURCE");return NULL;}
-    const size_t bytes=q->count*sizeof(VSTakePoint);
-    VSTakeExport*job=malloc(sizeof(*job)+bytes);
-    if(!job){strcpy(d->export_status,"NOT ENOUGH MEMORY");return NULL;}
-    atomic_fetch_add_explicit(&s->refs,1,memory_order_relaxed);
-    job->source=s;job->info=*q;job->slot=slot;
-    memcpy(job->points,d->takes.points[d->takes.buffer[slot]],bytes);
-    memcpy(job->dir,d->export_dir,sizeof job->dir);
-    d->export_request=-1;
-    strcpy(d->export_status,"EXPORTING WAV");
-    return job;
-}
-static void wav_le(unsigned char*p,uint32_t v,unsigned n){
-    for(unsigned i=0;i<n;i++){p[i]=(unsigned char)v;v>>=8;}
-}
-void vs_take_export_write(VSTakeExport*j,char status[64]){
-    strcpy(status,"WAV EXPORT FAILED");
-    char path[PATH_MAX],final[PATH_MAX];
-    int fd=-1,created=0;
-    FILE*f=NULL;
-    struct stat st;
-    if(mkdir(j->dir,0775)!=0&&(stat(j->dir,&st)!=0||!S_ISDIR(st.st_mode)))goto done;
-    int n=snprintf(path,sizeof path,"%s/.Take%d-XXXXXX",j->dir,j->slot+1);
-    if(n<0||(size_t)n+4>=sizeof path)goto done;
-    fd=mkstemp(path);if(fd<0)goto done;
-    created=1;
-    const char*base=strrchr(path,'/')+2;
-    const size_t prefix=(size_t)(base-path)-1;
-    memcpy(final,path,prefix);
-    const size_t basename_len=strlen(base);
-    memcpy(final+prefix,base,basename_len);
-    memcpy(final+prefix+basename_len,".wav",5);
-    if(access(final,F_OK)==0)goto done;
-    f=fdopen(fd,"wb");if(!f)goto done;fd=-1;
-    const VSTakeInfo*q=&j->info;
-    const uint32_t frames=q->count*q->hop, bytes=frames*6;
-    unsigned char header[44]={0};
-    memcpy(header,"RIFF",4);wav_le(header+4,36+bytes,4);
-    memcpy(header+8,"WAVEfmt ",8);wav_le(header+16,16,4);
-    wav_le(header+20,1,2);wav_le(header+22,2,2);
-    wav_le(header+24,q->rate,4);wav_le(header+28,q->rate*6,4);
-    wav_le(header+32,6,2);wav_le(header+34,24,2);
-    memcpy(header+36,"data",4);wav_le(header+40,bytes,4);
-    if(fwrite(header,1,sizeof header,f)!=sizeof header)goto done;
-    double cursor=0.;
-    const double increment=(double)q->rate/(q->hop*(double)q->rate);
-    for(uint32_t at=0;at<frames;){
-        unsigned char buf[6*256];uint32_t take=frames-at;
-        if(take>256)take=256;
-        for(uint32_t i=0;i<take;i++){
-            float pcm[2];
-            take_frame(q,j->points,j->source,cursor,pcm);
-            cursor+=increment;
-            for(int ch=0;ch<2;ch++){
-                const int32_t v=(int32_t)lrint(pcm[ch]*8388607.0);
-                wav_le(buf+6*i+3*ch,(uint32_t)v,3);
-            }
-        }
-        if(fwrite(buf,6,take,f)!=take)goto done;
-        at+=take;
-    }
-    const int rc=fclose(f);f=NULL;
-    if(rc||rename(path,final)!=0)goto done;
-    created=0;
-    snprintf(status,64,"SAVED %.32s.wav",base);
-done:
-    if(f)fclose(f);
-    if(fd>=0)close(fd);
-    if(created)unlink(path);
-    free_sample(j->source);
-    free(j);
-}
-void vs_take_export_done(void *inst,const char*status){
-    deck_t*d=inst;
-    d->export_request=0;
-    snprintf(d->export_status,sizeof d->export_status,"%s",status);
-}
-
 static uint32_t take_hash(const unsigned char*p,size_t n){
     uint32_t h=2166136261u;
     for(size_t k=0;k<n;k++)h=(h^p[k])*16777619u;
     return h;
-}
-size_t vs_takes_pack(const void*inst,void*dst,size_t cap){
-    const deck_t*d=inst;const VSTakeBank*b=&d->takes;
-    int any=0;size_t n=12;
-    for(int i=0;i<VS_TAKE_SLOTS;i++){
-        any|=(b->take[i].count!=0||b->take[i].note!=(unsigned)(96+i));
-        n+=sizeof(VSTakeInfo)+b->take[i].count*sizeof(VSTakePoint);
-    }
-    if(!any)return 0;
-    if(!dst||cap<n)return n;
-    unsigned char*p=dst;
-    const uint32_t head[2]={0x31504b54u,(uint32_t)n};
-    memcpy(p,head,sizeof head);size_t at=12;
-    for(int i=0;i<VS_TAKE_SLOTS;i++){
-        const size_t bytes=b->take[i].count*sizeof(VSTakePoint);
-        memcpy(p+at,&b->take[i],sizeof(VSTakeInfo));at+=sizeof(VSTakeInfo);
-        memcpy(p+at,b->points[b->buffer[i]],bytes);at+=bytes;
-    }
-    const uint32_t hash=take_hash(p+12,n-12);
-    memcpy(p+8,&hash,4);
-    return n;
 }
 int vs_takes_valid(const void*data,size_t n){
     if(!n)return 1;
@@ -717,23 +466,11 @@ int vs_takes_valid(const void*data,size_t n){
     }
     return at==n;
 }
-void vs_takes_restore(void*inst,const void*data,size_t n){
-    deck_t*d=inst;VSTakeBank*b=&d->takes;
-    memset(b->take,0,sizeof b->take);
-    b->record=b->learn=b->message=b->pick=0;takes_init(b);
-    if(!n)return;
-    const unsigned char*p=data;size_t at=12;
-    for(int i=0;i<VS_TAKE_SLOTS;i++){
-        memcpy(&b->take[i],p+at,sizeof(VSTakeInfo));at+=sizeof(VSTakeInfo);
-        const size_t bytes=b->take[i].count*sizeof(VSTakePoint);
-        memcpy(b->points[i],p+at,bytes);at+=bytes;
-    }
-}
 void vs_auto_state(const void*inst,VSScratchState*out){
     const deck_t*d=inst;
     *out=(VSScratchState){
         .grab=d->live_grab_id,
-        .held=!d->takes.record&&d->platter.xy&&d->platter.held&&!d->replay_grab&&!d->pattern&&!d->hold_cue,
+        .held=d->platter.xy&&d->platter.held&&!d->replay_grab&&!d->pattern&&!d->hold_cue,
         .motor=d->motor,.carry=d->carry_active&&d->carry_touch,.start=d->live_grab_start,.rate=vs_hand_rate(&d->hand,clock_seconds(d)),
         .lift=d->platter.xy?d->platter.xy_release_rps:0.,.fader=d->crossfade
     };
@@ -864,7 +601,6 @@ static void midi(void *inst,const uint8_t *m,int len){
                 int clash=memchr(d->bank_a_note,number,16)!=NULL ||
                     memchr(d->b_stage,number,d->b_next)!=NULL ||
                     (d->cut_note_custom&&number==d->cut_note);
-                for(int i=0;i<VS_TAKE_SLOTS;i++)if(d->takes.take[i].note==(unsigned)number)clash=1;
                 d->b_conflict=clash;
                 if(!clash){
                     d->b_stage[d->b_next++]=(unsigned char)number;
@@ -876,20 +612,11 @@ static void midi(void *inst,const uint8_t *m,int len){
             }
             return;
         }
-        if(d->takes.learn){
-            if(down){
-                const int slot=d->takes.pick;
-                if(take_note_conflict(d,slot,number))d->takes.message=TK_CONFLICT;
-                else{d->takes.take[slot].note=(unsigned)number;d->takes.learn=0;d->takes.message=TK_ASSIGNED;}
-            }
-            return;
-        }
         /* Dedicated CUT learn needs only one free MIDI note. Unlike the full
          * 16-pad map it works without completing Bank A calibration. */
         if(d->cut_learn_active){
             if(down){
                 int conflict=memchr(d->b_note,number,16)!=NULL;
-                for(int t=0;t<VS_TAKE_SLOTS;t++)if(d->takes.take[t].note==(unsigned)number)conflict=1;
                 for(int i=0;i<16;i++)
                         if(d->bank_a_note[i]==number)conflict=1;
                 d->cut_learn_conflict=conflict;
@@ -950,10 +677,6 @@ static void midi(void *inst,const uint8_t *m,int len){
             }
             return;
         }
-        for(int i=0;i<VS_TAKE_SLOTS;i++)if(d->takes.take[i].count&&d->takes.take[i].note==(unsigned)number){
-            if(down)take_play(d,i);
-            return; /* note-off never cuts a one-shot */
-        }
         for(int i=0;i<16;i++)if(d->b_note[i]==number){
             if(down)trigger_pattern(d,b_pattern[i]);
             return;
@@ -1002,7 +725,6 @@ static void apply_xy_motion(deck_t*d,double motion,double dt,int grab,int geomet
     /* Angle unwrapping gives us signed deltas, not a position to repay. */
     d->platter.turns=0.;
     if(grab){
-        if(d->takes.play>=0){d->takes.play=-1;d->takes.message=TK_IDLE;}
         d->live_grab_id++;
         d->live_grab_start=sample_position(d);
     }
@@ -1121,46 +843,20 @@ static void set_param(void*inst,const char*k,const char*v){
         return;
     }
     if((strstr(k,"_start")||strstr(k,"_learn"))&&!strcmp(v,"On")&&d->map_mode)map_cancel(d);
-    if(!strncmp(k,"take_",5)){
-        VSTakeBank*b=&d->takes;
-        const int on=!strcmp(v,"On")||!strcmp(v,"1");
-        if(on&&!strcmp(k,"take_export")){
-            if(d->export_request==0){
-                if(b->record)strcpy(d->export_status,"END THE TAKE FIRST");
-                else {
-                    d->export_request=b->pick+1;
-                    strcpy(d->export_status,"WAV QUEUED");
-                }
-            }
-        }else if(!strcmp(k,"take_slot")&&!b->record){
-            int pick=v[0]-'1';
-            if(pick>=0&&pick<VS_TAKE_SLOTS){b->pick=pick;b->message=TK_IDLE;b->learn=0;}
-        }else if(on&&!strcmp(k,"take_arm")){
-            if(!b->record){b->play=-1;b->learn=0;b->record=1;b->message=TK_ARMED;}
-        }else if(on&&!strcmp(k,"take_end")){
-            if(b->record)take_finish(b,0);
-            else{b->play=-1;b->learn=0;b->message=TK_IDLE;}
-        }else if(on&&!strcmp(k,"take_preview"))take_play(d,b->pick);
-        else if(on&&!strcmp(k,"take_learn")&&!b->record){
-            d->learning=0;d->b_learning=0;b->learn=!b->learn;b->message=b->learn?TK_LEARN:TK_IDLE;
-            if(b->learn)d->cut_learn_active=d->bank_a_learn_active=0;
-        }
-        return;
-    }
     /* The same plain momentary-button widget as the Key 37's proven TEST TAP
      * drives each technique. The touch gesture-end modifier is NOT trusted.
      * One tap starts a continuously looping pattern; tap again / MANUAL stops.
      * True hold-to-perform remains supported by MIDI Note On/Off and CC20,
      * and has a separately isolated touchscreen experiment on TEST. */
-    if(!strncmp(k,"bank_c_",7)||!strncmp(k,"bank_d_",7)){
+    if(!strncmp(k,"bank_c_",7)||!strncmp(k,"bank_d_",7)||!strncmp(k,"bank_e_",7)||!strncmp(k,"bank_f_",7)){
         if(!strcmp(v,"On")||!strcmp(v,"1")){
             int b=k[5]-'c';const char*action=k+7;
             d->learning=0;d->step=d->conflict=0;
             if(!strcmp(action,"start")){
-                d->learning=b+1;d->b_learning=d->cut_learn_active=d->bank_a_learn_active=d->takes.learn=0;
+                d->learning=b+1;d->b_learning=d->cut_learn_active=d->bank_a_learn_active=0;
                 d->last_midi_note=-1;
             }else if(!strcmp(action,"off"))d->enabled[b]=0;
-            else if(!strcmp(action,"preset")){
+            else if(b<2&&!strcmp(action,"preset")){
                 static const unsigned char maps[2][16]={
                     {79,81,83,84,86,88,89,91,93,95,96,98,100,101,103,105},
                     {108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123}};
@@ -1174,7 +870,7 @@ static void set_param(void*inst,const char*k,const char*v){
     if(!strncmp(k,"bank_b_",7)){
         if(!strcmp(v,"On")||!strcmp(v,"1")){
             d->learning=0;d->b_learning=!strcmp(k,"bank_b_start");d->b_next=d->b_conflict=0;
-            if(d->b_learning){d->bank_a_learn_active=d->cut_learn_active=d->takes.learn=0;}
+            if(d->b_learning){d->bank_a_learn_active=d->cut_learn_active=0;}
             if(!strcmp(k,"bank_b_reset")){memcpy(d->b_note,default_b,16);d->b_custom=0;}
             d->bank_a_revision++;
         }
@@ -1236,7 +932,7 @@ static void set_param(void*inst,const char*k,const char*v){
     }
     if(!strncmp(k,"pattern_tap",11)){
         char *end=NULL;long which=strtol(k+11,&end,10);
-        if(end && !*end && which>=0 && which<=55 && (!strcmp(v,"On")||!strcmp(v,"1")))
+        if(end && !*end && which>=0 && which<=87 && (!strcmp(v,"On")||!strcmp(v,"1")))
             trigger_pattern(d,(int)which);
         return;
     }
@@ -1280,14 +976,12 @@ static void set_param(void*inst,const char*k,const char*v){
     if(!strcmp(k,"deck_play")){
         if(!strcmp(v,"On")||!strcmp(v,"1")){
             d->motor=1;
-            take_begin(d,d->slots[d->slot]);
         }
         return;
     }
     if(!strcmp(k,"deck_stop")) {if(!strcmp(v,"On")||!strcmp(v,"1")){
         clear_cuts(d);
         d->motor=0;trigger_pattern(d,0);
-        d->takes.play=-1;
         clear_grip(d);d->touch=0;}return;}
     if(!strcmp(k,"test_tap")) {if(!strcmp(v,"On")||!strcmp(v,"1"))d->test_taps++;return;}
     if((!strcmp(k,"browse_load")||!strcmp(k,"browse_audition_stop")) &&
@@ -1407,8 +1101,8 @@ static int get_param(void*inst,const char*k,char*b,int n){
                         d->last_midi_note,d->last_midi_down?"ON":"OFF",d->last_midi_velocity);
     }
     if(!strcmp(k,"bank_a_revision"))return snprintf(b,n,"%u",d->bank_a_revision);
-    if(!strcmp(k,"active_gesture"))return snprintf(b,n,"%s",extended_patterns[d->pattern]);
-    if(!strncmp(k,"bank_c_",7)||!strncmp(k,"bank_d_",7)){
+    if(!strcmp(k,"active_gesture"))return snprintf(b,n,"%s",d->pattern>=56?battle[d->pattern-56].name:extended_patterns[d->pattern]);
+    if(!strncmp(k,"bank_c_",7)||!strncmp(k,"bank_d_",7)||!strncmp(k,"bank_e_",7)||!strncmp(k,"bank_f_",7)){
         int bx=k[5]-'c';char letter='C'+bx;
         if(strcmp(k+7,"status"))return snprintf(b,n,"0");
         if(d->learning)return snprintf(b,n,d->conflict?"RETRY %c%02d NOTE %d":"PRESS %c%02d",'B'+d->learning,d->step+1,d->last_midi_note);
@@ -1454,18 +1148,6 @@ static int get_param(void*inst,const char*k,char*b,int n){
         return snprintf(b,n,"CUE:%s HOT:%s",(d->cue_valid[d->slot]&1u)?"SET":"START",hot);
     }
     if(!strcmp(k,"test_count"))return snprintf(b,n,"TAPS: %u  MOTOR: %s",d->test_taps,d->motor?"ON":"OFF");
-    if(!strcmp(k,"take_export_status"))return snprintf(b,n,"%s",d->export_status);
-    if(!strcmp(k,"take_slot"))return snprintf(b,n,"%d",d->takes.pick+1);
-    if(!strcmp(k,"take_status")){
-        static const char*const status[]={"READY","ARMED / PLAY OR GRAB","RECORDING","SAVED","PLAYING",
-            "EMPTY","LOAD SOURCE SLOT","PRESS MIDI PAD","NOTE IN USE","12s / SAVED","NOTE LEARNED"};
-        const VSTakeBank*t=&d->takes;return snprintf(b,n,"%d  %s",t->pick+1,status[t->message]);
-    }
-    if(!strcmp(k,"take_info")){
-        const VSTakeBank*t=&d->takes;const VSTakeInfo*q=&t->take[t->pick];
-        if(!q->count)return snprintf(b,n,"EMPTY / MIDI %u",q->note);
-        return snprintf(b,n,"%.2fs S%u MIDI %u",(double)q->count*q->hop/q->rate,q->slot+1,q->note);
-    }
     /* Developer-only readouts, intentionally not bound to VST/UI parameters. */
     if(!strcmp(k,"debug_head"))return snprintf(b,n,"%.3f",d->head);
     if(!strcmp(k,"debug_grip"))return snprintf(b,n,"%d",d->platter.held);
@@ -1638,8 +1320,8 @@ static void render_chunk(deck_t*d,float*out,int frames){
         if(pattern){
             /* Sample-accurate pad trajectories and cuts, rendered by the same cubic voice. */
             double slope;float gate;
-            double duration=pattern>=24?routines[pattern-24].beats:(pattern>=21?2.:1.);
-            double at=(pattern>=24?dj_routine(pattern-24,d->phase,&slope,&gate):
+            double duration=pattern>=56?battle[pattern-56].beats:pattern>=24?routines[pattern-24].beats:(pattern>=21?2.:1.);
+            double at=(pattern>=56?battle_motion(pattern-56,d->phase,&slope,&gate):pattern>=24?dj_routine(pattern-24,d->phase,&slope,&gate):
                        sc_gesture(pattern,d->phase,&slope,&gate))*SR;
             unsigned selected=d->active_cue[d->slot];
             if(selected>8)selected=0;
@@ -1767,8 +1449,6 @@ static void render_chunk(deck_t*d,float*out,int frames){
             if(!--d->gain_left)d->live_gain=d->gain_target;
         }
         volume*=d->cue_fade*d->mute_gain*d->live_gain;
-        if(d->takes.record)take_capture(d,s,x,volume,(d->platter.xy&&d->platter.held?1u:0u)|
-            (d->carry_active?2u:0u)|(cut<.001f||d->cut_pad||d->a13_down?4u:0u));
         if(have_sample && volume>1.e-7 && x>=0. && x<s->frames){
             for(int ch=0;ch<2;ch++){
                 double value=volume*sc_read_stride(s->data+ch,s->frames,x,2);
@@ -1776,7 +1456,6 @@ static void render_chunk(deck_t*d,float*out,int frames){
                 out[2*i+ch]=(float)fmin(1.,fmax(-1.,value));
             }
         }else out[2*i]=out[2*i+1]=0.f;
-        if(d->takes.play>=0){take_audio(d,out+2*i);out[2*i]*=d->mute_gain;out[2*i+1]*=d->mute_gain;}
         d->audio_clock+=1.;
     }
     /* After lift preserve the hand-driven angle and follow signed PCM
@@ -1799,7 +1478,6 @@ static void render_chunk(deck_t*d,float*out,int frames){
 void vs_set_output_rate(void *inst,double rate){
     deck_t*d=(deck_t*)inst;
     if(d && rate>=8000. && rate<=192000. && d->host_rate!=rate){
-        if(d->takes.record)take_finish(&d->takes,0);
         d->host_rate=rate;d->audio_clock=0.;
         reset_voice(d);clear_grip(d);
     }
@@ -1825,6 +1503,7 @@ void vs_snapshot_sources(void *inst, vs_project_snapshot *snap){
     deck_t*d=(deck_t*)inst;if(!d||!snap)return;
     pthread_mutex_lock(&d->source_mu);
     memcpy(snap->extra,d->extra,32);memcpy(snap->enabled,d->enabled,2);
+    memcpy(snap->ef,d->extra+2,32);memcpy(snap->ef_enabled,d->enabled+2,2);
     memcpy(snap->bank_b_note,d->b_note,16);snap->bank_b_custom=d->b_custom;
     snap->bank=(uint32_t)d->active_bank;
     memcpy(snap->paths,d->sources,sizeof d->sources);
@@ -1860,7 +1539,8 @@ void vs_restore_sources(void *inst, const vs_project_snapshot *snap){
     }
     d->cut_note_custom=(snap->version>=5u && snap->reserved_midi[0]==1);
     d->cut_note=d->cut_note_custom?snap->reserved_midi[1]:0;
-    d->learning=d->conflict=0;memset(d->enabled,0,2);
+    d->learning=d->conflict=0;memset(d->enabled,0,4);
+    if(snap->version>=9u){memcpy(d->extra+2,snap->ef,32);memcpy(d->enabled+2,snap->ef_enabled,2);}
     if(snap->version>=8u){memcpy(d->extra,snap->extra,32);memcpy(d->enabled,snap->enabled,2);}
     d->b_custom=snap->version>=7u&&snap->bank_b_custom;
     memcpy(d->b_note,d->b_custom?snap->bank_b_note:default_b,16);

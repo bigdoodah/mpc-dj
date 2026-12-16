@@ -34,7 +34,7 @@ enum {
     DJP_PROFILE=171,DJP_TARGET,DJP_LEARN,DJP_CLEAR,DJP_SAVE,DJP_CANCEL,
     DJP_MODE,DJP_SENSITIVITY,DJP_INVERT,DJP_STATUS,DJP_BINDING
 };
-_Static_assert(DJP_BINDING==181 && VS_PARAM_COUNT==289,"DJ parameter indexes changed");
+_Static_assert(DJP_BINDING==181 && VS_PARAM_COUNT==331,"DJ parameter indexes changed");
 
 #define VS_RAW_NAME "MPC DJ"
 void vs_raw_platter(void*,int,double,double,double);
@@ -104,8 +104,6 @@ typedef struct {
     int spin_frame, spin_elapsed; /* throttle display callbacks in audio-frame time */
     _Atomic int expected_pattern_echo[2]; /* 1, 97: host may echo our UI indicator */
     _Atomic uint64_t expected_pattern_echo_until[2];
-    unsigned char *phrase_chunk;
-    size_t phrase_cap;
     vs_project_snapshot chunk; /* stable host-visible pointer for effGetChunk */
 } vs_instance;
 static _Thread_local vs_instance *auto_notify;
@@ -285,7 +283,7 @@ static void apply_control_locked(vs_instance*s,int i,float v,char *b,double stam
     if(!strncmp(p->key,"pattern_tap",11)){
         char *end=NULL;
         long k=strtol(p->key+11,&end,10);
-        if(end && !*end && k>=0 && k<=55) pat_tap=(int)k;
+        if(end && !*end && k>=0 && k<=87) pat_tap=(int)k;
     }
     const int cue_index=(i>=85&&i<=88)?i-85:(i>=182&&i<=185)?i-182+4:-1;
     const int armed_cue=cue_index>=0&&v>.5f&&engine_value_locked(s,84)>.5f;
@@ -309,7 +307,8 @@ static void apply_control_locked(vs_instance*s,int i,float v,char *b,double stam
     if(i==30&&v>.5f)command=60;
     if(rpm_changed)command=61+(int)lrintf(v*2.f);
     if(command){
-        uint8_t msg[]={118,(uint8_t)(command+s->tap_phase)};
+        int ef=pat_tap>=56; if(ef)command=pat_tap-55;
+        uint8_t msg[]={ef?85:118,(uint8_t)(command+s->tap_phase)};
         if(vs_midi_out(&s->midi_out,msg,1))s->tap_phase^=64;
     }
     if(i==139&&s->screen_cut!=(v>.5f)){
@@ -392,6 +391,7 @@ static void raw_input(void *arg,const VSRawPoint *p){
     pthread_mutex_unlock(&s->lock);
 }
 static void set_float(AEffect *fx,int32_t i,float v){
+    if(i>=162&&i<=170)return;
     vs_instance *s=instance(fx);const vs_param *p=param(i);if(!s||!p)return;
     if(i==247||!isfinite(v))return;
     v=clamp01(v);
@@ -435,7 +435,7 @@ static void set_float(AEffect *fx,int32_t i,float v){
         if(p->integer)snprintf(b,sizeof(b),"%.0f",number);
         else snprintf(b,sizeof(b),"%.5f",number);
     }
-    int live=i==162||i==163||i==165||i==48||i==49||i==139||i==7||i==11||i==36||i==37||
+    int live=i==48||i==49||i==139||i==7||i==11||i==36||i==37||
              (i>=82&&i<=88)||(i>=182&&i<=185)||!strncmp(p->key,"pattern_tap",11);
     double stamp=(i==48||i==49)?vs_rt_now():0.;
     if(live && atomic_load_explicit(&s->rendering,memory_order_acquire) &&
@@ -453,6 +453,7 @@ static void set_float(AEffect *fx,int32_t i,float v){
     pthread_mutex_unlock(&s->lock);
 }
 static float get_float(AEffect *fx,int32_t i){
+    if(i>=162&&i<=170)return 0.f;
     vs_instance *s=instance(fx);if(!s||!param(i))return 0.f;
     pthread_mutex_lock(&s->lock);
     float v=engine_value_locked(s,i);
@@ -554,6 +555,7 @@ static void replay_transport(vs_instance*s,int play){
 static int receive_motion(vs_instance*s,const unsigned char*m){
     const unsigned cc=m[1],v=m[2]&127u;
     if(m[0]!=0xbf)return 0;
+    if(cc==85){unsigned code=v&63u;if(code>=1&&code<=32)s->api->set_param(s->deck,VS_PARAMS[288+code].key,"On");return 1;}
     if(cc==118){
         unsigned code=v&63u;
         if(code>=61)s->api->set_param(s->deck,"rpm",VS_PARAMS[3].choices[code-61]);
@@ -831,7 +833,7 @@ static void process(AEffect *fx,float **in,float **out,int32_t n){render(fx,in,o
 extern int vs_map_pending(void*,char*,unsigned char*);
 extern void vs_map_result(void*,int);
 static void dj_flush(vs_instance*s){
-    char path[4096];unsigned char notes[64];
+    char path[4096];unsigned char notes[96];
     pthread_mutex_lock(&s->lock);
     int write_map=vs_map_pending(s->deck,path,notes);
     pthread_mutex_unlock(&s->lock);
@@ -840,7 +842,7 @@ static void dj_flush(vs_instance*s){
         char tmp[4120];snprintf(tmp,sizeof tmp,"%s.XXXXXX",path);
         int fd=*path?mkstemp(tmp):-1;
         if(fd>=0){
-            int full=write(fd,notes,64)==64;
+            int full=write(fd,notes,96)==96;
             ok=close(fd)==0&&full&&rename(tmp,path)==0;
             if(!ok)unlink(tmp);
         }
@@ -865,27 +867,21 @@ static void *vs_display_worker(void *arg){
     float old_pattern=-1.f,old_hot_store=-1.f,old_extended=-1.f;
     unsigned old_revision=UINT32_MAX,old_browser_revision=UINT32_MAX;
     int old_raw=-1;
-    char old_cue_info[64]={0},old_take[128]={0};unsigned old_midi_rev=UINT32_MAX;
+    char old_cue_info[64]={0};unsigned old_midi_rev=UINT32_MAX;
     unsigned old_cut_rev=UINT32_MAX,old_dj_rev=UINT32_MAX;
     const struct timespec sleep_for={0,24000000};
     while(!atomic_load_explicit(&s->display_stop,memory_order_acquire)){
         nanosleep(&sleep_for,NULL);
         if(atomic_load_explicit(&s->display_stop,memory_order_acquire))break;
         float wave[24]={0};unsigned revision=0,browser_rev=0,midi_rev=0,cut_rev=0;
-        float pattern=0.f,hot_store=0.f,extended=0.f;char cue_info[64]={0},take_state[128]={0},take_info[28]={0},export_status[64]={0};
+        float pattern=0.f,hot_store=0.f,extended=0.f;char cue_info[64]={0};
         pthread_mutex_lock(&s->lock);
-        VSTakeExport *export=vs_take_export_claim(s->deck);
         char b[64];
         get_string_locked(s,"waveform_revision",b,sizeof b);revision=(unsigned)strtoul(b,NULL,10);
         get_string_locked(s,"browse_revision",b,sizeof b);browser_rev=(unsigned)strtoul(b,NULL,10);
         get_string_locked(s,"bank_a_revision",b,sizeof b);midi_rev=(unsigned)strtoul(b,NULL,10);
         get_string_locked(s,"midi_cut_revision",b,sizeof b);cut_rev=(unsigned)strtoul(b,NULL,10);
         get_string_locked(s,"cue_info",cue_info,sizeof cue_info);
-        get_string_locked(s,"take_status",take_state,30);
-        get_string_locked(s,"take_info",take_info,sizeof take_info);
-        snprintf(take_state+strlen(take_state),sizeof take_state-strlen(take_state),"/%s",take_info);
-        get_string_locked(s,"take_export_status",export_status,sizeof export_status);
-        snprintf(take_state+strlen(take_state),sizeof take_state-strlen(take_state),"/%s",export_status);
         pattern=engine_value_locked(s,1);
         hot_store=engine_value_locked(s,84);
         extended=engine_value_locked(s,97);
@@ -898,13 +894,6 @@ static void *vs_display_worker(void *arg){
             get_string_locked(s,key,b,sizeof b);wave[i]=clamp01(strtof(b,NULL));
         }
         pthread_mutex_unlock(&s->lock);
-        if(export){
-            char status[64];
-            vs_take_export_write(export,status); /* no deck lock or audio I/O */
-            pthread_mutex_lock(&s->lock);
-            vs_take_export_done(s->deck,status);
-            pthread_mutex_unlock(&s->lock);
-        }
         dj_flush(s);
         if(!s->master||!s->fx)continue;
         unsigned dj_rev;
@@ -931,8 +920,7 @@ static void *vs_display_worker(void *arg){
             old_hot_store=hot_store;s->master(s->fx,0,84,0,NULL,hot_store);
         }
         if(raw_status!=old_raw||browser_rev!=old_browser_revision||midi_rev!=old_midi_rev||
-           cut_rev!=old_cut_rev||strcmp(cue_info,old_cue_info)||strcmp(take_state,old_take)){
-            snprintf(old_take,sizeof old_take,"%s",take_state);
+           cut_rev!=old_cut_rev||strcmp(cue_info,old_cue_info)){
             old_raw=raw_status;
             old_cut_rev=cut_rev;
             old_midi_rev=midi_rev;
@@ -955,7 +943,7 @@ static void *vs_display_worker(void *arg){
 static const int saved_controls[]={0,1,2,3,4,5,6,7,8,9,10,29,96,117,118};
 #define VS_OLD_N_SAVED 13
 #define VS_N_SAVED ((int)(sizeof(saved_controls)/sizeof(saved_controls[0])))
-static size_t snapshot_bytes(unsigned version){return version>=8u?sizeof(vs_project_snapshot):version==7u?offsetof(vs_project_snapshot,extra):version==6u?offsetof(vs_project_snapshot,bank_b_note):offsetof(vs_project_snapshot,extra_cue_frames);}
+static size_t snapshot_bytes(unsigned version){return version>=9u?sizeof(vs_project_snapshot):version==8u?offsetof(vs_project_snapshot,ef):version==7u?offsetof(vs_project_snapshot,extra):version==6u?offsetof(vs_project_snapshot,bank_b_note):offsetof(vs_project_snapshot,extra_cue_frames);}
 static uint32_t chunk_checksum(const vs_project_snapshot *c){
     const unsigned char *p=(const unsigned char*)c;
     uint32_t x=2166136261u;
@@ -965,7 +953,7 @@ static uint32_t chunk_checksum(const vs_project_snapshot *c){
     return x;
 }
 static int chunk_valid(const vs_project_snapshot *c){
-    if(c->magic!=VS_SNAPSHOT_MAGIC || (c->version!=4u && c->version!=5u && c->version!=6u && c->version!=7u && c->version!=8u) ||
+    if(c->magic!=VS_SNAPSHOT_MAGIC || (c->version!=4u && c->version!=5u && c->version!=6u && c->version!=7u && c->version!=8u && c->version!=9u) ||
        c->bytes!=snapshot_bytes(c->version)||c->bank>16||c->checksum!=chunk_checksum(c))return 0;
     if(c->version>=5u && (c->reserved_midi[0]>1u ||
         (c->reserved_midi[0] && c->reserved_midi[1]>127u)))return 0;
@@ -986,6 +974,11 @@ static int chunk_valid(const vs_project_snapshot *c){
         if(c->enabled[b]>1)return 0;
         if(c->enabled[b])for(int i=0;i<16;i++)
             if(c->extra[b][i]>127||memchr(c->extra[b],c->extra[b][i],i))return 0;
+    }
+    if(c->version>=9u)for(int b=0;b<2;b++){
+        if(c->ef_enabled[b]>1)return 0;
+        if(c->ef_enabled[b])for(int i=0;i<16;i++)
+            if(c->ef[b][i]>127||memchr(c->ef[b],c->ef[b][i],i))return 0;
     }
     if(c->version>=7u){
         if(c->bank_b_custom>1u)return 0;
@@ -1061,7 +1054,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
             vs_rt_stop(&s->raw);
             vs_midi_stop(&s->midi_out);
             pthread_mutex_lock(&s->lock);s->api->destroy(s->deck);pthread_mutex_unlock(&s->lock);
-            pthread_mutex_destroy(&s->lock);free(s->phrase_chunk);free(s);
+            pthread_mutex_destroy(&s->lock);free(s);
         }
         free(fx);return 1;
     case 2: return 1; /* effSetProgram */
@@ -1105,20 +1098,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
         s->chunk.controls[1]=0.f;
         vs_snapshot_sources(s->deck,&s->chunk);
         s->chunk.checksum=chunk_checksum(&s->chunk);
-        const size_t n=vs_takes_pack(s->deck,NULL,0);
-        size_t total=sizeof s->chunk;
-        *(void**)ptr=&s->chunk;
-        if(n){
-            total+=n;
-            if(total>s->phrase_cap){
-                unsigned char*mem=realloc(s->phrase_chunk,total);
-                if(!mem){*(void**)ptr=NULL;pthread_mutex_unlock(&s->lock);return 0;}
-                s->phrase_chunk=mem;s->phrase_cap=total;
-            }
-            memcpy(s->phrase_chunk,&s->chunk,sizeof s->chunk);
-            vs_takes_pack(s->deck,s->phrase_chunk+sizeof s->chunk,n);
-            *(void**)ptr=s->phrase_chunk;
-        }
+        *(void**)ptr=&s->chunk; const size_t total=sizeof s->chunk;
         pthread_mutex_unlock(&s->lock);
         return (intptr_t)total;
     case 24: { /* effSetChunk: support both v0.2.6 and new cue-bearing snapshots */
@@ -1165,7 +1145,6 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
             fx->setParameter(fx,saved_controls[i],restored.controls[i]);
         pthread_mutex_lock(&s->lock);
         vs_restore_sources(s->deck,&restored);
-        vs_takes_restore(s->deck,takes,take_bytes);
         pthread_mutex_unlock(&s->lock);
         return 1;
     }
@@ -1213,7 +1192,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
     case 45: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
     case 47: if(ptr){snprintf((char*)ptr,64,"VinylG2");return 1;}return 0;
     case 48: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
-    case 49: return 1309;
+    case 49: return 1400;
     case 51: /* effCanDo */
         if(ptr){const char *q=(const char*)ptr;
             if(!strcmp(q,"receiveVstEvents")||!strcmp(q,"receiveVstMidiEvent"))return 1;
@@ -1279,7 +1258,7 @@ __attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallbac
     fx->flags=(1<<4)|(1<<5)|(1<<8); /* replacing, program chunks, instrument */
     fx->uniqueID=('V'<<24)|('n'<<16)|('R'<<8)|'T';
     s->cap_frame=-1;s->spin_frame=-1;
-    fx->version=1309;fx->object=s;fx->user=(void*)master;
+    fx->version=1400;fx->object=s;fx->user=(void*)master;
     for(int i=0;i<VS_PARAM_COUNT;i++)s->values[i]=VS_PARAMS[i].default_norm;
     for(int i=0;i<VS_AUTO_COUNT;i++)s->auto_lane[i]=s->midi_lane[i]=VS_PARAMS[VS_AUTO_FIRST+i].default_norm;
     s->sample_rate=44100;s->block_size=128;

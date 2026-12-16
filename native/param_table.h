@@ -1,6 +1,6 @@
 /* Generated from params.json. Do not edit manually. */
 #pragma once
-#define VS_PARAM_COUNT 289
+#define VS_PARAM_COUNT 331
 typedef struct {const char*key; const char*name; float minval,maxval,defval,default_norm; const char* const *choices; int nchoices,is_text,integer,momentary,automatable;} vs_param;
 static const char*const CHOICES_1[]={"Manual", "Baby", "Forward", "Chirp", "Transform", "Flare", "Crab", "Tear"};
 static const char*const CHOICES_2[]={"Off", "On"};
@@ -83,12 +83,6 @@ static const char*const CHOICES_147[]={"Off", "On"};
 static const char*const CHOICES_148[]={"Off", "On"};
 static const char*const CHOICES_157[]={"Off", "On"};
 static const char*const CHOICES_161[]={"Off", "On"};
-static const char*const CHOICES_162[]={"Off", "On"};
-static const char*const CHOICES_163[]={"Off", "On"};
-static const char*const CHOICES_164[]={"1", "2", "3", "4"};
-static const char*const CHOICES_165[]={"Off", "On"};
-static const char*const CHOICES_166[]={"Off", "On"};
-static const char*const CHOICES_169[]={"Off", "On"};
 static const char*const CHOICES_171[]={"Profile 1", "Profile 2", "Profile 3", "Profile 4"};
 static const char*const CHOICES_172[]={"Jog", "Touch", "Crossfader", "Play", "Stop", "Cue 1", "Cue 2", "Cue 3", "Cue 4", "Cue", "Cue 5", "Cue 6", "Cue 7", "Cue 8"};
 static const char*const CHOICES_173[]={"Off", "On"};
@@ -178,6 +172,46 @@ static const char*const CHOICES_268[]={"Off", "On"};
 static const char*const CHOICES_269[]={"Off", "On"};
 static const char*const CHOICES_270[]={"Off", "On"};
 static const char*const CHOICES_288[]={"Off", "On"};
+static const char*const CHOICES_289[]={"Off", "On"};
+static const char*const CHOICES_290[]={"Off", "On"};
+static const char*const CHOICES_291[]={"Off", "On"};
+static const char*const CHOICES_292[]={"Off", "On"};
+static const char*const CHOICES_293[]={"Off", "On"};
+static const char*const CHOICES_294[]={"Off", "On"};
+static const char*const CHOICES_295[]={"Off", "On"};
+static const char*const CHOICES_296[]={"Off", "On"};
+static const char*const CHOICES_297[]={"Off", "On"};
+static const char*const CHOICES_298[]={"Off", "On"};
+static const char*const CHOICES_299[]={"Off", "On"};
+static const char*const CHOICES_300[]={"Off", "On"};
+static const char*const CHOICES_301[]={"Off", "On"};
+static const char*const CHOICES_302[]={"Off", "On"};
+static const char*const CHOICES_303[]={"Off", "On"};
+static const char*const CHOICES_304[]={"Off", "On"};
+static const char*const CHOICES_305[]={"Off", "On"};
+static const char*const CHOICES_306[]={"Off", "On"};
+static const char*const CHOICES_307[]={"Off", "On"};
+static const char*const CHOICES_308[]={"Off", "On"};
+static const char*const CHOICES_309[]={"Off", "On"};
+static const char*const CHOICES_310[]={"Off", "On"};
+static const char*const CHOICES_311[]={"Off", "On"};
+static const char*const CHOICES_312[]={"Off", "On"};
+static const char*const CHOICES_313[]={"Off", "On"};
+static const char*const CHOICES_314[]={"Off", "On"};
+static const char*const CHOICES_315[]={"Off", "On"};
+static const char*const CHOICES_316[]={"Off", "On"};
+static const char*const CHOICES_317[]={"Off", "On"};
+static const char*const CHOICES_318[]={"Off", "On"};
+static const char*const CHOICES_319[]={"Off", "On"};
+static const char*const CHOICES_320[]={"Off", "On"};
+static const char*const CHOICES_321[]={"Off", "On"};
+static const char*const CHOICES_322[]={"Off", "On"};
+static const char*const CHOICES_323[]={"Off", "On"};
+static const char*const CHOICES_324[]={"Off", "On"};
+static const char*const CHOICES_325[]={"Off", "On"};
+static const char*const CHOICES_327[]={"Off", "On"};
+static const char*const CHOICES_328[]={"Off", "On"};
+static const char*const CHOICES_329[]={"Off", "On"};
 static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"slot","Record Slot",1.0f,8.0f,1.0f,0.0f,NULL,0,0,1,0,1},
  {"pattern","Scratch Pattern",0.0f,7.0f,0.0f,0.0f,CHOICES_1,8,0,1,0,1},
@@ -341,15 +375,15 @@ static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"auto_scratch_lift","Scratch Flick",-6.0f,6.0f,0.0f,0.5f,NULL,0,0,0,0,1},
  {"auto_scratch_fader","Scratch Cut",0.0f,100.0f,100.0f,1.0f,NULL,0,0,0,0,1},
  {"auto_scratch_grab","Scratch Grab",0.0f,1.0f,0.0f,0.0f,CHOICES_161,2,0,1,0,1},
- {"take_arm","Arm Scratch Take",0.0f,1.0f,0.0f,0.0f,CHOICES_162,2,0,1,1,0},
- {"take_end","End Scratch Take",0.0f,1.0f,0.0f,0.0f,CHOICES_163,2,0,1,1,0},
- {"take_slot","Scratch Take",0.0f,3.0f,0.0f,0.0f,CHOICES_164,4,0,1,0,0},
- {"take_preview","Preview Take",0.0f,1.0f,0.0f,0.0f,CHOICES_165,2,0,1,1,0},
- {"take_learn","Learn Take Pad",0.0f,1.0f,0.0f,0.0f,CHOICES_166,2,0,1,1,0},
- {"take_status","Take Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
- {"take_info","Take Info",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
- {"take_export","Export Take WAV",0.0f,1.0f,0.0f,0.0f,CHOICES_169,2,0,1,1,0},
- {"take_export_status","WAV Export Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"reserved_162","Reserved",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"reserved_163","Reserved",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"reserved_164","Reserved",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"reserved_165","Reserved",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"reserved_166","Reserved",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"reserved_167","Reserved",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"reserved_168","Reserved",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"reserved_169","Reserved",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
+ {"reserved_170","Reserved",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,0,0},
  {"dj_profile","DJ Profile",0.0f,3.0f,0.0f,0.0f,CHOICES_171,4,0,1,0,0},
  {"dj_target","DJ Target",0.0f,13.0f,0.0f,0.0f,CHOICES_172,14,0,1,0,0},
  {"dj_learn","DJ Learn",0.0f,1.0f,0.0f,0.0f,CHOICES_173,2,0,1,1,0},
@@ -467,5 +501,47 @@ static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"map_label14","Pad note 15",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
  {"map_label15","Pad note 16",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
  {"map_status","Pad map status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
- {"map_check","Check pads",0.0f,1.0f,0.0f,0.0f,CHOICES_288,2,0,1,1,0}
+ {"map_check","Check pads",0.0f,1.0f,0.0f,0.0f,CHOICES_288,2,0,1,1,0},
+ {"pattern_tap56","Orbit to Chirp",0.0f,1.0f,0.0f,0.0f,CHOICES_289,2,0,1,1,0},
+ {"pattern_tap57","Two Click Bounce",0.0f,1.0f,0.0f,0.0f,CHOICES_290,2,0,1,1,0},
+ {"pattern_tap58","Crab Swing",0.0f,1.0f,0.0f,0.0f,CHOICES_291,2,0,1,1,0},
+ {"pattern_tap59","Double Tear",0.0f,1.0f,0.0f,0.0f,CHOICES_292,2,0,1,1,0},
+ {"pattern_tap60","Tear to Crab Flare",0.0f,1.0f,0.0f,0.0f,CHOICES_293,2,0,1,1,0},
+ {"pattern_tap61","Circular Flare",0.0f,1.0f,0.0f,0.0f,CHOICES_294,2,0,1,1,0},
+ {"pattern_tap62","Vocal Recut",0.0f,1.0f,0.0f,0.0f,CHOICES_295,2,0,1,1,0},
+ {"pattern_tap63","Delayed Double",0.0f,1.0f,0.0f,0.0f,CHOICES_296,2,0,1,1,0},
+ {"pattern_tap64","Orbit Conversation",0.0f,1.0f,0.0f,0.0f,CHOICES_297,2,0,1,1,0},
+ {"pattern_tap65","Pitch Cut Replay",0.0f,1.0f,0.0f,0.0f,CHOICES_298,2,0,1,1,0},
+ {"pattern_tap66","Backbeat Tears",0.0f,1.0f,0.0f,0.0f,CHOICES_299,2,0,1,1,0},
+ {"pattern_tap67","Click Ladder",0.0f,1.0f,0.0f,0.0f,CHOICES_300,2,0,1,1,0},
+ {"pattern_tap68","Funk Recut",0.0f,1.0f,0.0f,0.0f,CHOICES_301,2,0,1,1,0},
+ {"pattern_tap69","Double Time Edit",0.0f,1.0f,0.0f,0.0f,CHOICES_302,2,0,1,1,0},
+ {"pattern_tap70","Break Rebuild",0.0f,1.0f,0.0f,0.0f,CHOICES_303,2,0,1,1,0},
+ {"pattern_tap71","Orbit Finale",0.0f,1.0f,0.0f,0.0f,CHOICES_304,2,0,1,1,0},
+ {"pattern_tap72","Aquaman Pauses",0.0f,1.0f,0.0f,0.0f,CHOICES_305,2,0,1,1,0},
+ {"pattern_tap73","Boomerang Flow",0.0f,1.0f,0.0f,0.0f,CHOICES_306,2,0,1,1,0},
+ {"pattern_tap74","Inverted Triplets",0.0f,1.0f,0.0f,0.0f,CHOICES_307,2,0,1,1,0},
+ {"pattern_tap75","Reverse Reset",0.0f,1.0f,0.0f,0.0f,CHOICES_308,2,0,1,1,0},
+ {"pattern_tap76","Closing the Gaps",0.0f,1.0f,0.0f,0.0f,CHOICES_309,2,0,1,1,0},
+ {"pattern_tap77","Six Note Switch",0.0f,1.0f,0.0f,0.0f,CHOICES_310,2,0,1,1,0},
+ {"pattern_tap78","Scratch Drummer",0.0f,1.0f,0.0f,0.0f,CHOICES_311,2,0,1,1,0},
+ {"pattern_tap79","Triplet Spiral",0.0f,1.0f,0.0f,0.0f,CHOICES_312,2,0,1,1,0},
+ {"pattern_tap80","Reverse Conversation",0.0f,1.0f,0.0f,0.0f,CHOICES_313,2,0,1,1,0},
+ {"pattern_tap81","Percussion Exchange",0.0f,1.0f,0.0f,0.0f,CHOICES_314,2,0,1,1,0},
+ {"pattern_tap82","Micro Bursts",0.0f,1.0f,0.0f,0.0f,CHOICES_315,2,0,1,1,0},
+ {"pattern_tap83","Three Against Four",0.0f,1.0f,0.0f,0.0f,CHOICES_316,2,0,1,1,0},
+ {"pattern_tap84","Drum Solo",0.0f,1.0f,0.0f,0.0f,CHOICES_317,2,0,1,1,0},
+ {"pattern_tap85","Orbiting Triplets",0.0f,1.0f,0.0f,0.0f,CHOICES_318,2,0,1,1,0},
+ {"pattern_tap86","Inversion Relay",0.0f,1.0f,0.0f,0.0f,CHOICES_319,2,0,1,1,0},
+ {"pattern_tap87","Cosmic Dialogue",0.0f,1.0f,0.0f,0.0f,CHOICES_320,2,0,1,1,0},
+ {"map_view4","View E",0.0f,1.0f,0.0f,0.0f,CHOICES_321,2,0,1,1,0},
+ {"map_view5","View F",0.0f,1.0f,0.0f,0.0f,CHOICES_322,2,0,1,1,0},
+ {"bank_e_start","E LEARN E",0.0f,1.0f,0.0f,0.0f,CHOICES_323,2,0,1,1,0},
+ {"bank_e_cancel","E CANCEL",0.0f,1.0f,0.0f,0.0f,CHOICES_324,2,0,1,1,0},
+ {"bank_e_off","E MIDI OFF",0.0f,1.0f,0.0f,0.0f,CHOICES_325,2,0,1,1,0},
+ {"bank_e_status","E MIDI Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"bank_f_start","F LEARN F",0.0f,1.0f,0.0f,0.0f,CHOICES_327,2,0,1,1,0},
+ {"bank_f_cancel","F CANCEL",0.0f,1.0f,0.0f,0.0f,CHOICES_328,2,0,1,1,0},
+ {"bank_f_off","F MIDI OFF",0.0f,1.0f,0.0f,0.0f,CHOICES_329,2,0,1,1,0},
+ {"bank_f_status","F MIDI Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0}
 };

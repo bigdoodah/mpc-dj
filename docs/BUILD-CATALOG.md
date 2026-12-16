@@ -9,8 +9,4 @@ The release uses the Open MPC release packager at commit
 `build_catalog_release.sh` for the exact invocation. The checked-in skin
 assets are the release inputs, so they do not need to be regenerated.
 
-For the release regression, save the original v1.0.0 source ZIP from the
-GitHub release, then run `./tests/run_release.sh /path/to/MPC-DJ-1.0.0-source.zip`.
-This uses GCC, Python, Pillow, system FFmpeg, and a test-only ALSA stand-in.
-It checks forward and backward project recall by running both plugin
-versions as native Linux host builds. It does not run the ARM64 plugin on an MPC.
+Run bash tests/run_140.sh to test native Linux host builds with a simulated MIDI port.

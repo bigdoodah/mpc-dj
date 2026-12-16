@@ -23,15 +23,15 @@ static double pump(AEffect*f,int n){
     return energy;
 }
 int main(void){
-    AEffect*f=VSTPluginMain(host);assert(f&&f->numParams==289);
+    AEffect*f=VSTPluginMain(host);assert(f&&f->numParams==331);
     assert(!f->dispatcher(f,26,247,0,NULL,0));
     f->setParameter(f,7,.76f);
     int presets=0,cutting=0;
-    for(int i=0;i<248;i++){
+    for(int i=0;i<VS_PARAM_COUNT;i++){
         if(strncmp(param(i)->key,"pattern_tap",11)||i==74)continue;
         f->setParameter(f,i,1);
         int closed=0,opened=0;
-        for(int k=0;k<3300;k++){
+        for(int k=0;k<7600;k++){
             pump(f,128);
             assert(fabsf(f->getParameter(f,7)-.76f)<.001f);
             if(cap<.01f)closed++;else if(fabsf(cap-.76f)<.001f)opened++;
@@ -44,7 +44,7 @@ int main(void){
         presets++;
     }
     printf("Tracked %d presets, %d with cuts, %d display updates\n",presets,cutting,frames);
-    assert(presets==55&&cutting>45&&!manual_writes);
+    assert(presets==87&&cutting>77&&!manual_writes);
     f->setParameter(f,9,1);f->setParameter(f,139,1);pump(f,128);assert(cap>.99f);
     f->setParameter(f,7,.32f);f->setParameter(f,139,0);pump(f,128);assert(fabsf(cap-.32f)<.001f);
     f->setParameter(f,9,0);f->setParameter(f,7,1);f->setParameter(f,36,1);

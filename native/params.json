@@ -1610,97 +1610,75 @@
     "default": "Off"
   },
   {
-    "key": "take_arm",
-    "name": "Arm Scratch Take",
-    "options": [
-      "Off",
-      "On"
-    ],
-    "default": "Off",
-    "momentary": true,
-    "automatable": false
-  },
-  {
-    "key": "take_end",
-    "name": "End Scratch Take",
-    "options": [
-      "Off",
-      "On"
-    ],
-    "default": "Off",
-    "momentary": true,
-    "automatable": false
-  },
-  {
-    "key": "take_slot",
-    "name": "Scratch Take",
-    "options": [
-      "1",
-      "2",
-      "3",
-      "4"
-    ],
-    "default": "1",
-    "automatable": false
-  },
-  {
-    "key": "take_preview",
-    "name": "Preview Take",
-    "options": [
-      "Off",
-      "On"
-    ],
-    "default": "Off",
-    "momentary": true,
-    "automatable": false
-  },
-  {
-    "key": "take_learn",
-    "name": "Learn Take Pad",
-    "options": [
-      "Off",
-      "On"
-    ],
-    "default": "Off",
-    "momentary": true,
-    "automatable": false
-  },
-  {
-    "key": "take_status",
-    "name": "Take Status",
+    "key": "reserved_162",
+    "name": "Reserved",
     "min": 0,
     "max": 1,
     "default": 0,
-    "display": "string",
     "automatable": false
   },
   {
-    "key": "take_info",
-    "name": "Take Info",
+    "key": "reserved_163",
+    "name": "Reserved",
     "min": 0,
     "max": 1,
     "default": 0,
-    "display": "string",
     "automatable": false
   },
   {
-    "key": "take_export",
-    "name": "Export Take WAV",
-    "options": [
-      "Off",
-      "On"
-    ],
-    "default": "Off",
-    "momentary": true,
-    "automatable": false
-  },
-  {
-    "key": "take_export_status",
-    "name": "WAV Export Status",
+    "key": "reserved_164",
+    "name": "Reserved",
     "min": 0,
     "max": 1,
     "default": 0,
-    "display": "string",
+    "automatable": false
+  },
+  {
+    "key": "reserved_165",
+    "name": "Reserved",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "reserved_166",
+    "name": "Reserved",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "reserved_167",
+    "name": "Reserved",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "reserved_168",
+    "name": "Reserved",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "reserved_169",
+    "name": "Reserved",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "reserved_170",
+    "name": "Reserved",
+    "min": 0,
+    "max": 1,
+    "default": 0,
     "automatable": false
   },
   {
@@ -3003,5 +2981,467 @@
     "default": "Off",
     "momentary": true,
     "automatable": false
+  },
+  {
+    "key": "pattern_tap56",
+    "name": "Orbit to Chirp",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap57",
+    "name": "Two Click Bounce",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap58",
+    "name": "Crab Swing",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap59",
+    "name": "Double Tear",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap60",
+    "name": "Tear to Crab Flare",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap61",
+    "name": "Circular Flare",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap62",
+    "name": "Vocal Recut",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap63",
+    "name": "Delayed Double",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap64",
+    "name": "Orbit Conversation",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap65",
+    "name": "Pitch Cut Replay",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap66",
+    "name": "Backbeat Tears",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap67",
+    "name": "Click Ladder",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap68",
+    "name": "Funk Recut",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap69",
+    "name": "Double Time Edit",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap70",
+    "name": "Break Rebuild",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap71",
+    "name": "Orbit Finale",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap72",
+    "name": "Aquaman Pauses",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap73",
+    "name": "Boomerang Flow",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap74",
+    "name": "Inverted Triplets",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap75",
+    "name": "Reverse Reset",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap76",
+    "name": "Closing the Gaps",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap77",
+    "name": "Six Note Switch",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap78",
+    "name": "Scratch Drummer",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap79",
+    "name": "Triplet Spiral",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap80",
+    "name": "Reverse Conversation",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap81",
+    "name": "Percussion Exchange",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap82",
+    "name": "Micro Bursts",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap83",
+    "name": "Three Against Four",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap84",
+    "name": "Drum Solo",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap85",
+    "name": "Orbiting Triplets",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap86",
+    "name": "Inversion Relay",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "pattern_tap87",
+    "name": "Cosmic Dialogue",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_view4",
+    "name": "View E",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "map_view5",
+    "name": "View F",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_e_start",
+    "name": "E LEARN E",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_e_cancel",
+    "name": "E CANCEL",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_e_off",
+    "name": "E MIDI OFF",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_e_status",
+    "name": "E MIDI Status",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "bank_f_start",
+    "name": "F LEARN F",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_f_cancel",
+    "name": "F CANCEL",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_f_off",
+    "name": "F MIDI OFF",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "bank_f_status",
+    "name": "F MIDI Status",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
   }
 ]
