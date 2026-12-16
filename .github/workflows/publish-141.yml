@@ -1,0 +1,23 @@
+name: Publish MPC DJ 1.4.1
+on:
+  push:
+    branches: [publish-mpc-dj-1.4.1]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify package and publish tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = "f9d22dc99208d163f7da0466353fb79778b55a1a"
+          echo '747094036aa6416100d7e56cd82ef13fe5ab62e4c4efe57bd36abc72f01c6953  MPC-DJ-1.4.1-mpc-aarch64.zip' | sha256sum -c -
+          git archive --format=zip --output=MPC-DJ-1.4.1-source.zip f9d22dc99208d163f7da0466353fb79778b55a1a
+          gh release create v1.4.1 --target f9d22dc99208d163f7da0466353fb79778b55a1a --title "MPC DJ v1.4.1 · Internal storage for Key 37 G2 and Live III" --notes-file docs/Release-1.4.1.md MPC-DJ-1.4.1-mpc-aarch64.zip MPC-DJ-1.4.1-source.zip
