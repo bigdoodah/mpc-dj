@@ -28,7 +28,7 @@ def button(a,pid,label,x,y,w,h,solid=False):
  k='mapbtn'+str(pid);paint(k,label,w,h,solid=solid);a.append(btn(label,pid,x,y,w,h,k,2,1))
 a=items('M7G');a[:]=[x for x in a if not x['componentData']['name'].startswith('take_')]
 a.append(value(204,798,408,430,38,'Active routine',21,'ff83e1cf'))
-im=Image.open(D/'deck_panel.png');d=ImageDraw.Draw(im);d.rectangle((790,407,1236,451),fill='#1c2327');d.rectangle((1038,35,1236,89),fill='#1c2327');d.text((1062,42),'MPC DJ 1.4.0',font=F(18,True),fill='white');im.save(D/'deck_panel.png')
+im=Image.open(D/'deck_panel.png');d=ImageDraw.Draw(im);d.rectangle((790,407,1236,451),fill='#1c2327');d.rectangle((1038,35,1236,89),fill='#1c2327');d.text((1062,42),'MPC DJ 1.4.1',font=F(18,True),fill='white');im.save(D/'deck_panel.png')
 a=items('PAD MAP');del a[:4]
 for j,pid in enumerate([251,252,253,254,321,322]):button(a,pid,'BANK '+'ABCDEF'[j],36+134*j,91,125,62)
 paint('mapbtn248','AUTO MAP A–F',364,74,solid=True)

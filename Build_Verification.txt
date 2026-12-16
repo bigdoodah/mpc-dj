@@ -1,4 +1,9 @@
-MPC DJ 1.4.0 ARM64 release. Native Linux tests with simulated ALSA. No physical MPC test.
+MPC DJ 1.4.1 ARM64 release. Native Linux tests with simulated drives and ALSA. No physical MPC test.
+PASS: empty NVMe placeholder, separate Storage, Akai Internal and SD Card.
+PASS: Key 37 User Data and Live III roots, alias deduplication, path boundaries, favorites, USB, and missing storage.
+PASS: native directory listing, row selection, folder navigation, async WAV load, atomic audio handoff, storage selection.
+PASS quick folder/selection and explicit load, async selected-slot handoff, recent file persisted across plugin instances
+PASS: VST Import controls, Key storage WAV playback and switching to Live NVMe.
 PASS 31 routed CCs: seven buttons, both scratch directions, sample anchor, cuts, and release
 PASS 55 presets, stop cuts, retrigger, cut edges, 8 cues, 64 pad map, check/edit, collision, overflow, default reload and no physical echo
 PASS 32 distinct E/F scores, valid strokes, audio, duration at 85 BPM, project recall, physical pads and CC85 capture/replay
@@ -17,4 +22,3 @@ PASS 18 buffer sizes, at most 16 frames per slice, raw and button delivery, one 
 44100 Hz 5000 grabs: 0 silent strokes, 0 stuck releases, worst phase error 0.00000162 turns
 48000 Hz 5000 grabs: 0 silent strokes, 0 stuck releases, worst phase error 0.00000163 turns
 PASS 2000 full output queues, both release orders
-PASS 1.3.9 import with and without embedded Take, A-D retained, legacy payload dropped

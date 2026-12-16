@@ -9,4 +9,4 @@ The release uses the Open MPC release packager at commit
 `build_catalog_release.sh` for the exact invocation. The checked-in skin
 assets are the release inputs, so they do not need to be regenerated.
 
-Run bash tests/run_140.sh to test native Linux host builds with a simulated MIDI port.
+Run bash tests/run_141.sh to test native Linux host builds with a simulated MIDI port.
