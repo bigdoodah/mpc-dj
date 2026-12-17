@@ -1,0 +1,23 @@
+name: Publish MPC DJ 1.5.0
+on:
+  push:
+    branches: [publish-mpc-dj-1.5.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify package and publish tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = "7f134d55b4d90988d098a343e650ae28b9377961"
+          echo '044905e2d1ec9e2034bfdf521a517e1859816936de6c14ca5ff1533a37a8d80a  MPC-DJ-1.5.0-mpc-aarch64.zip' | sha256sum -c -
+          git archive --format=zip --output=MPC-DJ-1.5.0-source.zip 7f134d55b4d90988d098a343e650ae28b9377961
+          gh release create v1.5.0 --target 7f134d55b4d90988d098a343e650ae28b9377961 --title "MPC DJ v1.5.0 · Eight cues across multiple samples" --notes-file docs/Release-1.5.0.md MPC-DJ-1.5.0-mpc-aarch64.zip MPC-DJ-1.5.0-source.zip
