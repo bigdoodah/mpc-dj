@@ -33,6 +33,7 @@
 #define SR 44100
 #define BASE_RPS (5./9.)
 #define MAX_SLOTS 8
+#define ALL_SLOTS 16
 #define MAX_SECONDS 45
 #define PI 3.14159265358979323846
 
@@ -45,10 +46,10 @@ static const unsigned char kDefaultBankANotes[16]={
 };
 static const unsigned char default_b[16]={52,53,55,57,59,60,62,64,65,67,69,71,72,74,76,77};
 static const int b_pattern[16]={5,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23};
-typedef struct sample { float *data; uint32_t frames; struct sample *next; _Atomic unsigned refs; char name[128]; float wave[WAVE_BINS]; } sample_t;
+typedef struct sample { float *data; uint32_t frames; struct sample *next; _Atomic unsigned refs; char path[VS_SOURCE_PATH_MAX]; char name[128]; float wave[WAVE_BINS]; } sample_t;
 typedef struct {
-    sample_t *slots[MAX_SLOTS];
-    _Atomic(sample_t*) pending[MAX_SLOTS];
+    sample_t *slots[ALL_SLOTS];
+    _Atomic(sample_t*) pending[ALL_SLOTS];
     _Atomic(sample_t*) retired;
     vs_browser_t *browser;
     sample_t *audition;
@@ -71,7 +72,7 @@ typedef struct {
     int replay_grab;
 
     pthread_mutex_t source_mu; /* never taken by render() */
-    char sources[MAX_SLOTS][VS_SOURCE_PATH_MAX];
+    char sources[ALL_SLOTS][VS_SOURCE_PATH_MAX];
     int bank_number, active_bank;
     int slot, pattern, curve, hamster, motor, touch, rpm, reset, pitch_range;
     int modwheel_mode; /* 0: CC1 scratch, 1: CC1 crossfader */
@@ -112,11 +113,12 @@ typedef struct {
     double last_scratch_frame;
     unsigned test_taps;
     /* Main cue + eight hot cues, saved for all eight sample slots. */
-    double cue_points[MAX_SLOTS][9];
-    uint32_t cue_valid[MAX_SLOTS];
-    unsigned active_cue[MAX_SLOTS]; /* most recently selected cue per sample slot */
-    int hot_store, hold_cue;
-    _Atomic unsigned pending_cue_clear[MAX_SLOTS];
+    double cue_points[ALL_SLOTS][9];
+    uint32_t cue_valid[ALL_SLOTS];
+    unsigned active_cue[ALL_SLOTS]; /* most recently selected cue per sample slot */
+    int hot_store, hold_cue, base_slot, bypass;
+    unsigned pinned; /* render-owned overrides of browser paths */
+    _Atomic unsigned pending_cue_clear[ALL_SLOTS];
 } deck_t;
 
 static float clampf(float v, float a, float b) {return v<a?a:(v>b?b:v);}
@@ -229,7 +231,7 @@ static int decode_path(sample_t *s,const char *path){
 }
 static int load_from_browser(void *inst,int slot,const char *path){
     deck_t*d=(deck_t*)inst;
-    if(!d||slot< -2||slot>=MAX_SLOTS)return 0;
+    if(!d||slot< -2||slot>=ALL_SLOTS)return 0;
     if(slot==-2){
         free_sample(atomic_exchange_explicit(&d->pending_audition,NULL,memory_order_acq_rel));
         atomic_store_explicit(&d->cancel_audition,1,memory_order_release);
@@ -237,6 +239,7 @@ static int load_from_browser(void *inst,int slot,const char *path){
     }
     sample_t*s=new_sample();if(!s)return 0;
     if(path && path[0]){
+        snprintf(s->path,sizeof s->path,"%s",path);
         int decoded=decode_path(s,path);
         if(decoded<=0||!s->data||s->frames<4){free_sample(s);return decoded<0?-1:0;}
         const char *base=strrchr(path,'/');
@@ -263,7 +266,7 @@ static int load_from_browser(void *inst,int slot,const char *path){
 static void copy_sources(void *context,char paths[8][4096]){
     deck_t*d=(deck_t*)context;
     pthread_mutex_lock(&d->source_mu);
-    memcpy(paths,d->sources,sizeof d->sources);
+    memcpy(paths,d->sources,MAX_SLOTS*VS_SOURCE_PATH_MAX);
     pthread_mutex_unlock(&d->source_mu);
 }
 #include "pad_map.h"
@@ -282,10 +285,10 @@ static void *create(const char *dir){
     memset(d->bank_a_candidate,255,sizeof(d->bank_a_candidate));
     d->bank_a_last_note=-1;
     d->last_midi_note=-1;
-    for(int i=0;i<MAX_SLOTS;i++){
+    for(int i=0;i<ALL_SLOTS;i++){
         atomic_init(&d->pending[i],NULL);
         atomic_init(&d->pending_cue_clear[i],0);
-        if(!dir)continue;
+        if(!dir||i>=MAX_SLOTS)continue;
         char path[1024];
 #ifdef VS_ENABLE_FFMPEG
         const char *const exts[]={"wav","mp3","flac"};
@@ -307,10 +310,10 @@ static void *create(const char *dir){
             if(!winner[0]||st.st_mtime>=newest.st_mtime){snprintf(winner,sizeof winner,"%s",path);newest=st;}
 #endif
         }
-        if(winner[0]){sample_t*sm=new_sample();if(sm){if(decode_path(sm,winner)>0){const char *base=strrchr(winner,'/');snprintf(sm->name,sizeof sm->name,"%.127s",base?base+1:winner);d->slots[i]=sm;compute_waveform(sm);snprintf(d->sources[i],sizeof d->sources[i],"%s",winner);}else free_sample(sm);}}
+        if(winner[0]){sample_t*sm=new_sample();if(sm){if(decode_path(sm,winner)>0){const char *base=strrchr(winner,'/');snprintf(sm->name,sizeof sm->name,"%.127s",base?base+1:winner);d->slots[i]=sm;compute_waveform(sm);snprintf(d->sources[i],sizeof d->sources[i],"%s",winner);memcpy(sm->path,d->sources[i],sizeof sm->path);}else free_sample(sm);}}
 #else
         int n=snprintf(path,sizeof path,"%s/%d.wav",dir,i+1);
-        if(n>0 && n<(int)sizeof path){sample_t*sm=new_sample();if(sm){if(load_wav(sm,path)){const char *base=strrchr(path,'/');snprintf(sm->name,sizeof sm->name,"%.127s",base?base+1:path);d->slots[i]=sm;compute_waveform(sm);snprintf(d->sources[i],sizeof d->sources[i],"%s",path);}else free_sample(sm);}}
+        if(n>0 && n<(int)sizeof path){sample_t*sm=new_sample();if(sm){if(load_wav(sm,path)){const char *base=strrchr(path,'/');snprintf(sm->name,sizeof sm->name,"%.127s",base?base+1:path);d->slots[i]=sm;compute_waveform(sm);snprintf(d->sources[i],sizeof d->sources[i],"%s",path);memcpy(sm->path,d->sources[i],sizeof sm->path);}else free_sample(sm);}}
 #endif
     }
     atomic_init(&d->retired,NULL);
@@ -323,7 +326,7 @@ static void *create(const char *dir){
 static void destroy(void *inst){
     deck_t*d=(deck_t*)inst;if(!d)return;
     vs_browser_destroy(d->browser); /* worker cannot publish any more samples */
-    for(int i=0;i<MAX_SLOTS;i++){
+    for(int i=0;i<ALL_SLOTS;i++){
         free_sample(d->slots[i]);
         free_sample(atomic_exchange(&d->pending[i],NULL));
     }
@@ -388,10 +391,57 @@ static void cue_hold(deck_t *d,int enabled){
     if(enabled&&!d->hold_cue){d->hold_cue=1;cue_jump(d,0);}
     else if(!enabled&&d->hold_cue){d->hold_cue=0;if(!d->motor)d->speed=0.f;cue_jump(d,0);}
 }
+static int hot_target(const deck_t*d,int which){
+    const int i=7+which;
+    return !d->bypass&&d->slots[i]&&d->slots[i]->data?i:d->base_slot;
+}
+static void switch_deck(deck_t*d,int target){
+    if(d->slot==target)return;
+    d->slot=target;d->wave_revision++;d->bank_a_revision++;
+    d->head=0;align_record(d);trigger_pattern(d,0);reset_voice(d);clear_grip(d);
+    d->cue_fade=0.f;
+}
+static void retire_sample(deck_t*d,sample_t*s);
+/* All slots share immutable decoded PCM. Each pad owns only its marker.
+ * The VST render lock serializes pad operations and project snapshots. */
+static void pin_mark(deck_t*d,int which,int source,double frame){
+    int j=7+which;
+    sample_t*s=d->slots[source],*old=d->slots[j];
+    if(!s||!s->data||!s->path[0])return;
+    if(s!=old){
+        atomic_fetch_add_explicit(&s->refs,1,memory_order_relaxed);
+        d->slots[j]=s;
+        retire_sample(d,old);
+        memset(d->cue_points[j],0,sizeof d->cue_points[j]);
+        d->cue_valid[j]=0;
+    }
+    d->pinned|=1u<<(which-1);
+    d->cue_points[j][which]=frame;
+    d->cue_valid[j]|=1u<<which;
+    d->active_cue[j]=which;
+    d->bank_a_revision++;
+}
+/* Leave ordinary single-record projects untouched until the record changes. */
+static void keep_marks(deck_t*d){
+    int base=d->base_slot;
+    if(d->bypass)return;
+    for(int k=1;k<=8;k++)
+        if((d->cue_valid[base]&(1u<<k))&&hot_target(d,k)==base)
+            pin_mark(d,k,base,d->cue_points[base][k]);
+}
 static void hot_trigger(deck_t*d,int which){
     if(which<1||which>8)return;
-    if(d->hot_store){cue_store(d,which);d->hot_store=0;}
-    else cue_jump(d,which);
+    int target=hot_target(d,which);
+    if(d->hot_store){
+        if(target==d->slot)cue_store(d,which);
+        else if(!d->bypass){
+            pin_mark(d,which,d->slot,d->head);
+            if(d->slots[d->slot]&&d->slots[7+which]==d->slots[d->slot])d->slot=7+which;
+        }
+        d->hot_store=0;return;
+    }
+    switch_deck(d,target);
+    cue_jump(d,which);
 }
 /* Keep the familiar MIDI notes unless a learned scratch or CUT pad owns
  * one. Use a separate upper range (not legacy patterns or sample slots). */
@@ -696,7 +746,8 @@ static void midi(void *inst,const uint8_t *m,int len){
         }
         if(!down)return;
         if(number>=80&&number<=87){
-            d->slot=number-80;d->wave_revision++;
+            if(number-80!=d->base_slot)keep_marks(d);
+            d->base_slot=d->slot=number-80;d->wave_revision++;
             d->head=0;align_record(d);d->phase=0.;reset_voice(d);clear_grip(d);
         }
     }
@@ -838,6 +889,18 @@ void vs_dj_release(void*inst,int coast){
 }
 static void set_param(void*inst,const char*k,const char*v){
     deck_t*d=(deck_t*)inst;if(!d||!k||!v)return;
+    if(!strcmp(k,"link_toggle")){
+        if(!strcmp(v,"On")||!strcmp(v,"1")){
+            d->bypass=!d->bypass;d->bank_a_revision++;
+            if(d->bypass)switch_deck(d,d->base_slot);
+        }
+        return;
+    }
+    if(!strncmp(k,"link_set",8)||!strncmp(k,"link_del",8)){
+        if(k[8]>='1'&&k[8]<='8'&&!k[9]&&(!strcmp(v,"On")||!strcmp(v,"1")))
+            vs_browser_set(d->browser,k[5]=='s'?"assign_audio":"unlink_audio","On",8+k[8]-'1');
+        return;
+    }
     if(!strncmp(k,"map_",4)){
         if(!strcmp(v,"On")||!strcmp(v,"1"))map_command(d,k);
         return;
@@ -952,7 +1015,7 @@ static void set_param(void*inst,const char*k,const char*v){
         char *end=NULL;long row=strtol(k+12,&end,10);
         if(end&&!*end&&row>=1&&row<=6&&(!strcmp(v,"On")||!strcmp(v,"1"))){
             char key[32];snprintf(key,sizeof(key),"browse_quick%ld",row);
-            vs_browser_set(d->browser,key,"1",d->slot);
+            vs_browser_set(d->browser,key,"1",d->base_slot);
         }
         return;
     }
@@ -960,7 +1023,7 @@ static void set_param(void*inst,const char*k,const char*v){
         char *end=NULL;long row=strtol(k+11,&end,10);
         if(end && !*end && row>=1 && row<=6 && (!strcmp(v,"On")||!strcmp(v,"1"))){
             char key[32];snprintf(key,sizeof(key),"browse_row%ld",row);
-            vs_browser_set(d->browser,key,"1",d->slot);
+            vs_browser_set(d->browser,key,"1",d->base_slot);
         }
         return;
     }
@@ -986,7 +1049,7 @@ static void set_param(void*inst,const char*k,const char*v){
     if(!strcmp(k,"test_tap")) {if(!strcmp(v,"On")||!strcmp(v,"1"))d->test_taps++;return;}
     if((!strcmp(k,"browse_load")||!strcmp(k,"browse_audition_stop")) &&
         (!strcmp(v,"On")||atof(v)>.5))atomic_store_explicit(&d->cancel_audition,1,memory_order_release);
-    if(vs_browser_set(d->browser,k,v,d->slot))return;
+    if(vs_browser_set(d->browser,k,v,d->base_slot))return;
     if(!strcmp(k,"bank_number")){int num=atoi(v);if(num>=1&&num<=16)d->bank_number=num;return;}
     if(!strcmp(k,"bank_save")){if(!strcmp(v,"On")||!strcmp(v,"1")){
         d->active_bank=d->bank_number;vs_browser_save_bank(d->browser,d->bank_number);
@@ -995,6 +1058,9 @@ static void set_param(void*inst,const char*k,const char*v){
         d->active_bank=d->bank_number;vs_browser_load_bank(d->browser,d->bank_number);
     }return;}
     if(!strcmp(k,"slot")) {int newslot=atoi(v)-1;if(newslot>=0&&newslot<8){
+        if(newslot!=d->base_slot)keep_marks(d);
+        d->base_slot=newslot;
+        if(d->slot>=8)switch_deck(d,newslot);
         if(newslot!=d->slot)d->wave_revision++;
         if(newslot!=d->slot){d->slot=newslot;d->head=0;align_record(d);reset_voice(d);clear_grip(d);}
     }}
@@ -1078,6 +1144,11 @@ static int get_param(void*inst,const char*k,char*b,int n){
         if(!map_enabled(d,j))return snprintf(b,n,"%c%02d    --",'A'+j,i+1);
         return snprintf(b,n,"%c%02d    %d",'A'+j,i+1,map_bank(d,j)[i]);
     }
+    if(!strcmp(k,"link_state"))return snprintf(b,n,"%s",d->bypass?"ORIGINAL CUES":"CUE FILES ON");
+    if(!strncmp(k,"link_name",9)&&k[9]>='1'&&k[9]<='8'&&!k[10]){
+        int i=8+k[9]-'1';sample_t*s=d->slots[i];
+        return snprintf(b,n,"%s",s&&s->data?s->name:"Original cue");
+    }
     if(vs_browser_get(d->browser,k,b,n))return (int)strlen(b);
     if(!strcmp(k,"deck_play")||!strcmp(k,"deck_stop")||!strcmp(k,"test_tap")||
        !strcmp(k,"set_cue")||!strncmp(k,"hot_cue",7)||!strncmp(k,"browse_quick",12)||
@@ -1144,7 +1215,7 @@ static int get_param(void*inst,const char*k,char*b,int n){
     }
     if(!strcmp(k,"hot_store"))return snprintf(b,n,"%s",d->hot_store?"On":"Off");
     if(!strcmp(k,"cue_info")){
-        char hot[9];for(int i=0;i<8;i++)hot[i]=(d->cue_valid[d->slot]&(2u<<i))?'1'+i:'-';hot[8]=0;
+        char hot[9];for(int i=0;i<8;i++)hot[i]=hot_target(d,i+1)>=8?'*':(d->cue_valid[d->base_slot]&(2u<<i))?'1'+i:'-';hot[8]=0;
         return snprintf(b,n,"CUE:%s HOT:%s",(d->cue_valid[d->slot]&1u)?"SET":"START",hot);
     }
     if(!strcmp(k,"test_count"))return snprintf(b,n,"TAPS: %u  MOTOR: %s",d->test_taps,d->motor?"ON":"OFF");
@@ -1156,7 +1227,7 @@ static int get_param(void*inst,const char*k,char*b,int n){
     if(!strcmp(k,"debug_phase"))return snprintf(b,n,"%.8f",d->phase);
     if(!strcmp(k,"bank_number"))return snprintf(b,n,"%d",d->bank_number);
     if(!strcmp(k,"bank_save")||!strcmp(k,"bank_load"))return snprintf(b,n,"0");
-    if(!strcmp(k,"slot"))return snprintf(b,n,"%d",d->slot+1);
+    if(!strcmp(k,"slot"))return snprintf(b,n,"%d",d->base_slot+1);
     if(!strcmp(k,"pattern"))return snprintf(b,n,"%s",patterns[d->pattern<8?d->pattern:0]);
     if(!strcmp(k,"pattern_ext"))return snprintf(b,n,"%s",extended_patterns[d->pattern<EXT_PATTERNS?d->pattern:0]);
     if(!strcmp(k,"modwheel_mode"))return snprintf(b,n,"%s",d->modwheel_mode?"Crossfader":"Scratch");
@@ -1203,21 +1274,35 @@ static float fader_gain(deck_t*d){
     return sinf(x*(float)PI*.5f);
 }
 static void retire_sample(deck_t*d,sample_t*s){
+    /* Only the final slot owner may enqueue the intrusive list node. */
+    if(s&&atomic_load_explicit(&s->refs,memory_order_relaxed)>1){
+        atomic_fetch_sub_explicit(&s->refs,1,memory_order_relaxed);
+        return;
+    }
     if(s){sample_t*first=atomic_load_explicit(&d->retired,memory_order_relaxed);
         do{s->next=first;}while(!atomic_compare_exchange_weak_explicit(&d->retired,&first,s,memory_order_release,memory_order_relaxed));}
 }
 static void render_chunk(deck_t*d,float*out,int frames){
-    for(int slot=0;slot<MAX_SLOTS;slot++){
+    for(int slot=0;slot<ALL_SLOTS;slot++){
         sample_t *incoming=atomic_exchange_explicit(&d->pending[slot],NULL,memory_order_acq_rel);
         if(incoming){
-            if(atomic_exchange_explicit(&d->pending_cue_clear[slot],0,memory_order_acq_rel)){
+            int changed=atomic_exchange_explicit(&d->pending_cue_clear[slot],0,memory_order_acq_rel);
+            if(changed&&slot==d->base_slot)keep_marks(d);
+            if(slot>=8&&(d->pinned&(1u<<(slot-8)))){
+                changed=1;
+                d->pinned&=~(1u<<(slot-8));
+            }
+            if(changed){
                 d->cue_valid[slot]=0;
                 d->active_cue[slot]=0;
                 memset(d->cue_points[slot],0,sizeof d->cue_points[slot]);
             }
             sample_t *old=d->slots[slot];d->slots[slot]=incoming;
-            if(old){sample_t*first=atomic_load_explicit(&d->retired,memory_order_relaxed);
-                do{old->next=first;}while(!atomic_compare_exchange_weak_explicit(&d->retired,&first,old,memory_order_release,memory_order_relaxed));}
+            retire_sample(d,old);
+            if(slot>=8){
+                d->bank_a_revision++;
+                if(slot==d->slot&&!incoming->data){switch_deck(d,d->base_slot);cue_jump(d,slot-7);}
+            }else if(slot==d->base_slot&&d->slot>=8)switch_deck(d,slot);
             if(slot==d->slot){d->head=0;align_record(d);d->phase=0;reset_voice(d);clear_grip(d);d->wave_revision++;}
         }
     }
@@ -1506,7 +1591,17 @@ void vs_snapshot_sources(void *inst, vs_project_snapshot *snap){
     memcpy(snap->ef,d->extra+2,32);memcpy(snap->ef_enabled,d->enabled+2,2);
     memcpy(snap->bank_b_note,d->b_note,16);snap->bank_b_custom=d->b_custom;
     snap->bank=(uint32_t)d->active_bank;
-    memcpy(snap->paths,d->sources,sizeof d->sources);
+    memcpy(snap->paths,d->sources,sizeof snap->paths);
+    memcpy(snap->cue_paths,d->sources+8,sizeof snap->cue_paths);
+    snap->bypass=d->bypass;
+    for(int i=0;i<8;i++){
+        int j=8+i;
+        if(d->pinned&(1u<<i))memcpy(snap->cue_paths[i],d->slots[j]->path,VS_SOURCE_PATH_MAX);
+        unsigned bits=atomic_load(&d->pending_cue_clear[j])?0:d->cue_valid[j];
+        snap->linked_bits[i]=(bits&1u)|((bits>>i)&2u);
+        snap->linked_marks[i][0]=d->cue_points[j][0];
+        snap->linked_marks[i][1]=d->cue_points[j][i+1];
+    }
     memcpy(snap->bank_a_note,d->bank_a_note,sizeof d->bank_a_note);
     snap->bank_a_custom=d->bank_a_custom?1u:0u;
     snap->reserved_midi[0]=(uint8_t)(d->cut_note_custom?1:0);
@@ -1524,7 +1619,21 @@ void vs_restore_sources(void *inst, const vs_project_snapshot *snap){
     map_cancel(d);
     d->active_bank=(int)snap->bank;
     if(d->active_bank)d->bank_number=d->active_bank;
-    memcpy(d->sources,snap->paths,sizeof d->sources);
+    memcpy(d->sources,snap->paths,sizeof snap->paths);
+    switch_deck(d,d->base_slot);
+    d->pinned=0;
+    d->bypass=snap->version>=10u&&snap->bypass;
+    memset(d->sources+8,0,sizeof snap->cue_paths);
+    if(snap->version>=10u)memcpy(d->sources+8,snap->cue_paths,sizeof snap->cue_paths);
+    for(int i=0;i<8;i++){
+        int j=8+i;unsigned bits=snap->version>=10u?snap->linked_bits[i]:0;
+        d->cue_valid[j]=(bits&1u)|((bits&2u)<<i);
+        d->active_cue[j]=0;
+        memset(d->cue_points[j],0,sizeof d->cue_points[j]);
+        if(bits&1u)d->cue_points[j][0]=snap->linked_marks[i][0];
+        if(bits&2u)d->cue_points[j][i+1]=snap->linked_marks[i][1];
+        atomic_store(&d->pending_cue_clear[j],0);
+    }
     /* Saved custom maps win. Legacy/unlearned projects use the built-in
      * Key 37 G2 Notes map just like a new instance. */
     if(snap->version>=4u && snap->bank_a_custom){
@@ -1565,4 +1674,6 @@ void vs_restore_sources(void *inst, const vs_project_snapshot *snap){
      * original path no longer exists). Project load remains nonblocking. */
     for(int i=0;i<MAX_SLOTS;i++)
         vs_browser_restore_slot(d->browser,i,snap->paths[i],d->active_bank);
+    for(int i=0;i<8;i++)
+        vs_browser_restore_slot(d->browser,8+i,snap->version>=10u?snap->cue_paths[i]:NULL,0);
 }

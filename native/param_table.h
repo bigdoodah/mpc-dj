@@ -1,6 +1,6 @@
 /* Generated from params.json. Do not edit manually. */
 #pragma once
-#define VS_PARAM_COUNT 331
+#define VS_PARAM_COUNT 357
 typedef struct {const char*key; const char*name; float minval,maxval,defval,default_norm; const char* const *choices; int nchoices,is_text,integer,momentary,automatable;} vs_param;
 static const char*const CHOICES_1[]={"Manual", "Baby", "Forward", "Chirp", "Transform", "Flare", "Crab", "Tear"};
 static const char*const CHOICES_2[]={"Off", "On"};
@@ -212,6 +212,23 @@ static const char*const CHOICES_325[]={"Off", "On"};
 static const char*const CHOICES_327[]={"Off", "On"};
 static const char*const CHOICES_328[]={"Off", "On"};
 static const char*const CHOICES_329[]={"Off", "On"};
+static const char*const CHOICES_331[]={"Off", "On"};
+static const char*const CHOICES_332[]={"Off", "On"};
+static const char*const CHOICES_333[]={"Off", "On"};
+static const char*const CHOICES_334[]={"Off", "On"};
+static const char*const CHOICES_335[]={"Off", "On"};
+static const char*const CHOICES_336[]={"Off", "On"};
+static const char*const CHOICES_337[]={"Off", "On"};
+static const char*const CHOICES_338[]={"Off", "On"};
+static const char*const CHOICES_339[]={"Off", "On"};
+static const char*const CHOICES_340[]={"Off", "On"};
+static const char*const CHOICES_341[]={"Off", "On"};
+static const char*const CHOICES_342[]={"Off", "On"};
+static const char*const CHOICES_343[]={"Off", "On"};
+static const char*const CHOICES_344[]={"Off", "On"};
+static const char*const CHOICES_345[]={"Off", "On"};
+static const char*const CHOICES_346[]={"Off", "On"};
+static const char*const CHOICES_355[]={"Off", "On"};
 static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"slot","Record Slot",1.0f,8.0f,1.0f,0.0f,NULL,0,0,1,0,1},
  {"pattern","Scratch Pattern",0.0f,7.0f,0.0f,0.0f,CHOICES_1,8,0,1,0,1},
@@ -543,5 +560,31 @@ static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"bank_f_start","F LEARN F",0.0f,1.0f,0.0f,0.0f,CHOICES_327,2,0,1,1,0},
  {"bank_f_cancel","F CANCEL",0.0f,1.0f,0.0f,0.0f,CHOICES_328,2,0,1,1,0},
  {"bank_f_off","F MIDI OFF",0.0f,1.0f,0.0f,0.0f,CHOICES_329,2,0,1,1,0},
- {"bank_f_status","F MIDI Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0}
+ {"bank_f_status","F MIDI Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"link_set1","Assign cue 1",0.0f,1.0f,0.0f,0.0f,CHOICES_331,2,0,1,1,0},
+ {"link_set2","Assign cue 2",0.0f,1.0f,0.0f,0.0f,CHOICES_332,2,0,1,1,0},
+ {"link_set3","Assign cue 3",0.0f,1.0f,0.0f,0.0f,CHOICES_333,2,0,1,1,0},
+ {"link_set4","Assign cue 4",0.0f,1.0f,0.0f,0.0f,CHOICES_334,2,0,1,1,0},
+ {"link_set5","Assign cue 5",0.0f,1.0f,0.0f,0.0f,CHOICES_335,2,0,1,1,0},
+ {"link_set6","Assign cue 6",0.0f,1.0f,0.0f,0.0f,CHOICES_336,2,0,1,1,0},
+ {"link_set7","Assign cue 7",0.0f,1.0f,0.0f,0.0f,CHOICES_337,2,0,1,1,0},
+ {"link_set8","Assign cue 8",0.0f,1.0f,0.0f,0.0f,CHOICES_338,2,0,1,1,0},
+ {"link_del1","Clear cue 1",0.0f,1.0f,0.0f,0.0f,CHOICES_339,2,0,1,1,0},
+ {"link_del2","Clear cue 2",0.0f,1.0f,0.0f,0.0f,CHOICES_340,2,0,1,1,0},
+ {"link_del3","Clear cue 3",0.0f,1.0f,0.0f,0.0f,CHOICES_341,2,0,1,1,0},
+ {"link_del4","Clear cue 4",0.0f,1.0f,0.0f,0.0f,CHOICES_342,2,0,1,1,0},
+ {"link_del5","Clear cue 5",0.0f,1.0f,0.0f,0.0f,CHOICES_343,2,0,1,1,0},
+ {"link_del6","Clear cue 6",0.0f,1.0f,0.0f,0.0f,CHOICES_344,2,0,1,1,0},
+ {"link_del7","Clear cue 7",0.0f,1.0f,0.0f,0.0f,CHOICES_345,2,0,1,1,0},
+ {"link_del8","Clear cue 8",0.0f,1.0f,0.0f,0.0f,CHOICES_346,2,0,1,1,0},
+ {"link_name1","Audio cue 1",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"link_name2","Audio cue 2",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"link_name3","Audio cue 3",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"link_name4","Audio cue 4",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"link_name5","Audio cue 5",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"link_name6","Audio cue 6",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"link_name7","Audio cue 7",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"link_name8","Audio cue 8",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"link_toggle","Toggle cue files",0.0f,1.0f,0.0f,0.0f,CHOICES_355,2,0,1,1,0},
+ {"link_state","Cue mode",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0}
 };

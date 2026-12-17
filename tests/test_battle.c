@@ -28,14 +28,14 @@ int main(int argc,char**argv){
   for(int i=0;i<120;i++)pump(f);
   f->set(f,163,1);intptr_t sz=f->dispatch(f,23,0,0,&data,0);T(sz>n);
   T(r->dispatch(r,24,0,sz,data,0));hit(r,87);verify(r,204,"Grand Finale");
-  T(r->dispatch(r,23,0,0,&data,0)==sizeof(vs_project_snapshot));f->dispatch(f,1,0,0,NULL,0);
+  T(r->dispatch(r,23,0,0,&data,0)==offsetof(vs_project_snapshot,cue_paths));f->dispatch(f,1,0,0,NULL,0);
   puts("PASS 1.3.9 project import with and without Take, A-D retained, legacy payload dropped");
  }
  e->dispatch(e,0,0,0,NULL,0);wait_ms(160);
  e->set(e,248,1);hit(e,24);verify(e,287,"24-119");
  e->set(e,10,.225f);verify(e,10,"85");
  for(int i=162;i<=170;i++){e->set(e,i,1);T(!e->get(e,i));}
- void *data=NULL;intptr_t n=e->dispatch(e,23,0,0,&data,0);T(n==sizeof(vs_project_snapshot));
+ void *data=NULL;intptr_t n=e->dispatch(e,23,0,0,&data,0);T(n==offsetof(vs_project_snapshot,cue_paths));
  T(r->dispatch(r,24,0,n,data,0));
  for(int i=0;i<32;i++){
   const Battle*b=battle+i;

@@ -21,7 +21,7 @@
 #define VS_RECENTS 18
 
 typedef struct {char name[256]; int directory; int location;} item_t;
-typedef enum {OP_SCAN,OP_SOURCE,OP_UP,OP_OPEN,OP_BACK,OP_NEXT,OP_LOAD,OP_QUICK,OP_AUDITION,OP_STOP_AUDITION,OP_PIN,OP_FAVORITE,OP_BANK_SAVE,OP_BANK_LOAD,OP_RESTORE_SLOT,OP_INTERNAL_ROOT} op_t;
+typedef enum {OP_SCAN,OP_SOURCE,OP_UP,OP_OPEN,OP_BACK,OP_NEXT,OP_LOAD,OP_QUICK,OP_AUDITION,OP_STOP_AUDITION,OP_PIN,OP_FAVORITE,OP_BANK_SAVE,OP_BANK_LOAD,OP_RESTORE_SLOT,OP_INTERNAL_ROOT,OP_UNLINK} op_t;
 typedef struct {op_t op;int slot;int source;char *path;} job_t;
 struct vs_browser {
     pthread_mutex_t mu;
@@ -88,6 +88,7 @@ static const struct {const char *path,*label;} internal_places[]={
     {VS_TEST_STORAGE_PREFIX "/storage","Storage"},
     {VS_TEST_STORAGE_PREFIX "/media/az01-internal","Akai Internal"},
     {VS_TEST_STORAGE_PREFIX "/sdcard","SD Card"},
+    {VS_TEST_STORAGE_PREFIX "/media","Media"},
 };
 #define VS_INTERNAL_COUNT ((int)(sizeof internal_places / sizeof *internal_places))
 
@@ -95,8 +96,11 @@ static const struct {const char *path,*label;} internal_places[]={
  * Otherwise rapid paging can load a DIFFERENT row by the time the worker runs. */
 static void queue_quick(vs_browser_t*b,int row,int slot){
     pthread_mutex_lock(&b->mu);
-    int index=b->page*VS_ROWS+row-1;
+    int index=row?b->page*VS_ROWS+row-1:b->selected;
     char path[PATH_MAX]={0};int source=b->source;
+    if(!row&&(index<0||index>=b->count||b->items[index].directory||(source==1&&!b->cwd[0]))){
+        strcpy(b->status,"Select audio in Import");++b->revision;pthread_mutex_unlock(&b->mu);return;
+    }
     if(index>=0&&index<b->count){
         if(source==1&&!b->cwd[0]){
             int location=b->items[index].location;
@@ -118,7 +122,10 @@ static void queue_quick(vs_browser_t*b,int row,int slot){
     if(copy&&b->q_size<VS_QUEUE_LIMIT){
         b->queue[(b->q_head+b->q_size)%VS_QUEUE_LIMIT]=(job_t){OP_QUICK,slot,source,copy};
         b->q_size++;pthread_cond_signal(&b->cond);
-    }else free(copy);
+    }else{
+        free(copy);
+        if(!row){strcpy(b->status,"Busy - retry assign");++b->revision;}
+    }
     pthread_mutex_unlock(&b->mu);
 }
 
@@ -132,27 +139,57 @@ static int readable_root(const char *path,char out[PATH_MAX]){
 static int internal_root(int index,char out[PATH_MAX]){
     return index>=0&&index<VS_INTERNAL_COUNT&&readable_root(internal_places[index].path,out);
 }
-/* Deduplicate mount aliases, but keep independently reachable locations. */
-static int internal_locations(int indices[VS_INTERNAL_COUNT],char roots[VS_INTERNAL_COUNT][PATH_MAX]){
-    int count=0;
-    for(int i=0;i<VS_INTERNAL_COUNT;i++){
-        if(!internal_root(i,roots[count]))continue;
-        int j=0;
-        while(j<count&&strcmp(roots[j],roots[count]))j++;
-        if(j==count)indices[count++]=i;
-    }
-    return count;
+/* D1: always show each probe, even if it fails. No I/O on the audio thread. */
+static const char *reason(int e){
+    return e==ENOENT?"missing":e==EACCES||e==EPERM?"denied":e==ENOTDIR?"not dir":"error";
 }
-static void show_internal_locations(vs_browser_t*b,const int *indices,int count){
+static void show_internal_locations(vs_browser_t*b){
+    item_t rows[VS_INTERNAL_COUNT]={0};
+    char roots[VS_INTERNAL_COUNT][PATH_MAX]={{0}};
+    for(int i=0;i<VS_INTERNAL_COUNT;i++){
+        char info[48]={0};
+        rows[i].location=i;
+        errno=0;
+        if(!internal_root(i,roots[i])){
+            snprintf(info,sizeof info,"%s",reason(errno));roots[i][0]=0;
+        }else{
+            for(int j=0;j<i;j++)if(!strcmp(roots[i],roots[j])){
+                snprintf(info,sizeof info,"same as %d",j+1);break;
+            }
+            if(!info[0]){
+                DIR *d=opendir(roots[i]);
+                if(!d)snprintf(info,sizeof info,"%s",reason(errno));
+                else{
+                    int folders=0,audio=0,other=0,seen=0;
+                    while(seen<512){
+                        errno=0;
+                        struct dirent *e=readdir(d);
+                        if(!e){if(errno)snprintf(info,sizeof info,"%s",reason(errno));break;}
+                        if(e->d_name[0]=='.')continue;
+                        seen++;
+                        char path[PATH_MAX],res[PATH_MAX];
+                        if(!join_path(path,sizeof path,roots[i],e->d_name)||!realpath(path,res)||!within(roots[i],res)){other++;continue;}
+                        if(path_dir(res))folders++;
+                        else if(good_file(e->d_name)&&path_file(res))audio++;
+                        else other++;
+                    }
+                    closedir(d);
+                    if(!info[0]){
+                        if(!seen)strcpy(info,"empty");
+                        else if(!folders&&!audio)snprintf(info,sizeof info,"%d hidden",other);
+                        else snprintf(info,sizeof info,"%dD %dA%s",folders,audio,seen==512?"+":"");
+                    }
+                }
+            }
+        }
+        snprintf(rows[i].name,sizeof rows[i].name,"%s  %s",internal_places[i].label,info);
+    }
     pthread_mutex_lock(&b->mu);
     b->root[0]=b->cwd[0]=0;
     b->source=b->last_source=1;
-    b->count=count;b->page=0;b->selected=count?0:-1;
-    for(int i=0;i<count;i++){
-        b->items[i].directory=1;b->items[i].location=indices[i];
-        snprintf(b->items[i].name,sizeof b->items[i].name,"%s",internal_places[indices[i]].label);
-    }
-    snprintf(b->status,sizeof b->status,"%s",count?"Choose an internal storage location":"No readable internal storage");
+    b->count=VS_INTERNAL_COUNT;b->page=0;b->selected=0;
+    memcpy(b->items,rows,sizeof rows);
+    strcpy(b->status,"D=folders  A=audio");
     ++b->revision;
     pthread_mutex_unlock(&b->mu);
 }
@@ -436,7 +473,8 @@ static int load_selected_audio(vs_browser_t*b,const char*path,int slot,const cha
     int ok=b->load?b->load(b->context,slot,path):0;
     if(ok>0)add_recent(b,path);
     pthread_mutex_lock(&b->mu);
-    if(ok>0)snprintf(b->status,sizeof b->status,"Loaded slot %d: %.85s",slot+1,name);
+    if(ok>0&&slot>=8)snprintf(b->status,sizeof b->status,"Assigned A%02d",slot-7);
+    else if(ok>0)snprintf(b->status,sizeof b->status,"Loaded slot %d: %.85s",slot+1,name);
     else if(ok<0)snprintf(b->status,sizeof b->status,"Decoder file missing");
     else snprintf(b->status,sizeof b->status,"Could not decode %.100s",name);
     ++b->revision;
@@ -444,6 +482,10 @@ static int load_selected_audio(vs_browser_t*b,const char*path,int slot,const cha
     return ok;
 }
 static void run_job(vs_browser_t*b,job_t job){
+    if(job.op==OP_UNLINK){
+        int ok=b->load&&b->load(b->context,job.slot,NULL)>0;
+        browse_status(b,ok?"Original cue restored":"Clear failed");return;
+    }
     if(job.op==OP_BANK_SAVE){save_bank(b,job.source);return;}
     if(job.op==OP_BANK_LOAD){load_bank(b,job.source);return;}
     if(job.op==OP_RESTORE_SLOT){restore_slot(b,job.slot,job.path,job.source);return;}
@@ -457,22 +499,20 @@ static void run_job(vs_browser_t*b,job_t job){
         if(source==1&&!cwd[0])location=b->items[selected].location;
     }
     pthread_mutex_unlock(&b->mu);
+    if(job.op==OP_LOAD&&job.slot>=8&&(!name[0]||location>=0)){
+        browse_status(b,"Select audio in Import");return;
+    }
     if(source==1&&!cwd[0]&&job.op==OP_AUDITION){browse_status(b,"Choose a folder first");return;}
     if(job.op==OP_INTERNAL_ROOT || (location>=0&&(job.op==OP_OPEN||job.op==OP_LOAD))){
         if(internal_root(job.op==OP_INTERNAL_ROOT?job.source:location,root))scan_path(b,root,root,1);
-        else browse_status(b,"Internal storage location unavailable");
+        else browse_status(b,"Location unavailable");
         return;
     }
     if(job.op==OP_SOURCE || (source==1 && ((!cwd[0]&&job.op==OP_SCAN)||(!strcmp(cwd,root)&&job.op==OP_UP)))){
         int target=job.op==OP_SOURCE?job.source:1;
         if(target==3){scan_recent(b);return;}
         if(target==1){
-            int indices[VS_INTERNAL_COUNT];char roots[VS_INTERNAL_COUNT][PATH_MAX];
-            int n=internal_locations(indices,roots);
-            if(n!=1 || job.op==OP_UP){show_internal_locations(b,indices,n);return;}
-            const char*last=b->last_folder[1];
-            if(last[0]&&realpath(last,res)&&within(roots[0],res)&&path_dir(res))scan_path(b,roots[0],res,1);
-            else scan_path(b,roots[0],roots[0],1);
+            show_internal_locations(b);
             return;
         }
         choose_root(b,target,NULL,root);
@@ -518,8 +558,16 @@ static void run_job(vs_browser_t*b,job_t job){
     }
     if(job.op==OP_QUICK&&job.path){
         /* Snapshot path is validated on worker, never inside render(). */
-        if(!realpath(job.path,res))return;
+        if(!realpath(job.path,res)){
+            if(job.slot>=8)browse_status(b,"File unavailable");
+            return;
+        }
         const char *base=strrchr(res,'/');base=base?base+1:res;
+        if(job.slot>=8){
+            if((job.source==3||within(root,res))&&path_file(res)&&good_file(base))load_selected_audio(b,res,job.slot,base);
+            else browse_status(b,"Reselect file in Import");
+            return;
+        }
         if(!path_dir(res)&&(!path_file(res)||!good_file(base)))return;
         if(job.source!=3 && !within(root,res))return;
         if(path_dir(res)){
@@ -537,7 +585,7 @@ static void run_job(vs_browser_t*b,job_t job){
             if(!path_dir(res)&&!path_file(res))return;
         }
         if(path_dir(res)){
-            if(job.op==OP_OPEN||job.op==OP_LOAD)scan_path(b,root,res,source);
+            if(job.op==OP_OPEN||(job.op==OP_LOAD&&job.slot<8))scan_path(b,root,res,source);
             else browse_status(b,"Select an audio file");
             return;
         }
@@ -587,6 +635,8 @@ void vs_browser_destroy(vs_browser_t*b){
 }
 int vs_browser_set(vs_browser_t*b,const char*key,const char*value,int slot){
     if(!b||!key||!value)return 0;
+    if(!strcmp(key,"assign_audio")&&slot>=8&&slot<16){queue_quick(b,0,slot);return 1;}
+    if(!strcmp(key,"unlink_audio")&&slot>=8&&slot<16){queue_op(b,OP_UNLINK,0,slot);return 1;}
     if(!strcmp(key,"browse_source")){
         int src=!strcmp(value,"Internal")?1:!strcmp(value,"Removable")?2:!strcmp(value,"Recent")?3:0;
         queue_op(b,OP_SOURCE,src,slot);return 1;
@@ -660,7 +710,8 @@ int vs_browser_get(vs_browser_t*b,const char*key,char*out,int n){
     }else if(!strcmp(key,"browse_source"))p=b->source==1?"Internal":b->source==2?"Removable":b->source==3?"Recent":"Samples";
     else if(!strcmp(key,"browse_path"))p=b->cwd[0]?b->cwd:b->source==1?"Internal locations":"Scanning...";
     else if(!strcmp(key,"browse_crumb")){
-        const char*place=b->source==0?"Samples":b->source==1?"Internal":b->source==2?"USB/SD":"Recent";
+        const char*place=b->source==0?"C2 Samples":b->source==1?"1.5.0 C2 Internal":b->source==2?"C2 USB/SD":"C2 Recent";
+        if(b->source==1&&b->cwd[0])place="C2";
         const char*base=strrchr(b->cwd,'/');
         int z=snprintf(out,n,b->source==3||(!strcmp(b->cwd,b->root)&&b->source!=1)||!b->cwd[0]?"%s":"%s / %s",place,base?base+1:b->cwd);
         pthread_mutex_unlock(&b->mu);return z;
@@ -695,7 +746,7 @@ void vs_browser_load_bank(vs_browser_t*b,int bank){
     if(b&&bank>=1&&bank<=16)queue_op(b,OP_BANK_LOAD,bank,0);
 }
 void vs_browser_restore_slot(vs_browser_t*b,int slot,const char*path,int bank){
-    if(!b||slot<0||slot>=8||bank<0||bank>16)return;
+    if(!b||slot<0||slot>=16||bank<0||bank>16)return;
     char *copy=path&&path[0]?strdup(path):NULL;
     if(path&&path[0]&&!copy)return;
     pthread_mutex_lock(&b->mu);

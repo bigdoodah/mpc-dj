@@ -3443,5 +3443,291 @@
     "type": "readout",
     "automatable": false,
     "poll": false
+  },
+  {
+    "key": "link_set1",
+    "name": "Assign cue 1",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_set2",
+    "name": "Assign cue 2",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_set3",
+    "name": "Assign cue 3",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_set4",
+    "name": "Assign cue 4",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_set5",
+    "name": "Assign cue 5",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_set6",
+    "name": "Assign cue 6",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_set7",
+    "name": "Assign cue 7",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_set8",
+    "name": "Assign cue 8",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_del1",
+    "name": "Clear cue 1",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_del2",
+    "name": "Clear cue 2",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_del3",
+    "name": "Clear cue 3",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_del4",
+    "name": "Clear cue 4",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_del5",
+    "name": "Clear cue 5",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_del6",
+    "name": "Clear cue 6",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_del7",
+    "name": "Clear cue 7",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_del8",
+    "name": "Clear cue 8",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_name1",
+    "name": "Audio cue 1",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "link_name2",
+    "name": "Audio cue 2",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "link_name3",
+    "name": "Audio cue 3",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "link_name4",
+    "name": "Audio cue 4",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "link_name5",
+    "name": "Audio cue 5",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "link_name6",
+    "name": "Audio cue 6",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "link_name7",
+    "name": "Audio cue 7",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "link_name8",
+    "name": "Audio cue 8",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
+  },
+  {
+    "key": "link_toggle",
+    "name": "Toggle cue files",
+    "options": [
+      "Off",
+      "On"
+    ],
+    "default": "Off",
+    "momentary": true,
+    "automatable": false
+  },
+  {
+    "key": "link_state",
+    "name": "Cue mode",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "display": "string",
+    "type": "readout",
+    "automatable": false,
+    "poll": false
   }
 ]

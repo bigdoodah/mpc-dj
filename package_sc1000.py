@@ -109,7 +109,7 @@ def main():
     for name in ('raw-touch.conf','dj-controller.conf.example'):
         shutil.copy2(ROOT/'native'/name,vst/name)
     (vst/'samples/README.txt').write_text('Use IMPORT to load local audio. No demo audio is installed.\n')
-    meta={'name':'MPC DJ','manufacturer':'VinylG2','version':'1.4.1',
+    meta={'name':'MPC DJ','manufacturer':'VinylG2','version':'1.5.0',
           'format':'vst2','kind':'instrument','uid':'VnRT','file64':'VST/'+BIN,
           'numInputs':0,'numOutputs':2,'description':'SC1000 scratch instrument with touchscreen input and DJ MIDI Learn'}
     (vst.parent/'plugin.json').write_text(json.dumps(meta,indent=2)+'\n')
@@ -119,9 +119,9 @@ def main():
     files={'TUI.json','Q-Links.json'} | set(png_refs(charts))
     for file in sorted(files): shutil.copy2(skin_src/file,skin/file)
     params=json.loads((ROOT/'native/params.json').read_text())
-    assert len(params)==331 and [x['key'] for x in params]==(ROOT/'native/params.lock').read_text().splitlines()
+    assert len(params)==357 and [x['key'] for x in params]==(ROOT/'native/params.lock').read_text().splitlines()
     if errors:=validate_skin(skin,params): raise ValueError('\n'.join(errors))
-    assert len(charts['pageData']['tabs'])==13
+    assert len(charts['pageData']['tabs'])==14
     shutil.copy2(ROOT/'README.md',a.work/'Install_and_Use.md')
     shutil.copy2(ROOT/'Build_Verification.txt',a.work/'Build_Verification.txt')
     shutil.copy2(skin_src/'preview_m7g.png',a.work/'Platter_Layout_Preview.png')

@@ -1,6 +1,9 @@
-MPC DJ 1.4.1 ARM64 release. Native Linux tests with simulated drives and ALSA. No physical MPC test.
+MPC DJ 1.5.0 C2 ARM64 release. Automated tests used a Linux VST host. Cue tests also passed with AddressSanitizer and UBSan, leak detection unavailable.
+PASS 8 distinct cue files, touchscreen, pads, CC replay, original and independent marks, bypass, clear, project recall and v9 import
+PASS mixed eight cues, Load to Platter twice, ARM from linked audio, overwrite one pad, project reload, clear shared audio
+PASS: permission denial, filtered file and rescan after restoring access.
 PASS: empty NVMe placeholder, separate Storage, Akai Internal and SD Card.
-PASS: Key 37 User Data and Live III roots, alias deduplication, path boundaries, favorites, USB, and missing storage.
+PASS: Key 37 User Data and Live III roots, alias reporting, path boundaries, favorites, USB, and missing storage.
 PASS: native directory listing, row selection, folder navigation, async WAV load, atomic audio handoff, storage selection.
 PASS quick folder/selection and explicit load, async selected-slot handoff, recent file persisted across plugin instances
 PASS: VST Import controls, Key storage WAV playback and switching to Live NVMe.
@@ -12,7 +15,7 @@ PASS 16 Bank B gestures, nonzero audio, timing, A13 silence and release, Learn B
 PASS Bank A MIDI Learn: 16 Notes-mode pads, duplicate rejection, cancel, one-shot press/release, legacy map, project recall and reset
 PASS: A13 CUT mutes audio, releases to same fader position, preserves the playing one-shot, CC22, VST parameter, and clears on restore
 PASS C/D VST MIDI Learn, state recall on a new instance, 32 MIDI and touchscreen parameters, stop
-PASS: 331-param VST2, project chunk save/restore/checksum, delta-frame MIDI replay, Bank B slot trigger and CC patterns.
+PASS: 357-param VST2, project chunk save/restore/checksum, delta-frame MIDI replay, Bank B slot trigger and CC patterns.
 PASS: Hand-speed-driven and PCM-synced audio-callback platter updates, initial notifications=1, waveform bins=24, redraws=3
 PASS: momentary buttons notify host; motor state follows PLAY/STOP; scratch controls avoid redraw storms.
 Tracked 87 presets, 84 with cuts, 4337 display updates

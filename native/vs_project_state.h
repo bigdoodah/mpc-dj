@@ -6,7 +6,7 @@
 #include <stdint.h>
 #define VS_SLOTS 8
 #define VS_SOURCE_PATH_MAX 4096
-#define VS_SNAPSHOT_VERSION 9u
+#define VS_SNAPSHOT_VERSION 10u
 #define VS_SNAPSHOT_MAGIC 0x32475356u  /* VSG2 on little-endian machines */
 #define VS_CONTROL_SLOTS 16
 
@@ -24,6 +24,10 @@ typedef struct {
     uint8_t bank_b_note[16], bank_b_custom, bank_b_reserved[7];
     uint8_t extra[2][16],enabled[2],reserved_cd[6];
     uint8_t ef[2][16],ef_enabled[2],reserved_ef[6];
+    /* v10: separate per-cue sources, never packed into the eight record slots. */
+    char cue_paths[8][VS_SOURCE_PATH_MAX];
+    double linked_marks[8][2];
+    uint8_t linked_bits[8], bypass, pad10[7];
 } vs_project_snapshot;
 /* Exact v0.3.2 project chunk, before Bank A MIDI Learn was appended. */
 typedef struct {

@@ -1,14 +1,26 @@
-# MPC DJ 1.4.1 • Internal storage on Gen 2
+# MPC DJ v1.5.0 · Eight cues across multiple samples
 
-Open **IMPORT → INTERNAL**. MPC DJ now checks every supported storage location it can read. An empty NVMe folder can no longer hide the other locations. When multiple locations are available, tap the one you want. A single location opens directly.
+Use the same eight hot cues for any combination of samples and start points. No extra pad bank is required. The platter plays one source at a time.
 
-- On **MPC Key 37 G2**, start with **Storage** or **User Data**. If **Akai Internal** appears separately, check there too.
-- On **MPC Live III**, start with **NVMe**.
-- Tap **UP** at the top of a drive to return to the location list. **USB/SD** still works separately. Select an audio file and tap **Load to Platter**.
+## Try it
 
-Back up the previous plug-in folder and projects. Install the complete portable folder with the matching skin, retain your VST/samples folder and rescan or restart. Projects from before 1.4.0 with embedded Scratch Takes should be backed up and their Takes exported in 1.3.9 before saving in this version.
+1. Leave **CUE FILES ON**. Load a vocal with **IMPORT → Load to Platter**. Find a phrase, tap **ARM**, then press **A01**. Move to a second phrase and use **ARM** and **A02**.
+2. Load a drum break. Set **A03** the same way. A01 and A02 still recall the vocal.
+3. Press A01, find another phrase, then use **ARM** and **A04**. You can use the touchscreen or physical pads. Reassigning a pad changes only that pad.
 
-Offline testing only. Storage layouts were simulated on Linux. No physical MPC verification yet.
+To assign a whole file directly, select it in IMPORT, tap IMPORT again for **CUE FILES**, and tap **ASSIGN** beside the pad. Wait for the filename. **CLEAR** removes that link and returns the pad to its regular marker on the current main record. **TOGGLE CUE FILES** temporarily switches to the original markers. The asterisk indicates a linked file.
+
+## Physical pads A–F
+
+On the MPC DJ track, open Pad Perform. Choose **Chromatic** as Type, **C** as Root, **0** as Octave and **Continuous** for Banks. Leave Scale on Major if shown. Stop playback. In MPC DJ, select **PAD MAP → AUTO MAP A–F**, press **A01** and aim for note **24**. Use CHECK PADS to verify B01 = 40 and F16 = 119. Exit Check to play. Existing working maps need no changes.
+
+## Installation and project safety
+
+Download **MPC-DJ-1.5.0-mpc-aarch64.zip** for standalone MPC. Back up your projects and plug-in folder. For manual installation, move the old folder outside the scan locations and copy the entire **VinylG2 - VST - MPC DJ** folder from **portable** into **VST2 Plugins**. Restore your VST/samples contents including hidden settings. Restart or rescan. The official 1.5.0 release retains the C2 build identifier.
+
+Save a project copy after the filenames appear. Linked cues save file paths and positions. Keep the audio in place and copy linked files separately when moving devices. Pack Bank covers the main record slots only. Export any legacy Scratch Takes in 1.3.9 before saving in this version.
+
+On the Key 37 G2, try **IMPORT → INTERNAL → Storage** or **User Data**. On Live III, try **NVMe**. The browser shows folder and audio counts.
 
 ## Performance features from 1.4.0
 
@@ -21,7 +33,7 @@ Back up your plug-in folder and projects first. Use v1.3.9 to export any Scratch
 
 Use your own sound with at least 0.3 seconds after the selected cue. The new E and F pages play directly from the touchscreen. Both use the plug-in’s Pattern BPM. Set it to match the project. Try 85 BPM to match the preview. These original single-deck studies are inspired by A-Trak and DJ Qbert. Neither artist supplied or endorsed them.
 
-For all six physical banks, select Chromatic, C, octave 0 and Continuous in Pad Perform. Tap PAD MAP → AUTO MAP A–F and hit A01. Aim for MIDI note 24. If A01 is above 32, lower the octave. Use CHECK PADS to verify E01 at 88 and F16 at 119 when starting at 24. Cancel Check to play. See Install_and_Use.md for details. This release has not been verified on a physical MPC.
+For all six physical banks, select Chromatic, C, octave 0 and Continuous in Pad Perform. Tap PAD MAP → AUTO MAP A–F and hit A01. Aim for MIDI note 24. If A01 is above 32, lower the octave. Use CHECK PADS to verify E01 at 88 and F16 at 119 when starting at 24. Cancel Check to play. See Install_and_Use.md for details.
 
 ## Install on the Key 37 Gen 2 or Live III
 
@@ -226,7 +238,7 @@ device detection. Profiles in the companion preset pack are based on documented 
 
 ## Build and source
 
-Run bash tests/run_141.sh for the current regression suite. Use the checked-in skin directly. See docs/BUILD-CATALOG.md for ARM64 packaging.
+Run bash tests/run_cue_files.sh and bash tests/run_141.sh for the current regression suite. Use the checked-in skin directly. See docs/BUILD-CATALOG.md for ARM64 packaging.
 
 - The SC1000 Lab audio voice is adapted from rasteri/SC1000, itself based on
   Mark Hills's xwax, and is licensed GPL-2.0-only. This combined plugin is

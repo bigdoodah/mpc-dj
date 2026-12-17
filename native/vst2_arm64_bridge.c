@@ -34,7 +34,7 @@ enum {
     DJP_PROFILE=171,DJP_TARGET,DJP_LEARN,DJP_CLEAR,DJP_SAVE,DJP_CANCEL,
     DJP_MODE,DJP_SENSITIVITY,DJP_INVERT,DJP_STATUS,DJP_BINDING
 };
-_Static_assert(DJP_BINDING==181 && VS_PARAM_COUNT==331,"DJ parameter indexes changed");
+_Static_assert(DJP_BINDING==181 && VS_PARAM_COUNT==357,"DJ parameter indexes changed");
 
 #define VS_RAW_NAME "MPC DJ"
 void vs_raw_platter(void*,int,double,double,double);
@@ -943,7 +943,7 @@ static void *vs_display_worker(void *arg){
 static const int saved_controls[]={0,1,2,3,4,5,6,7,8,9,10,29,96,117,118};
 #define VS_OLD_N_SAVED 13
 #define VS_N_SAVED ((int)(sizeof(saved_controls)/sizeof(saved_controls[0])))
-static size_t snapshot_bytes(unsigned version){return version>=9u?sizeof(vs_project_snapshot):version==8u?offsetof(vs_project_snapshot,ef):version==7u?offsetof(vs_project_snapshot,extra):version==6u?offsetof(vs_project_snapshot,bank_b_note):offsetof(vs_project_snapshot,extra_cue_frames);}
+static size_t snapshot_bytes(unsigned version){return version>=10u?sizeof(vs_project_snapshot):version==9u?offsetof(vs_project_snapshot,cue_paths):version==8u?offsetof(vs_project_snapshot,ef):version==7u?offsetof(vs_project_snapshot,extra):version==6u?offsetof(vs_project_snapshot,bank_b_note):offsetof(vs_project_snapshot,extra_cue_frames);}
 static uint32_t chunk_checksum(const vs_project_snapshot *c){
     const unsigned char *p=(const unsigned char*)c;
     uint32_t x=2166136261u;
@@ -953,7 +953,7 @@ static uint32_t chunk_checksum(const vs_project_snapshot *c){
     return x;
 }
 static int chunk_valid(const vs_project_snapshot *c){
-    if(c->magic!=VS_SNAPSHOT_MAGIC || (c->version!=4u && c->version!=5u && c->version!=6u && c->version!=7u && c->version!=8u && c->version!=9u) ||
+    if(c->magic!=VS_SNAPSHOT_MAGIC || (c->version!=4u && c->version!=5u && c->version!=6u && c->version!=7u && c->version!=8u && c->version!=9u && c->version!=10u) ||
        c->bytes!=snapshot_bytes(c->version)||c->bank>16||c->checksum!=chunk_checksum(c))return 0;
     if(c->version>=5u && (c->reserved_midi[0]>1u ||
         (c->reserved_midi[0] && c->reserved_midi[1]>127u)))return 0;
@@ -974,6 +974,15 @@ static int chunk_valid(const vs_project_snapshot *c){
         if(c->enabled[b]>1)return 0;
         if(c->enabled[b])for(int i=0;i<16;i++)
             if(c->extra[b][i]>127||memchr(c->extra[b],c->extra[b][i],i))return 0;
+    }
+    if(c->version>=10u){
+        if(c->bypass>1)return 0;
+        for(int i=0;i<8;i++){
+            if(!memchr(c->cue_paths[i],0,VS_SOURCE_PATH_MAX)||(c->cue_paths[i][0]&&c->cue_paths[i][0]!='/')||c->linked_bits[i]>3)return 0;
+            for(int j=0;j<2;j++){
+                double v=c->linked_marks[i][j];if(!isfinite(v)||v<0||v>44100.*45)return 0;
+            }
+        }
     }
     if(c->version>=9u)for(int b=0;b<2;b++){
         if(c->ef_enabled[b]>1)return 0;
@@ -1097,8 +1106,14 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
          * Older projects still restore correctly; CC1 mode uses reserved slot 12. */
         s->chunk.controls[1]=0.f;
         vs_snapshot_sources(s->deck,&s->chunk);
+        int linked=0;
+        for(int i=0;i<8;i++)linked|=s->chunk.cue_paths[i][0]!=0;
+        if(!linked&&!s->chunk.bypass){
+            s->chunk.version=9u;
+            s->chunk.bytes=(uint32_t)snapshot_bytes(9u);
+        }
         s->chunk.checksum=chunk_checksum(&s->chunk);
-        *(void**)ptr=&s->chunk; const size_t total=sizeof s->chunk;
+        *(void**)ptr=&s->chunk; const size_t total=s->chunk.bytes;
         pthread_mutex_unlock(&s->lock);
         return (intptr_t)total;
     case 24: { /* effSetChunk: support both v0.2.6 and new cue-bearing snapshots */
@@ -1192,7 +1207,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
     case 45: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
     case 47: if(ptr){snprintf((char*)ptr,64,"VinylG2");return 1;}return 0;
     case 48: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
-    case 49: return 1401;
+    case 49: return 1500;
     case 51: /* effCanDo */
         if(ptr){const char *q=(const char*)ptr;
             if(!strcmp(q,"receiveVstEvents")||!strcmp(q,"receiveVstMidiEvent"))return 1;
@@ -1258,7 +1273,7 @@ __attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallbac
     fx->flags=(1<<4)|(1<<5)|(1<<8); /* replacing, program chunks, instrument */
     fx->uniqueID=('V'<<24)|('n'<<16)|('R'<<8)|'T';
     s->cap_frame=-1;s->spin_frame=-1;
-    fx->version=1401;fx->object=s;fx->user=(void*)master;
+    fx->version=1500;fx->object=s;fx->user=(void*)master;
     for(int i=0;i<VS_PARAM_COUNT;i++)s->values[i]=VS_PARAMS[i].default_norm;
     for(int i=0;i<VS_AUTO_COUNT;i++)s->auto_lane[i]=s->midi_lane[i]=VS_PARAMS[VS_AUTO_FIRST+i].default_norm;
     s->sample_rate=44100;s->block_size=128;

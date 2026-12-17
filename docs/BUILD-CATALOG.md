@@ -10,3 +10,4 @@ The release uses the Open MPC release packager at commit
 assets are the release inputs, so they do not need to be regenerated.
 
 Run bash tests/run_141.sh to test native Linux host builds with a simulated MIDI port.
+Run bash tests/run_cue_files.sh for mixed-source cues, MIDI recall and project compatibility.
