@@ -1,0 +1,34 @@
+name: Publish MPC DJ 2.0.0
+on:
+  push:
+    branches: [publish-mpc-dj-2.0.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the release and archive the matching sources
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "b060109e8a9c3926dbc192232e640eaece61959f"
+          echo '04b8bb1a8790c805e805e06689828abacacd48b197c1e1b7fbc9f47c7132a18b  MPC-DJ-2.0.0-mpc-aarch64.zip' | sha256sum -c -
+          unzip -tq MPC-DJ-2.0.0-mpc-aarch64.zip
+          unzip -q MPC-DJ-2.0.0-mpc-aarch64.zip -d "$RUNNER_TEMP/package"
+          (cd "$RUNNER_TEMP/package/MPC-DJ-2.0.0" && sha256sum --quiet -c SHA256SUMS)
+          python3 tests/check_identity.py "$RUNNER_TEMP/package/MPC-DJ-2.0.0/portable/VinylG2 - VST - MPC DJ"
+          git archive --format=zip --output=MPC-DJ-2.0.0-source.zip b060109e8a9c3926dbc192232e640eaece61959f
+          unzip -tq MPC-DJ-2.0.0-source.zip
+      - name: Publish MPC DJ v2.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v2.0.0 --target b060109e8a9c3926dbc192232e640eaece61959f --latest \
+            --title "MPC DJ v2.0.0 · Five tabs, transport follow and scratch recording" \
+            --notes-file docs/Release-2.0.0.md MPC-DJ-2.0.0-mpc-aarch64.zip MPC-DJ-2.0.0-source.zip
