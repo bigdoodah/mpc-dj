@@ -1,4 +1,15 @@
-MPC DJ 1.5.0 C2 ARM64 release. Automated tests used a Linux VST host. Cue tests also passed with AddressSanitizer and UBSan, leak detection unavailable.
+MPC DJ 2.0.0 | Gen 2 standalone ARM64
+
+Hardware report
+The maintainer replaced 1.5.0 with 2.0, removed the separate Beta instrument and confirmed matching project playback on the MPC Key 37 G2 and MPC Live III. The project already used the regular plug-in ID. This checks manual installation and playback. The scripted installer was checked separately in software.
+
+Project compatibility
+The VST2 ID remains 0x566e5254. The original 357 controls retain their positions. The instrument has 568 parameters. The 1.5.0 to 2.0 ARM64 host test restored v9 and v10 states with eight cue positions, linked sources, pad mappings, BPM and fader settings. The v11 test verified settings, user gestures and transport recall. Test tones were used for automated playback comparisons.
+
+Release packaging
+All plug-in binaries, the decoder, UI assets, plugin.json and VST descriptors match the manually tested installation. The catalog manifest records param_compat 2 for major version 2. The catalog checker accepted the release and reported the known runtime calls for MIDI and compressed audio imports. The strict plug-in folder validator reported zero errors and zero warnings.
+
+Selected automated results
 PASS 8 distinct cue files, touchscreen, pads, CC replay, original and independent marks, bypass, clear, project recall and v9 import
 PASS mixed eight cues, Load to Platter twice, ARM from linked audio, overwrite one pad, project reload, clear shared audio
 PASS: permission denial, filtered file and rescan after restoring access.
@@ -15,8 +26,8 @@ PASS 16 Bank B gestures, nonzero audio, timing, A13 silence and release, Learn B
 PASS Bank A MIDI Learn: 16 Notes-mode pads, duplicate rejection, cancel, one-shot press/release, legacy map, project recall and reset
 PASS: A13 CUT mutes audio, releases to same fader position, preserves the playing one-shot, CC22, VST parameter, and clears on restore
 PASS C/D VST MIDI Learn, state recall on a new instance, 32 MIDI and touchscreen parameters, stop
-PASS: 357-param VST2, project chunk save/restore/checksum, delta-frame MIDI replay, Bank B slot trigger and CC patterns.
-PASS: Hand-speed-driven and PCM-synced audio-callback platter updates, initial notifications=1, waveform bins=24, redraws=3
+PASS: 568-param VST2, project chunk save/restore/checksum, delta-frame MIDI replay, Bank B slot trigger and CC patterns.
+PASS: Hand-speed-driven and PCM-synced audio-callback platter updates, initial notifications=1, waveform bins=24, redraws=4
 PASS: momentary buttons notify host; motor state follows PLAY/STOP; scratch controls avoid redraw storms.
 Tracked 87 presets, 84 with cuts, 4337 display updates
 PASS reversed cut, manual takeover, no echo writes, silence after 16 frames
@@ -25,3 +36,9 @@ PASS 18 buffer sizes, at most 16 frames per slice, raw and button delivery, one 
 44100 Hz 5000 grabs: 0 silent strokes, 0 stuck releases, worst phase error 0.00000162 turns
 48000 Hz 5000 grabs: 0 silent strokes, 0 stuck releases, worst phase error 0.00000163 turns
 PASS 2000 full output queues, both release orders
+PASS follow defaults on, tempo 85, play edge, no forced restart, stop edge, manual override, disabled independence, MIDI clock transport fallback
+PASS edit bounds, cue isolation, alias, reverse, audition, favorites, grid, swing, slip return
+PASS all eight FX, capture, peak display, preview and 24-bit export
+PASS 4 gesture slots and signed strokes, step controls, 16-step routine playback
+PASS portable kit audio, recall, overwrite protection, v11 state, transport preference and gestures survive reload
+PASS host transport ON and OFF. Four deck taps produced exactly four channel 16 CC109 events. All replayed with correct PCM, no transport duplicates.

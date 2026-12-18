@@ -38,6 +38,7 @@
 #define PI 3.14159265358979323846
 
 #define WAVE_BINS 24
+#include "five_live.h"
 
 /* Key 37 G2 fresh project: Bank A, Pad Perform Notes, C major, C0.
  * Akai names MIDI note 36 C1, so C0 is MIDI note 24. */
@@ -119,6 +120,7 @@ typedef struct {
     int hot_store, hold_cue, base_slot, bypass;
     unsigned pinned; /* render-owned overrides of browser paths */
     _Atomic unsigned pending_cue_clear[ALL_SLOTS];
+    Studio studio;
 } deck_t;
 
 static float clampf(float v, float a, float b) {return v<a?a:(v>b?b:v);}
@@ -273,6 +275,7 @@ static void copy_sources(void *context,char paths[8][4096]){
 static void *create(const char *dir){
     deck_t *d=(deck_t*)calloc(1,sizeof(*d));if(!d)return NULL;
     if(pthread_mutex_init(&d->source_mu,NULL)!=0){free(d);return NULL;}
+    init_studio(&d->studio,dir);
     d->slot=0;d->motor=0;d->host_rate=SR;d->rpm=0;d->bpm=100;d->crossfade=1;d->cue_fade=1;d->mute_gain=1;
     d->live_gain=d->gain_target=1.f;d->cut_in=.035f;d->voice.rng=0xbeefface;
     atomic_init(&d->pending_audition,NULL);
@@ -332,6 +335,7 @@ static void destroy(void *inst){
     }
     free_sample(d->audition);
     free_sample(atomic_exchange(&d->pending_audition,NULL));
+    for(int i=0;i<2;i++){free(d->studio.clips[i].buf);free(d->studio.clips[i].dry);}
     reclaim(d);pthread_mutex_destroy(&d->source_mu);free(d);
 }
 static inline void reset_voice(deck_t *d){
@@ -360,6 +364,16 @@ float vs_fader_display(const void *deck){
     return vs_fader_gated(deck)?(d->hamster?1.f:0.f):d->crossfade;
 }
 static void trigger_pattern(deck_t *d,int pattern){
+    Studio*v=&d->studio;
+    if(pattern&&!v->internal){
+        stop_custom(v);
+        if(v->m.grid){
+            double scale=(double[]){1,1,2,4,3}[v->m.grid],now=v->ppq*scale;
+            double next=ceil(now-.001);
+            if(((int64_t)next&1)&&scale!=3)next+=v->m.swing/200.;
+            if(next>now+.001){v->queued=pattern;v->quant_due=next/scale;return;}
+        }
+    }
     d->preset_cut=0;
     if(d->pattern!=pattern)d->bank_a_revision++;
     d->pattern=pattern;
@@ -372,9 +386,14 @@ static void cue_jump(deck_t *d,int which){
     sample_t *s=d->slots[d->slot];
     if(!s||!s->data||s->frames<4)return;
     if(which<0||which>8)return;
+    stop_custom(&d->studio);d->studio.revision++;
     d->active_cue[d->slot]=(unsigned)which;
     d->head=(d->cue_valid[d->slot]&(1u<<which))?d->cue_points[d->slot][which]:0.0;
     if(d->head>=s->frames||d->head<0)d->head=0;
+    if(which>0&&d->studio.m.edit[which-1].back){
+        double end=d->studio.m.edit[which-1].to*s->frames;
+        d->head=fmax(d->head,end-1);
+    }
     align_record(d);
     trigger_pattern(d,0);
     d->cue_fade=0.f;
@@ -397,6 +416,7 @@ static int hot_target(const deck_t*d,int which){
 }
 static void switch_deck(deck_t*d,int target){
     if(d->slot==target)return;
+    stop_custom(&d->studio);d->studio.revision++;
     d->slot=target;d->wave_revision++;d->bank_a_revision++;
     d->head=0;align_record(d);trigger_pattern(d,0);reset_voice(d);clear_grip(d);
     d->cue_fade=0.f;
@@ -433,6 +453,7 @@ static void hot_trigger(deck_t*d,int which){
     if(which<1||which>8)return;
     int target=hot_target(d,which);
     if(d->hot_store){
+        d->studio.m.edit[which-1].to=1;d->studio.revision++;
         if(target==d->slot)cue_store(d,which);
         else if(!d->bypass){
             pin_mark(d,which,d->slot,d->head);
@@ -783,7 +804,7 @@ static void apply_xy_motion(deck_t*d,double motion,double dt,int grab,int geomet
         d->hand=(VSHandVelocity){0};
         d->speed=0.;
         d->quantum=0;
-    }else if(vs_hand_update(&d->hand,motion,dt,clock_seconds(d))){
+    }else if(vs_hand_update(&d->hand,motion*(.2+.8*(d->studio.m.sensitivity/.8f)),dt,clock_seconds(d))){
         if(d->speed*d->hand.rate<0.)d->speed=0.;
         d->quantum=0;
     }
@@ -887,8 +908,11 @@ void vs_dj_release(void*inst,int coast){
     vs_platter_end(&d->platter);d->platter.last=d->platter.last_motion=now;
     d->platter.xy_release_rps=rate;d->dj_held=0;d->quantum=0;
 }
+#include "five_controls.h"
+#include "five_files.h"
 static void set_param(void*inst,const char*k,const char*v){
     deck_t*d=(deck_t*)inst;if(!d||!k||!v)return;
+    if(!strncmp(k,"dj5_",4)){five_set(d,k+4,strtof(v,NULL));return;}
     if(!strcmp(k,"link_toggle")){
         if(!strcmp(v,"On")||!strcmp(v,"1")){
             d->bypass=!d->bypass;d->bank_a_revision++;
@@ -996,7 +1020,7 @@ static void set_param(void*inst,const char*k,const char*v){
     if(!strncmp(k,"pattern_tap",11)){
         char *end=NULL;long which=strtol(k+11,&end,10);
         if(end && !*end && which>=0 && which<=87 && (!strcmp(v,"On")||!strcmp(v,"1")))
-            trigger_pattern(d,(int)which);
+            {if(which==0)stop_custom(&d->studio);trigger_pattern(d,(int)which);}
         return;
     }
     /* Preserve old automation IDs. The low edge only rearms the next press. */
@@ -1044,6 +1068,7 @@ static void set_param(void*inst,const char*k,const char*v){
     }
     if(!strcmp(k,"deck_stop")) {if(!strcmp(v,"On")||!strcmp(v,"1")){
         clear_cuts(d);
+        stop_custom(&d->studio);d->studio.fx=0;d->studio.revision++;
         d->motor=0;trigger_pattern(d,0);
         clear_grip(d);d->touch=0;}return;}
     if(!strcmp(k,"test_tap")) {if(!strcmp(v,"On")||!strcmp(v,"1"))d->test_taps++;return;}
@@ -1096,7 +1121,7 @@ static void set_param(void*inst,const char*k,const char*v){
         }
     }
     else if(!strcmp(k,"fader"))d->crossfade=clampf(strtof(v,NULL)/100.f,0,1);
-    else if(!strcmp(k,"tempo"))d->bpm=clampf(strtof(v,NULL),40,240);
+    else if(!strcmp(k,"tempo")){d->studio.manual=clampf(strtof(v,NULL),40,240);if(!d->studio.synced)d->bpm=d->studio.manual;d->studio.revision++;}
     else if(!strcmp(k,"lfo_bpm")) {float b=strtof(v,NULL);if(b>=30&&b<=300)d->bpm=b;}
     else if(!strcmp(k,"platter"))platter_move(d,strtof(v,NULL));
     else if(!strcmp(k,"sample_position"))seek_sample(d,strtod(v,NULL));
@@ -1135,6 +1160,7 @@ static void set_param(void*inst,const char*k,const char*v){
 }
 static int get_param(void*inst,const char*k,char*b,int n){
     deck_t*d=(deck_t*)inst;if(!d||!k||!b||n<2)return 0;
+    if(!strncmp(k,"dj5_",4))return five_get(d,k+4,b,n);
     if(!strcmp(k,"map_status")){
         if(d->map_msg[0])return snprintf(b,n,"%s",d->map_msg);
         return snprintf(b,n,"Bank %c  /  %s",'A'+d->map_view,map_enabled(d,d->map_view)?"tap to edit":"touch only");
@@ -1283,6 +1309,7 @@ static void retire_sample(deck_t*d,sample_t*s){
         do{s->next=first;}while(!atomic_compare_exchange_weak_explicit(&d->retired,&first,s,memory_order_release,memory_order_relaxed));}
 }
 static void render_chunk(deck_t*d,float*out,int frames){
+    Studio*v=&d->studio;
     for(int slot=0;slot<ALL_SLOTS;slot++){
         sample_t *incoming=atomic_exchange_explicit(&d->pending[slot],NULL,memory_order_acq_rel);
         if(incoming){
@@ -1293,6 +1320,8 @@ static void render_chunk(deck_t*d,float*out,int frames){
                 d->pinned&=~(1u<<(slot-8));
             }
             if(changed){
+                if(slot>=8)v->m.edit[slot-8]=(Edit){.to=1,.depth=1,.color=slot-8};
+                v->revision++;
                 d->cue_valid[slot]=0;
                 d->active_cue[slot]=0;
                 memset(d->cue_points[slot],0,sizeof d->cue_points[slot]);
@@ -1316,6 +1345,13 @@ static void render_chunk(deck_t*d,float*out,int frames){
     const int have_sample=s&&s->data&&s->frames>=4;
     if(!have_sample)trigger_pattern(d,0);
     const double ratio=SR/d->host_rate, turns=nominal_rpm(d);
+    int sc=sel(d);Edit e=sc?v->m.edit[sc-1]:(Edit){.to=1,.depth=1};
+    double mark=marker(d,d->slot,sc);
+    double lo=(e.to<1||e.back||e.attack||e.release||v->listen)?mark:0;
+    double hi=have_sample&&e.to*s->frames>=lo+2?e.to*s->frames:have_sample?s->frames:1;
+    double pitch=e.st?exp2(e.st/12.):1;
+    double level_db=e.db?pow(10,e.db/20.):1;
+    double direction=e.back?-1:1;
     const double motor=turns/BASE_RPS*(1.+clampf(d->pitch,-(d->pitch_range?16.f:8.f),d->pitch_range?16.f:8.f)/100.);
     const double a_gain=1.-exp(-1./(.00035*d->host_rate));
     /* The extra coefficient is only evaluated for a released flick.
@@ -1329,7 +1365,9 @@ static void render_chunk(deck_t*d,float*out,int frames){
         d->gain_left=VS_LIVE_FRAMES;
         d->gain_delta=(cut-d->live_gain)/VS_LIVE_FRAMES;
     }
-    const double bps=d->bpm/60.,phase_step=bps/d->host_rate;
+    const double bps=d->bpm/60.*(v->m.rate==1?1:v->m.rate==2?2:.5),phase_step=bps/d->host_rate;
+    const double transport_step=d->bpm/60./d->host_rate;
+    const double step_len=.25*(1<<v->m.span);
     const double last=have_sample?s->frames-1.:0.;
     double visual_origin=d->head,wrap_frames=0.,hand_frames=0.;
     const double idle_flick=vs_platter_idle_flick(&d->platter);
@@ -1337,7 +1375,41 @@ static void render_chunk(deck_t*d,float*out,int frames){
         (idle_flick?VS_CARRY_INFERRED_WINDOW:VS_PLATTER_LIFT_STOPPED);
     const double grip_timeout=(d->platter.last+idle_time)*d->host_rate;
     for(int i=0;i<frames;i++){
+        if(v->queued&&(v->ppq>=v->quant_due||v->quant_due-v->ppq>1.4)){
+            int todo=v->queued;v->queued=0;v->internal=1;trigger_pattern(d,todo);v->internal=0;
+        }
+        v->ppq+=transport_step;
+        double fraction=0;int move=0;
+        if(v->sequence){
+            int cell=(int)(v->sequence_at/step_len);
+            if(cell<16&&(cell&1)&&v->sequence_at/step_len-cell<v->m.swing/200.)cell--;
+            if(cell>=16){
+                v->sequence=v->playing=0;trigger_pattern(d,0);tell(v,"Routine done");
+            }else{
+                if(v->beat!=cell){
+                    v->beat=cell;int t=v->m.beats[cell];v->playing=0;
+                    v->internal=1;trigger_pattern(d,t<88?t:0);v->internal=0;
+                    if(t>=88&&t<=91){v->playing=1;v->playing_slot=t-88;v->custom_at=0;}
+                }
+                double swing=v->m.swing/200.;
+                fraction=(v->sequence_at/step_len-cell-((cell&1)?swing:0))/(1+((cell&1)?-swing:swing));
+                move=v->m.beats[cell];v->sequence_at+=phase_step;
+            }
+        }
         const int pattern=d->hold_cue?0:d->pattern;
+        int pressed=d->platter.held||d->touch||d->scratch_control||d->wave_control||pattern||v->playing||v->sequence;
+        if(v->m.slip&&d->motor&&have_sample){
+            if(pressed&&!v->slipping){v->slipping=1;v->ghost=d->head;}
+            if(v->slipping&&!pressed){
+                d->head=v->ghost;v->slipping=0;clear_grip(d);d->speed=d->voice.motor=motor;d->quantum=0;
+                d->cue_fade=0;align_record(d);visual_origin=d->head;
+            }else if(v->slipping){
+                v->ghost+=ratio*motor*pitch*direction;
+                if(v->ghost>=hi||v->ghost<lo)v->ghost=lo+(v->ghost-lo)-floor((v->ghost-lo)/(hi-lo))*(hi-lo);
+            }
+        }else v->slipping=0;
+        if(e.reset&&!v->m.slip&&!pressed&&v->freeze_return){d->head=e.back?hi-1:mark;clear_grip(d);reset_voice(d);d->cue_fade=0;}
+        v->freeze_return=pressed;
         if(pattern!=d->last_pattern){
             if(pattern){
                 vs_platter_end(&d->platter);
@@ -1402,7 +1474,36 @@ static void render_chunk(deck_t*d,float*out,int frames){
             d->quantum=0;
         }
         double x=d->head,volume=0;
-        if(pattern){
+        double step_rate=1;
+        if(v->sequence){
+            /* Length sets the time for the motion. Gate controls the audible
+               part of that time, independently of the motion rate. */
+            double len=v->m.len[v->beat];
+            fraction=fmin(1.,fmax(0.,fraction/len));
+            step_rate=v->m.speed[v->beat]*fmax(.01,1.+v->m.accel[v->beat]*(2*fraction-1))/len;
+        }
+        if(v->listen&&have_sample){
+            volume=.9;d->head+=ratio*direction*pitch;
+            if(d->head>=hi||d->head<lo){v->listen=0;d->head=e.back?hi-1:mark;}
+        }else if(v->playing){
+            int j=v->playing_slot-1;Mix*m=&v->m;
+            int count=j<0?m->count:m->extra[j].count;
+            double beats=j<0?m->length:m->extra[j].length;
+            Stroke*points=j<0?m->trace:m->extra[j].trace;
+            if(count<2||beats<=0||v->custom_at>=beats){v->playing=0;}
+            else{
+                double p=v->custom_at/beats*(count-1);int a=(int)p;if(a>=count-1)a=count-2;
+                double t=p-a,delta=points[a].pos*(1.-t)+points[a+1].pos*t;
+                x=(e.back?hi-1:mark)+direction*delta*e.depth*pitch;
+                volume=points[a].gain*(1.-t)+points[a+1].gain*t;
+                v->custom_at+=phase_step*step_rate;d->head=fmin(last,fmax(0.,x));
+            }
+        }else if(v->sequence&&move>=92){
+            double speed=v->m.speed[v->beat],scale=fraction+v->m.accel[v->beat]*(fraction*fraction-fraction);
+            x=(e.back?hi-1:mark)+direction*(move==92?scale:1-scale)*SR*step_len/bps*speed*e.depth*pitch;
+            d->head=fmin(last,fmax(0.,x));volume=.9;
+        }else if(v->sequence&&!pattern){volume=0;}
+        else if(pattern){
             /* Sample-accurate pad trajectories and cuts, rendered by the same cubic voice. */
             double slope;float gate;
             double duration=pattern>=56?battle[pattern-56].beats:pattern>=24?routines[pattern-24].beats:(pattern>=21?2.:1.);
@@ -1411,7 +1512,7 @@ static void render_chunk(deck_t*d,float*out,int frames){
             unsigned selected=d->active_cue[d->slot];
             if(selected>8)selected=0;
             double cue=(d->cue_valid[d->slot]&(1u<<selected))?d->cue_points[d->slot][selected]:0.;
-            x=cue+at;
+            x=(e.back?hi-1:cue)+at*e.depth*direction*pitch;
             d->head=fmin(last,fmax(0.,x));
             d->speed=slope*bps/duration;
             double speed=fabs(d->speed);
@@ -1420,7 +1521,11 @@ static void render_chunk(deck_t*d,float*out,int frames){
             d->pad_gain+=(float)(a_gain*(gate*level-d->pad_gain));
             if(d->pad_gain<1.e-7f)d->pad_gain=0.f;
             volume=.90*d->pad_gain;
-            d->phase+=phase_step/duration;
+            double groove=1;
+            if(v->m.swing>0){
+                double sub=d->phase*duration*2;groove=1.+(((int)sub&1)?-1.:1.)*v->m.swing/200.;
+            }
+            d->phase+=phase_step*step_rate/(duration*groove);
             if(d->phase>=1.)trigger_pattern(d,0);
         }else{
             if(!d->quantum){
@@ -1478,7 +1583,7 @@ static void render_chunk(deck_t*d,float*out,int frames){
                         d->carry_active=0;
                     }else{
                         if(carry_mix==0.){
-                            const double tau=d->motor?VS_CARRY_TAU_RUNNING:VS_CARRY_TAU_STOPPED;
+                            const double tau=(d->motor?VS_CARRY_TAU_RUNNING:VS_CARRY_TAU_STOPPED)*(.09+1.4*v->m.momentum);
                             carry_mix=-expm1(-(double)SC_QUANTUM/(d->host_rate*tau));
                         }
                         next=d->speed+(goal-d->speed)*carry_mix;
@@ -1501,21 +1606,29 @@ static void render_chunk(deck_t*d,float*out,int frames){
             }
             if(d->slip_left)--d->slip_left;
             volume=d->voice_gain;
-            double advanced=x+ratio*d->speed;
+            double sound_rate=d->speed;
+            if(!pressed&&v->fx>=4&&v->fx<=7&&v->fx!=6){
+                double t=v->fx_age/(.08+v->amount*1.65);
+                if(v->fx==4)sound_rate*=fmax(0,1-t);
+                if(v->fx==5)sound_rate=-4*fmax(0,1-t);
+                if(v->fx==7)sound_rate*=exp(-5*t);
+                if(t>=1){d->motor=0;v->fx=0;v->revision++;reset_voice(d);d->quantum=1;volume=0;}
+            }
+            double advanced=x+ratio*sound_rate*pitch*direction;
             if(have_sample){
                 if(d->platter.held){
-                    d->head=fmin(last,fmax(0.,advanced));
+                    d->head=fmin(hi-1,fmax(lo,advanced));
                     if(d->platter.xy&&!d->hold_cue){
                         /* Draw the same signed rotation used by the voice.
                          * At a clip edge the record can turn past the audio
                          * without storing up any motion for later. */
-                        hand_frames+=ratio*d->speed;
+                        hand_frames+=ratio*d->speed*direction*pitch;
                         visual_origin=d->head;
                         if((x<=0.&&d->speed<0.)||(x>=last&&d->speed>0.))volume=0.;
                     }
                 }else{
-                    if(advanced<0.||advanced>=s->frames){
-                        const double wrapped=floor(advanced/s->frames)*s->frames;
+                    if(advanced<lo||advanced>=hi){
+                        const double wrapped=floor((advanced-lo)/(hi-lo))*(hi-lo);
                         advanced-=wrapped;
                         wrap_frames+=wrapped;
                     }
@@ -1533,7 +1646,13 @@ static void render_chunk(deck_t*d,float*out,int frames){
             d->live_gain+=d->gain_delta;
             if(!--d->gain_left)d->live_gain=d->gain_target;
         }
+        if(v->sequence&&fraction>=v->m.gate[v->beat])volume=0;
+        if(x<lo||x>=hi)volume=0;
+        if(e.attack>0)volume*=clampf((e.back?hi-x:x-lo)/(e.attack*.001*SR),0,1);
+        if(e.release>0)volume*=clampf((e.back?x-lo:hi-x)/(e.release*.001*SR),0,1);
         volume*=d->cue_fade*d->mute_gain*d->live_gain;
+        double stroke_gain=volume;
+        volume*=level_db;
         if(have_sample && volume>1.e-7 && x>=0. && x<s->frames){
             for(int ch=0;ch<2;ch++){
                 double value=volume*sc_read_stride(s->data+ch,s->frames,x,2);
@@ -1541,6 +1660,9 @@ static void render_chunk(deck_t*d,float*out,int frames){
                 out[2*i+ch]=(float)fmin(1.,fmax(-1.,value));
             }
         }else out[2*i]=out[2*i+1]=0.f;
+        float dl=out[2*i],dr=out[2*i+1];
+        fx_tick(v,out+2*i,(int)d->host_rate,d->bpm);
+        push_clip(v,(int)d->host_rate,out+2*i,out+2*i+1,x,stroke_gain,have_sample&&(pressed||d->motor||v->listen),dl,dr);
         d->audio_clock+=1.;
     }
     /* After lift preserve the hand-driven angle and follow signed PCM
@@ -1593,7 +1715,7 @@ void vs_snapshot_sources(void *inst, vs_project_snapshot *snap){
     snap->bank=(uint32_t)d->active_bank;
     memcpy(snap->paths,d->sources,sizeof snap->paths);
     memcpy(snap->cue_paths,d->sources+8,sizeof snap->cue_paths);
-    snap->bypass=d->bypass;
+    snap->bypass=d->bypass;snap->mix=d->studio.m;
     for(int i=0;i<8;i++){
         int j=8+i;
         if(d->pinned&(1u<<i))memcpy(snap->cue_paths[i],d->slots[j]->path,VS_SOURCE_PATH_MAX);
@@ -1617,6 +1739,8 @@ void vs_restore_sources(void *inst, const vs_project_snapshot *snap){
     deck_t*d=(deck_t*)inst;if(!d||!snap)return;
     pthread_mutex_lock(&d->source_mu);
     map_cancel(d);
+    stop_custom(&d->studio);
+    d->studio.m=snap->version>=11u?snap->mix:defaults();d->studio.followed=0;d->studio.revision++;
     d->active_bank=(int)snap->bank;
     if(d->active_bank)d->bank_number=d->active_bank;
     memcpy(d->sources,snap->paths,sizeof snap->paths);
@@ -1677,3 +1801,20 @@ void vs_restore_sources(void *inst, const vs_project_snapshot *snap){
     for(int i=0;i<8;i++)
         vs_browser_restore_slot(d->browser,8+i,snap->version>=10u?snap->cue_paths[i]:NULL,0);
 }
+
+int five_unchanged(const Mix*m){Mix df=defaults();return !memcmp(m,&df,sizeof df);}
+int five_transport(void*p,int known,int running,double tempo,int musical,double ppq){
+    deck_t*d=p;Studio*v=&d->studio;
+    if(v->m.sync)five_tempo(p,tempo);
+    if(!known)return -1;
+    if(musical&&running&&isfinite(ppq)&&fabs(ppq)<1e10)v->ppq=ppq;
+    int changed=v->seen&&(v->transport!=running);
+    if(changed||!v->seen)v->revision++;
+    v->seen=1;v->transport=running;
+    if(!v->m.follow){v->followed=0;return -1;}
+    int act=changed||(running&&!v->followed);v->followed=1;
+    if(!act)return -1;
+    set_param(p,running?"deck_play":"deck_stop","On");
+    return running;
+}
+

@@ -1,0 +1,56 @@
+MPC DJ 2.0.0
+MPC Key 37 G2 and MPC Live III
+
+This build uses the regular MPC DJ name, folder and instrument ID. It replaces
+MPC DJ 1.5.0 or an earlier regular 2.0 preview. Install only one regular copy
+across connected drives. The five tabs are Deck, Scratch, Samples, Studio and
+Settings. Follow MPC Play starts enabled for new instances.
+
+INSTALL
+
+1. Close the project. Back up the project, its matching _[ProjectData] folder,
+   source audio and the entire older plug-in folder. Include hidden files.
+   Keep the backup outside VST2 Plugins.
+
+2. On the same drive as your regular MPC DJ installation, move the older
+   VinylG2 - VST - MPC DJ folder out of VST2 Plugins. Unzip this package.
+   Copy the entire VinylG2 - VST - MPC DJ folder from portable into VST2 Plugins.
+   Keep that folder name and the files inside it intact.
+
+3. Restore your old VST/samples contents to the new VST/samples folder,
+   including hidden files, kits, mappings and exports. Keep all other audio
+   files at their saved locations. If you customized raw-touch.conf or your
+   controller profile, preserve your settings. Keep the new VST binaries and
+   Plugin Skins together. Keep execute permissions on the plug-in and FFmpeg.
+
+4. Restart with External Plugin Support enabled. In a blank project, load
+   MPC DJ and check Settings. Restore Defaults sits under Follow MPC Play.
+   If another copy of MPC DJ appears, check other mounted drives.
+
+OPEN SAVED WORK
+
+Open an existing regular 1.5.0 project or a project already saved with the
+regular MPC DJ 2.0 ID. No additional conversion or resave is needed. If you
+already have an updated XPJ, use that copy with the original filename next
+to its matching _[ProjectData] folder. Keep the original backup separate.
+
+An untouched project saved with the separate Beta instrument still calls for
+that instrument. Keep the old plug-in and any audio it contains backed up until
+you have played through the updated copy. If audio is missing, close without
+saving and check drive and sample locations. If you move to another MPC, also
+bring the project's audio and linked source files.
+
+CHECK ON BOTH UNITS
+
+Play the whole sequence, including cue changes and recorded deck Play/Stop
+events. Check the samples, cue points, MIDI mappings and the Follow MPC Play
+setting on each track. New projects default to following the MPC transport.
+Save under a new name for a reload test. Keep a 1.5.0 backup for rollback.
+Projects saved with the newer state format may require 2.0 to reopen.
+
+To roll back, close the project, back up any new user content, move the 2.0
+folder outside VST2 Plugins and restore the previous complete folder. Restart
+the device and open the matching older project backup.
+
+Manual upgrade and project playback were tested on MPC Key 37 G2 and MPC Live III.
+Use your own audio. The source archive is a separate download on the release page.

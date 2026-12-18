@@ -19,7 +19,15 @@
 #include "engine.h"
 #include "live_timing.h"
 #include "param_table.h"
+#include "five_index.h"
+int five_transport(void*,int,int,double,int,double);
+int five_fav(void*,int);
+unsigned five_rev(void*);
+void five_worker(void*,pthread_mutex_t*);
+const char*five_name(void*,int,int);
+typedef struct {double pos,rate,ns,ppq,tempo,bar,cycle0,cycle1; int32_t num,den,smpte,fps,next,flags;} ClockInfo;
 #include "vs_project_state.h"
+int five_unchanged(const Mix*);
 #include "sc1000/platter.h"
 #include "sc1000/automation.h"
 #include "sc1000/phrases.h"
@@ -34,7 +42,7 @@ enum {
     DJP_PROFILE=171,DJP_TARGET,DJP_LEARN,DJP_CLEAR,DJP_SAVE,DJP_CANCEL,
     DJP_MODE,DJP_SENSITIVITY,DJP_INVERT,DJP_STATUS,DJP_BINDING
 };
-_Static_assert(DJP_BINDING==181 && VS_PARAM_COUNT==357,"DJ parameter indexes changed");
+_Static_assert(DJP_BINDING==181 && VS_PARAM_COUNT==568,"DJ parameter indexes changed");
 
 #define VS_RAW_NAME "MPC DJ"
 void vs_raw_platter(void*,int,double,double,double);
@@ -285,6 +293,7 @@ static void apply_control_locked(vs_instance*s,int i,float v,char *b,double stam
         long k=strtol(p->key+11,&end,10);
         if(end && !*end && k>=0 && k<=87) pat_tap=(int)k;
     }
+    if(i>=DJ_HIT0&&i<=DJ_HIT15)pat_tap=five_fav(s->deck,i-DJ_HIT0);
     const int cue_index=(i>=85&&i<=88)?i-85:(i>=182&&i<=185)?i-182+4:-1;
     const int armed_cue=cue_index>=0&&v>.5f&&engine_value_locked(s,84)>.5f;
     int rpm_changed=i==3&&fabsf(v-engine_value_locked(s,3))>.001f;
@@ -306,6 +315,12 @@ static void apply_control_locked(vs_instance*s,int i,float v,char *b,double stam
     if(i==82&&v>.5f)command=59;
     if(i==30&&v>.5f)command=60;
     if(rpm_changed)command=61+(int)lrintf(v*2.f);
+    if(v>.5f&&((pat_tap>=88&&pat_tap<=91)||i==DJ_PLAY_CUSTOM||i==DJ_EDIT_PLAY||i==DJ_HALT)){
+        int code=pat_tap>=88?pat_tap-87:i==DJ_PLAY_CUSTOM?5:i==DJ_EDIT_PLAY?6:7;
+        uint8_t msg[]={86,(uint8_t)(code+s->tap_phase)};
+        if(vs_midi_out(&s->midi_out,msg,1))s->tap_phase^=64;
+        command=0;
+    }
     if(command){
         int ef=pat_tap>=56; if(ef)command=pat_tap-55;
         uint8_t msg[]={ef?85:118,(uint8_t)(command+s->tap_phase)};
@@ -394,6 +409,7 @@ static void set_float(AEffect *fx,int32_t i,float v){
     if(i>=162&&i<=170)return;
     vs_instance *s=instance(fx);const vs_param *p=param(i);if(!s||!p)return;
     if(i==247||!isfinite(v))return;
+    if(i>=DJ_SYNC&&(auto_notify==s||p->is_text||(i>=DJ_PEAK0&&i<=DJ_CUE_NO)||(i>=DJ_PAINT0&&i<=DJ_PAINT7)))return;
     v=clamp01(v);
     if(i>=DJP_PROFILE&&i<=DJP_BINDING){
         if(auto_notify==s)return;
@@ -435,7 +451,7 @@ static void set_float(AEffect *fx,int32_t i,float v){
         if(p->integer)snprintf(b,sizeof(b),"%.0f",number);
         else snprintf(b,sizeof(b),"%.5f",number);
     }
-    int live=i==48||i==49||i==139||i==7||i==11||i==36||i==37||
+    int live=(i>=DJ_HIT0&&i<=DJ_HIT15)||(i>=DJ_PUNCH1&&i<=DJ_PUNCH8)||i==48||i==49||i==139||i==7||i==11||i==36||i==37||
              (i>=82&&i<=88)||(i>=182&&i<=185)||!strncmp(p->key,"pattern_tap",11);
     double stamp=(i==48||i==49)?vs_rt_now():0.;
     if(live && atomic_load_explicit(&s->rendering,memory_order_acquire) &&
@@ -555,6 +571,12 @@ static void replay_transport(vs_instance*s,int play){
 static int receive_motion(vs_instance*s,const unsigned char*m){
     const unsigned cc=m[1],v=m[2]&127u;
     if(m[0]!=0xbf)return 0;
+    if(cc==86){
+        int code=v&63;
+        if(code>=1&&code<=4)s->api->set_param(s->deck,"dj5_memory",(const char*[]){"0","1","2","3"}[code-1]);
+        if(code>=1&&code<=7)s->api->set_param(s->deck,code==6?"dj5_edit_play":code==7?"dj5_halt":"dj5_play","1");
+        return 1;
+    }
     if(cc==85){unsigned code=v&63u;if(code>=1&&code<=32)s->api->set_param(s->deck,VS_PARAMS[288+code].key,"On");return 1;}
     if(cc==118){
         unsigned code=v&63u;
@@ -646,7 +668,10 @@ static int receive_dj(vs_instance*s,const unsigned char*m,uint64_t frame){
     }
     int action;double v;
     if(!dj_decode(map,m,&action,&v))return 0;
-    if(action==DJ_TOUCH){
+    if(action>=DJ_FX_FIRST){
+        int a=action-DJ_FX_FIRST+1;
+        s->api->set_param(s->deck,"dj5_fx",v>0?(const char*[]){"0","1","2","3","4","5","6","7","8"}[a]:"0");
+    }else if(action==DJ_TOUCH){
         int down=v>0.;
         if(down!=s->dj_touch){
             s->dj_touch=down;s->dj_deadline=0;
@@ -681,8 +706,15 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
     (void)input;
     vs_instance *s=instance(fx);if(!output||!output[0]||!output[1]||frames<=0)return;
     if(!s){for(int32_t i=0;i<frames;i++)output[0][i]=output[1][i]=0;return;}
+    /* audioMasterGetTime: request PPQ and tempo before acquiring our lock.
+       Transport flags describe edges, never a command to retrigger each block. */
+    intptr_t addr=s->master?s->master(fx,7,0,0x600,NULL,0):0;
+    ClockInfo ti={0};int known=addr>65535&&!(addr&3);
+    if(known)memcpy(&ti,(void*)addr,sizeof ti);
     float block[256];int32_t pos=0;
     pthread_mutex_lock(&s->lock);
+    int edge_play=five_transport(s->deck,known,(ti.flags&2)!=0,(ti.flags&1024)?ti.tempo:0,ti.flags&512,ti.ppq);
+    if(edge_play>=0){atomic_store(&s->pending_motor,edge_play);if(!edge_play){dj_abort(s);s->screen_cut=0;}}
     atomic_store_explicit(&s->rendering,1,memory_order_release);
     drain_controls(s);
     if(s->raw.route.lift_at)
@@ -698,6 +730,11 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
          * instead of at the start of the whole process block. */
         while(event_index<s->event_count && s->events[event_index].offset<=pos){
             const unsigned char*m=s->events[event_index++].data;
+            if(!known&&(m[0]==0xfa||m[0]==0xfb||m[0]==0xfc)){
+                int go=five_transport(s->deck,1,m[0]!=0xfc,0,0,0);
+                if(go>=0){atomic_store(&s->pending_motor,go);if(!go){dj_abort(s);s->screen_cut=0;}}
+                continue;
+            }
             if(!receive_motion(s,m)&&!receive_dj(s,m,s->auto_frames+pos))s->api->midi(s->deck,m,3);
         }
         uint64_t now=s->auto_frames+(uint64_t)pos;
@@ -867,6 +904,8 @@ static void *vs_display_worker(void *arg){
     float old_pattern=-1.f,old_hot_store=-1.f,old_extended=-1.f;
     unsigned old_revision=UINT32_MAX,old_browser_revision=UINT32_MAX;
     int old_raw=-1;
+    unsigned old_five=~0u,tick=0;
+    float seen[VS_PARAM_COUNT]={0};
     char old_cue_info[64]={0};unsigned old_midi_rev=UINT32_MAX;
     unsigned old_cut_rev=UINT32_MAX,old_dj_rev=UINT32_MAX;
     const struct timespec sleep_for={0,24000000};
@@ -895,7 +934,29 @@ static void *vs_display_worker(void *arg){
         }
         pthread_mutex_unlock(&s->lock);
         dj_flush(s);
+        five_worker(s->deck,&s->lock);
         if(!s->master||!s->fx)continue;
+        float next[VS_PARAM_COUNT];int todo[VS_PARAM_COUNT],count=0;
+        pthread_mutex_lock(&s->lock);
+        unsigned revision5=five_rev(s->deck);
+        int full=revision5!=old_five||midi_rev!=old_midi_rev||redraw;
+        int ids[]={DJ_CURSOR,DJ_FOLLOW,DJ_SYNC,DJ_SLIP,DJ_RATE,DJ_SWING,DJ_GRID,DJ_SPAN,DJ_CUE_NO,DJ_START,DJ_END,DJ_LEVEL,DJ_TUNE,DJ_REVERSE,DJ_MEMORY,DJ_FX,DJ_DEPTH,DJ_ATTACK,DJ_RELEASE,DJ_RETURN,DJ_COLOR,DJ_SPEED,DJ_ACCEL,DJ_GATE,DJ_LENGTH,8,9,118,DJ_SENSITIVITY,DJ_MOMENTUM,2,4};
+        for(size_t j=0;j<sizeof ids/sizeof *ids;j++){
+            int i=ids[j];if(!full&&i!=DJ_CURSOR)continue;
+            float u=engine_value_locked(s,i);
+            if(fabsf(u-seen[i])>(i==DJ_CURSOR?.002f:.0001f)){todo[count++]=i;seen[i]=next[i]=u;}
+        }
+        if(full)for(int i=DJ_PEAK0;i<=DJ_PUNCH8;i++){
+            if(!((i>=DJ_PEAK0&&i<=DJ_LIT7)||(i>=DJ_PAINT0&&i<=DJ_PUNCH8)))continue;
+            float u=engine_value_locked(s,i);
+            if(fabsf(u-seen[i])>.0001f){todo[count++]=i;seen[i]=next[i]=u;}
+        }
+        old_five=revision5;
+        pthread_mutex_unlock(&s->lock);
+        vs_instance*notify_before=auto_notify;auto_notify=s;
+        for(int j=0;j<count;j++){int i=todo[j];s->master(s->fx,0,i,0,NULL,next[i]);}
+        if(full||(count&&++tick%4==0))s->master(s->fx,42,0,0,NULL,0.f);
+        auto_notify=notify_before;
         unsigned dj_rev;
         float dj_values[DJP_BINDING-DJP_PROFILE+1];
         pthread_mutex_lock(&s->lock);
@@ -943,7 +1004,7 @@ static void *vs_display_worker(void *arg){
 static const int saved_controls[]={0,1,2,3,4,5,6,7,8,9,10,29,96,117,118};
 #define VS_OLD_N_SAVED 13
 #define VS_N_SAVED ((int)(sizeof(saved_controls)/sizeof(saved_controls[0])))
-static size_t snapshot_bytes(unsigned version){return version>=10u?sizeof(vs_project_snapshot):version==9u?offsetof(vs_project_snapshot,cue_paths):version==8u?offsetof(vs_project_snapshot,ef):version==7u?offsetof(vs_project_snapshot,extra):version==6u?offsetof(vs_project_snapshot,bank_b_note):offsetof(vs_project_snapshot,extra_cue_frames);}
+static size_t snapshot_bytes(unsigned version){return version>=11u?sizeof(vs_project_snapshot):version==10u?offsetof(vs_project_snapshot,mix):version==9u?offsetof(vs_project_snapshot,cue_paths):version==8u?offsetof(vs_project_snapshot,ef):version==7u?offsetof(vs_project_snapshot,extra):version==6u?offsetof(vs_project_snapshot,bank_b_note):offsetof(vs_project_snapshot,extra_cue_frames);}
 static uint32_t chunk_checksum(const vs_project_snapshot *c){
     const unsigned char *p=(const unsigned char*)c;
     uint32_t x=2166136261u;
@@ -953,7 +1014,7 @@ static uint32_t chunk_checksum(const vs_project_snapshot *c){
     return x;
 }
 static int chunk_valid(const vs_project_snapshot *c){
-    if(c->magic!=VS_SNAPSHOT_MAGIC || (c->version!=4u && c->version!=5u && c->version!=6u && c->version!=7u && c->version!=8u && c->version!=9u && c->version!=10u) ||
+    if(c->magic!=VS_SNAPSHOT_MAGIC || (c->version!=4u && c->version!=5u && c->version!=6u && c->version!=7u && c->version!=8u && c->version!=9u && c->version!=10u && c->version!=11u) ||
        c->bytes!=snapshot_bytes(c->version)||c->bank>16||c->checksum!=chunk_checksum(c))return 0;
     if(c->version>=5u && (c->reserved_midi[0]>1u ||
         (c->reserved_midi[0] && c->reserved_midi[1]>127u)))return 0;
@@ -975,6 +1036,7 @@ static int chunk_valid(const vs_project_snapshot *c){
         if(c->enabled[b])for(int i=0;i<16;i++)
             if(c->extra[b][i]>127||memchr(c->extra[b],c->extra[b][i],i))return 0;
     }
+    if(c->version>=11u&&!mix_valid(&c->mix))return 0;
     if(c->version>=10u){
         if(c->bypass>1)return 0;
         for(int i=0;i<8;i++){
@@ -1075,7 +1137,18 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
         if(ptr && s && param(index)){
            pthread_mutex_lock(&s->lock);
            char b[256];
-           if(index==39){
+           if(index>=DJ_FAV0&&index<=DJ_STEP15)snprintf(b,sizeof b,"%s",five_name(s->deck,(index-DJ_FAV0)%16,index>=DJ_STEP0));
+           else if(index==DJ_WHEEL)get_string_locked(s,"dj5_letter",b,sizeof b);
+           else if(index>=DJ_SYNC&&!VS_PARAMS[index].is_text&&!VS_PARAMS[index].momentary){
+               float u=engine_value_locked(s,index);
+               float x=VS_PARAMS[index].minval+u*(VS_PARAMS[index].maxval-VS_PARAMS[index].minval);
+               if(index==DJ_ATTACK||index==DJ_RELEASE)snprintf(b,sizeof b,"%.1f ms",x);
+               else if(index==DJ_DEPTH||index==DJ_SPEED)snprintf(b,sizeof b,"%.2fx",x);
+               else if(index==DJ_INDEX)snprintf(b,sizeof b,"Step %02d",1+(int)lrintf(x));
+               else if(index==DJ_KIT)snprintf(b,sizeof b,"Kit %02d",(int)lrintf(x));
+               else if(index==DJ_SWING)snprintf(b,sizeof b,"%.0f%%",x);
+               else snprintf(b,sizeof b,"%.0f%%",100*x);
+           }else if(index==39){
                static const char*const status[]={"XY FALLBACK","RAW READY","RAW ACTIVE","RAW CONFIRMED"};
                char test[96]={0};
                get_string_locked(s,"test_count",test,sizeof test);
@@ -1108,7 +1181,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
         vs_snapshot_sources(s->deck,&s->chunk);
         int linked=0;
         for(int i=0;i<8;i++)linked|=s->chunk.cue_paths[i][0]!=0;
-        if(!linked&&!s->chunk.bypass){
+        if(!linked&&!s->chunk.bypass&&five_unchanged(&s->chunk.mix)){
             s->chunk.version=9u;
             s->chunk.bytes=(uint32_t)snapshot_bytes(9u);
         }
@@ -1168,7 +1241,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
             const unsigned char *evs=(const unsigned char*)ptr;
             int count=*(const int32_t*)evs;
             if(count<0||count>65536)return 0;
-            const unsigned char *const*events=(const unsigned char*const*)(evs+16);
+            const unsigned char *const*events=(const unsigned char*const*)(evs+2*sizeof(intptr_t));
             pthread_mutex_lock(&s->lock);
             for(int n=0;n<count;n++){
                 const unsigned char *e=events[n];if(!e||*(const int32_t*)e!=1)continue;
@@ -1207,7 +1280,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
     case 45: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
     case 47: if(ptr){snprintf((char*)ptr,64,"VinylG2");return 1;}return 0;
     case 48: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
-    case 49: return 1500;
+    case 49: return 2003;
     case 51: /* effCanDo */
         if(ptr){const char *q=(const char*)ptr;
             if(!strcmp(q,"receiveVstEvents")||!strcmp(q,"receiveVstMidiEvent"))return 1;
@@ -1273,7 +1346,7 @@ __attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallbac
     fx->flags=(1<<4)|(1<<5)|(1<<8); /* replacing, program chunks, instrument */
     fx->uniqueID=('V'<<24)|('n'<<16)|('R'<<8)|'T';
     s->cap_frame=-1;s->spin_frame=-1;
-    fx->version=1500;fx->object=s;fx->user=(void*)master;
+    fx->version=2003;fx->object=s;fx->user=(void*)master;
     for(int i=0;i<VS_PARAM_COUNT;i++)s->values[i]=VS_PARAMS[i].default_norm;
     for(int i=0;i<VS_AUTO_COUNT;i++)s->auto_lane[i]=s->midi_lane[i]=VS_PARAMS[VS_AUTO_FIRST+i].default_norm;
     s->sample_rate=44100;s->block_size=128;

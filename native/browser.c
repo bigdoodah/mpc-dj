@@ -710,8 +710,8 @@ int vs_browser_get(vs_browser_t*b,const char*key,char*out,int n){
     }else if(!strcmp(key,"browse_source"))p=b->source==1?"Internal":b->source==2?"Removable":b->source==3?"Recent":"Samples";
     else if(!strcmp(key,"browse_path"))p=b->cwd[0]?b->cwd:b->source==1?"Internal locations":"Scanning...";
     else if(!strcmp(key,"browse_crumb")){
-        const char*place=b->source==0?"C2 Samples":b->source==1?"1.5.0 C2 Internal":b->source==2?"C2 USB/SD":"C2 Recent";
-        if(b->source==1&&b->cwd[0])place="C2";
+        const char*place=b->source==0?"DJ Samples":b->source==1?"DJ Internal":b->source==2?"DJ USB/SD":"DJ Recent";
+        if(b->source==1&&b->cwd[0])place="DJ";
         const char*base=strrchr(b->cwd,'/');
         int z=snprintf(out,n,b->source==3||(!strcmp(b->cwd,b->root)&&b->source!=1)||!b->cwd[0]?"%s":"%s / %s",place,base?base+1:b->cwd);
         pthread_mutex_unlock(&b->mu);return z;

@@ -8,14 +8,14 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-enum {DJ_JOG,DJ_TOUCH,DJ_FADER,DJ_PLAY,DJ_STOP,DJ_CUE1,DJ_CUE2,DJ_CUE3,DJ_CUE4,DJ_CUE,DJ_CUE5,DJ_CUE6,DJ_CUE7,DJ_CUE8,DJ_COUNT};
+enum {DJ_JOG,DJ_TOUCH,DJ_FADER,DJ_PLAY,DJ_STOP,DJ_CUE1,DJ_CUE2,DJ_CUE3,DJ_CUE4,DJ_CUE,DJ_CUE5,DJ_CUE6,DJ_CUE7,DJ_CUE8,DJ_FX_FIRST,DJ_COUNT=DJ_FX_FIRST+8};
 enum {DJ_CC,DJ_NOTE,DJ_BEND};
 enum {DJ_ABS,DJ_TWOS,DJ_OFFSET,DJ_SIGN,DJ_LINEAR,DJ_MODES};
 enum {DJ_PROFILES=4};
 typedef struct {int enabled,channel,type,number,mode,invert,previous,down; double scale;} DJBinding;
 typedef struct {DJBinding b[DJ_COUNT];} DJMap;
 typedef struct {int channel,type,number,value,range;} DJMessage;
-static const char *const dj_names[]={"jog","touch","fader","play","stop","cue1","cue2","cue3","cue4","cue","cue5","cue6","cue7","cue8"};
+static const char *const dj_names[]={"jog","touch","fader","play","stop","cue1","cue2","cue3","cue4","cue","cue5","cue6","cue7","cue8","echo","lowpass","highpass","brake","backspin","repeat","tape","wear"};
 static const char *const dj_types[]={"cc","note","bend"};
 static const char *const dj_modes[]={"abs","twos","offset","sign","linear"};
 
@@ -76,7 +76,7 @@ static inline int dj_decode(DJMap*m,const unsigned char*msg,int*action,double*ou
    *out=(b->invert?-1.:1.)*delta*b->scale/q.range;
   }else if(i==DJ_FADER){*out=(double)q.value/(q.range-1);if(b->invert)*out=1.-*out;}
   else {int down=dj_down(&q);if(b->invert)down=!down;
-   *out=i==DJ_TOUCH?down:(down&&!b->down);
+   *out=i==DJ_TOUCH||i>=DJ_FX_FIRST?down:(down&&!b->down);
    if(i==DJ_TOUCH&&down&&!b->down)m->b[DJ_JOG].previous=-1;
    b->down=down;
   }

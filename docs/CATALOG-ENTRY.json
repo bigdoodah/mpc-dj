@@ -6,9 +6,14 @@
   "kind": "instrument",
   "style": "dj-players",
   "license": "GPL-2.0-only",
-  "summary": "Touchscreen scratch instrument for Gen2 standalone MPCs with a crossfader, cue pads, Touch MIDI and six pad banks. Play 87 scratch presets on your own audio.",
+  "summary": "Touchscreen scratch instrument for Gen2 standalone MPCs. Load your own audio, set eight hot cues and play 87 scratch presets across six pad banks. Record pad hits and touchscreen gestures as MIDI in the MPC sequencer.",
   "min_os": "3.10.1",
+  "flags_reviewed": ["loads code at runtime", "runs programs"],
   "asset_pattern": "MPC-DJ-*-mpc-aarch64.zip",
-  "screenshot": "https://raw.githubusercontent.com/bigdoodah/mpc-dj/v1.0.0/docs/preview.png",
-  "tags": ["dj", "sampler", "performance"]
+  "screenshot": "https://raw.githubusercontent.com/bigdoodah/mpc-dj/v1.0.0/preview.png",
+  "tags": [
+    "dj",
+    "sampler",
+    "performance"
+  ]
 }

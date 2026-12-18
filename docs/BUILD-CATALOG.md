@@ -1,13 +1,18 @@
-# Reproducing the Open MPC release
+# Build the Gen 2 release
 
-Build the instrument with Zig 0.15.2 using `build_sc1000.sh` and build the
-offline decoder from the matching archive under `third_party/ffmpeg` with
-`build_ffmpeg_arm64.sh`. The decoder is a separate process, licensed as
-described in the shipped notices, and uses file and pipe input only.
-The release uses the Open MPC release packager at commit
-`55be98fc5b0e0faf294e459e51290e2adfa2880f`. See
-`build_catalog_release.sh` for the exact invocation. The checked-in skin
-assets are the release inputs, so they do not need to be regenerated.
+Use the Linux toolchain in [BUILD.md](../BUILD.md) and a checkout of [open-mpc/mpc-vst-plugins at 894363d](https://github.com/open-mpc/mpc-vst-plugins/tree/894363d7444d8db11e89e0607e9863e7f7e2715c). The packaging script takes the path to that repository and the offline ARM64 decoder from the matching release.
 
-Run bash tests/run_141.sh to test native Linux host builds with a simulated MIDI port.
-Run bash tests/run_cue_files.sh for mixed-source cues, MIDI recall and project compatibility.
+Run from a clean checkout of MPC DJ. Ensure Zig is on PATH or set ZIG to the executable's absolute path.
+
+```sh
+npm install --no-save sharp@0.35.6
+bash build_catalog_release.sh /path/to/mpc-vst-plugins /path/to/VST/bin/ffmpeg
+```
+
+The decoder hash is checked against the version documented in third_party/ffmpeg. Its source is bundled there for independent builds. Compiler paths can affect hashes. For local development, build the libraries and skin separately as described in BUILD.md.
+
+The script builds the ARM64 instrument and its ARM32 companion, renders the five-tab skin, and runs OpenMPC's release packager. It preserves the two library entries in plugin.json, includes the FFmpeg notices and verifies the instrument identity before validating the installer. The release target is ARM64 only.
+
+The OpenMPC checker reports the same two runtime capabilities as 1.5.0. The instrument opens libasound.so.2 for MIDI and starts the separate offline FFmpeg executable for compressed audio. See native/scratch_midi.c and native/decode_ffmpeg.h.
+
+The installer is written under dist. The release also includes a separate source ZIP made with git archive from the tagged commit. It includes the skin generator and its inputs, the plug-in code, the test suite and the corresponding FFmpeg sources.

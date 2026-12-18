@@ -1710,7 +1710,15 @@
       "Cue 5",
       "Cue 6",
       "Cue 7",
-      "Cue 8"
+      "Cue 8",
+      "Echo",
+      "Low pass",
+      "High pass",
+      "Vinyl brake",
+      "Backspin",
+      "Beat repeat",
+      "Tape stop",
+      "Vinyl wear"
     ],
     "default": "Jog",
     "automatable": false
@@ -3729,5 +3737,1781 @@
     "type": "readout",
     "automatable": false,
     "poll": false
+  },
+  {
+    "key": "dj5_sync",
+    "name": "Sync",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_slip",
+    "name": "Slip",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_reverse",
+    "name": "Reverse",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_momentum",
+    "name": "Momentum",
+    "min": 0,
+    "max": 1,
+    "default": 0.65,
+    "automatable": false
+  },
+  {
+    "key": "dj5_sensitivity",
+    "name": "Sensitivity",
+    "min": 0,
+    "max": 1,
+    "default": 0.8,
+    "automatable": false
+  },
+  {
+    "key": "dj5_start",
+    "name": "Start",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_end",
+    "name": "End",
+    "min": 0,
+    "max": 1,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_level",
+    "name": "Level",
+    "min": -24,
+    "max": 12,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_tune",
+    "name": "Tune",
+    "min": -12,
+    "max": 12,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_bars",
+    "name": "Bars",
+    "min": 0,
+    "max": 3,
+    "default": 2,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fx",
+    "name": "Fx",
+    "min": 0,
+    "max": 8,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_amount",
+    "name": "Amount",
+    "min": 0,
+    "max": 1,
+    "default": 0.35,
+    "automatable": false
+  },
+  {
+    "key": "dj5_kit",
+    "name": "Kit",
+    "min": 1,
+    "max": 16,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_apply",
+    "name": "Apply",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_listen",
+    "name": "Listen",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_reset",
+    "name": "Reset",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_capture",
+    "name": "Capture",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_preview",
+    "name": "Preview",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_save_clip",
+    "name": "Save Clip",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_save_kit",
+    "name": "Save Kit",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_load_kit",
+    "name": "Load Kit",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_make",
+    "name": "Make",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_play",
+    "name": "Play",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_edit_play",
+    "name": "Edit Play",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_halt",
+    "name": "Halt",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_clear",
+    "name": "Clear",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_active",
+    "name": "Active",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_clock",
+    "name": "Clock",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_status",
+    "name": "Status",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_timing",
+    "name": "Timing",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_fader_state",
+    "name": "Fader State",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_sync_state",
+    "name": "Sync State",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_duration",
+    "name": "Duration",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_chosen",
+    "name": "Chosen",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_start_text",
+    "name": "Start Text",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_end_text",
+    "name": "End Text",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_level_text",
+    "name": "Level Text",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_tune_text",
+    "name": "Tune Text",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_custom",
+    "name": "Custom",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_current_tempo",
+    "name": "Current Tempo",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_short0",
+    "name": "Short0",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_short1",
+    "name": "Short1",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_short2",
+    "name": "Short2",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_short3",
+    "name": "Short3",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_short4",
+    "name": "Short4",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_short5",
+    "name": "Short5",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_short6",
+    "name": "Short6",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_short7",
+    "name": "Short7",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_hit0",
+    "name": "Hit0",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit1",
+    "name": "Hit1",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit2",
+    "name": "Hit2",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit3",
+    "name": "Hit3",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit4",
+    "name": "Hit4",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit5",
+    "name": "Hit5",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit6",
+    "name": "Hit6",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit7",
+    "name": "Hit7",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit8",
+    "name": "Hit8",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit9",
+    "name": "Hit9",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit10",
+    "name": "Hit10",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit11",
+    "name": "Hit11",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit12",
+    "name": "Hit12",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit13",
+    "name": "Hit13",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit14",
+    "name": "Hit14",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_hit15",
+    "name": "Hit15",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_fav0",
+    "name": "Fav0",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav1",
+    "name": "Fav1",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav2",
+    "name": "Fav2",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav3",
+    "name": "Fav3",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav4",
+    "name": "Fav4",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav5",
+    "name": "Fav5",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav6",
+    "name": "Fav6",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav7",
+    "name": "Fav7",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav8",
+    "name": "Fav8",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav9",
+    "name": "Fav9",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav10",
+    "name": "Fav10",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav11",
+    "name": "Fav11",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav12",
+    "name": "Fav12",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav13",
+    "name": "Fav13",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav14",
+    "name": "Fav14",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_fav15",
+    "name": "Fav15",
+    "min": 1,
+    "max": 91,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step0",
+    "name": "Step0",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step1",
+    "name": "Step1",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step2",
+    "name": "Step2",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step3",
+    "name": "Step3",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step4",
+    "name": "Step4",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step5",
+    "name": "Step5",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step6",
+    "name": "Step6",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step7",
+    "name": "Step7",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step8",
+    "name": "Step8",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step9",
+    "name": "Step9",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step10",
+    "name": "Step10",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step11",
+    "name": "Step11",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step12",
+    "name": "Step12",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step13",
+    "name": "Step13",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step14",
+    "name": "Step14",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_step15",
+    "name": "Step15",
+    "min": 0,
+    "max": 93,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak0",
+    "name": "Peak0",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak1",
+    "name": "Peak1",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak2",
+    "name": "Peak2",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak3",
+    "name": "Peak3",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak4",
+    "name": "Peak4",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak5",
+    "name": "Peak5",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak6",
+    "name": "Peak6",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak7",
+    "name": "Peak7",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak8",
+    "name": "Peak8",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak9",
+    "name": "Peak9",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak10",
+    "name": "Peak10",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak11",
+    "name": "Peak11",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak12",
+    "name": "Peak12",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak13",
+    "name": "Peak13",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak14",
+    "name": "Peak14",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak15",
+    "name": "Peak15",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak16",
+    "name": "Peak16",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak17",
+    "name": "Peak17",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak18",
+    "name": "Peak18",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak19",
+    "name": "Peak19",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak20",
+    "name": "Peak20",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak21",
+    "name": "Peak21",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak22",
+    "name": "Peak22",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak23",
+    "name": "Peak23",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak24",
+    "name": "Peak24",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak25",
+    "name": "Peak25",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak26",
+    "name": "Peak26",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak27",
+    "name": "Peak27",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak28",
+    "name": "Peak28",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak29",
+    "name": "Peak29",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak30",
+    "name": "Peak30",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_peak31",
+    "name": "Peak31",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_lit0",
+    "name": "Lit0",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_lit1",
+    "name": "Lit1",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_lit2",
+    "name": "Lit2",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_lit3",
+    "name": "Lit3",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_lit4",
+    "name": "Lit4",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_lit5",
+    "name": "Lit5",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_lit6",
+    "name": "Lit6",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_lit7",
+    "name": "Lit7",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_cursor",
+    "name": "Cursor",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_cue_no",
+    "name": "Cue No",
+    "min": 0,
+    "max": 8,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_info0",
+    "name": "Info0",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info1",
+    "name": "Info1",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info2",
+    "name": "Info2",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info3",
+    "name": "Info3",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info4",
+    "name": "Info4",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info5",
+    "name": "Info5",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info6",
+    "name": "Info6",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info7",
+    "name": "Info7",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info8",
+    "name": "Info8",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info9",
+    "name": "Info9",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info10",
+    "name": "Info10",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info11",
+    "name": "Info11",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info12",
+    "name": "Info12",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info13",
+    "name": "Info13",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info14",
+    "name": "Info14",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_info15",
+    "name": "Info15",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_rate",
+    "name": "Rate",
+    "min": 0,
+    "max": 2,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_grid",
+    "name": "Grid",
+    "min": 0,
+    "max": 4,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_swing",
+    "name": "Swing",
+    "min": 0,
+    "max": 66,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_depth",
+    "name": "Depth",
+    "min": 0.1,
+    "max": 3,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_attack",
+    "name": "Attack",
+    "min": 0,
+    "max": 100,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_release",
+    "name": "Release",
+    "min": 0,
+    "max": 200,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_return",
+    "name": "Return",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_color",
+    "name": "Color",
+    "min": 0,
+    "max": 7,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_dry",
+    "name": "Dry",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_trim",
+    "name": "Trim",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_memory",
+    "name": "Memory",
+    "min": 0,
+    "max": 3,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_span",
+    "name": "Span",
+    "min": 0,
+    "max": 3,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_index",
+    "name": "Index",
+    "min": 0,
+    "max": 15,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_speed",
+    "name": "Speed",
+    "min": 0.05,
+    "max": 3,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_accel",
+    "name": "Accel",
+    "min": -1,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_gate",
+    "name": "Gate",
+    "min": 0,
+    "max": 1,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_length",
+    "name": "Length",
+    "min": 0.05,
+    "max": 1,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_holdfx",
+    "name": "Holdfx",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_wheel",
+    "name": "Wheel",
+    "min": 0,
+    "max": 38,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_add",
+    "name": "Add",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_erase",
+    "name": "Erase",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_letter",
+    "name": "Letter",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_alias",
+    "name": "Alias",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_paint0",
+    "name": "Paint0",
+    "min": 0,
+    "max": 7,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_paint1",
+    "name": "Paint1",
+    "min": 0,
+    "max": 7,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_paint2",
+    "name": "Paint2",
+    "min": 0,
+    "max": 7,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_paint3",
+    "name": "Paint3",
+    "min": 0,
+    "max": 7,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_paint4",
+    "name": "Paint4",
+    "min": 0,
+    "max": 7,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_paint5",
+    "name": "Paint5",
+    "min": 0,
+    "max": 7,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_paint6",
+    "name": "Paint6",
+    "min": 0,
+    "max": 7,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_paint7",
+    "name": "Paint7",
+    "min": 0,
+    "max": 7,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_punch1",
+    "name": "Punch1",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_punch2",
+    "name": "Punch2",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_punch3",
+    "name": "Punch3",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_punch4",
+    "name": "Punch4",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_punch5",
+    "name": "Punch5",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_punch6",
+    "name": "Punch6",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_punch7",
+    "name": "Punch7",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_punch8",
+    "name": "Punch8",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "dj5_favorite0",
+    "name": "Favorite0",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite1",
+    "name": "Favorite1",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite2",
+    "name": "Favorite2",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite3",
+    "name": "Favorite3",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite4",
+    "name": "Favorite4",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite5",
+    "name": "Favorite5",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite6",
+    "name": "Favorite6",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite7",
+    "name": "Favorite7",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite8",
+    "name": "Favorite8",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite9",
+    "name": "Favorite9",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite10",
+    "name": "Favorite10",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite11",
+    "name": "Favorite11",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite12",
+    "name": "Favorite12",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite13",
+    "name": "Favorite13",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite14",
+    "name": "Favorite14",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_favorite15",
+    "name": "Favorite15",
+    "min": 0,
+    "max": 91,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "dj5_follow",
+    "name": "Follow",
+    "min": 0,
+    "max": 1,
+    "default": 1,
+    "automatable": false
+  },
+  {
+    "key": "dj5_transport",
+    "name": "Transport",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
   }
 ]

@@ -1,3 +1,5 @@
 native/build/
 __pycache__/
 dist/
+art/
+node_modules/

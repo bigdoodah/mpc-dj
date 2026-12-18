@@ -23,7 +23,7 @@ static double pump(AEffect*f,int n){
     return energy;
 }
 int main(void){
-    AEffect*f=VSTPluginMain(host);assert(f&&f->numParams==357);
+    AEffect*f=VSTPluginMain(host);assert(f&&f->numParams==568);
     assert(!f->dispatcher(f,26,247,0,NULL,0));
     f->setParameter(f,7,.76f);
     int presets=0,cutting=0;

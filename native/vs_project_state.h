@@ -6,7 +6,8 @@
 #include <stdint.h>
 #define VS_SLOTS 8
 #define VS_SOURCE_PATH_MAX 4096
-#define VS_SNAPSHOT_VERSION 10u
+#include "five_types.h"
+#define VS_SNAPSHOT_VERSION 11u
 #define VS_SNAPSHOT_MAGIC 0x32475356u  /* VSG2 on little-endian machines */
 #define VS_CONTROL_SLOTS 16
 
@@ -28,6 +29,7 @@ typedef struct {
     char cue_paths[8][VS_SOURCE_PATH_MAX];
     double linked_marks[8][2];
     uint8_t linked_bits[8], bypass, pad10[7];
+    Mix mix;
 } vs_project_snapshot;
 /* Exact v0.3.2 project chunk, before Bank A MIDI Learn was appended. */
 typedef struct {
