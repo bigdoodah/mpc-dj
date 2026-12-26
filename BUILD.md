@@ -61,3 +61,31 @@ with ZIG, QEMU, and SYSROOT configured for aarch64.
 
 ## Skin Revision 2
 Brushed metal extends to all 36 non-Deck/FX screen backgrounds. The generated TUI and Q-Link definitions are byte-for-byte identical to build 2010. No executable code changed.
+
+## Battle Edition private test build 2012
+
+The Build 2012 development baseline is the metallic Skin R2 plus exact signed
+PCM extrema on Deck (531 columns) and Samples (883 columns), and an invisible
+Deck-only relative horizontal scratch surface routed through the existing
+SC1000 signed velocity, lift momentum and MIDI capture. Build 2011 is the
+fallback. The 3401 preexisting descriptors are unchanged; two gesture inputs
+are appended. The project schema and instrument ID are unchanged.
+
+Run from repository root:
+
+    python3 tests/check_battle_baseline.py
+    bash tests/test_precision_wave.sh
+    bash tests/test_wave_touch.sh
+    bash tests/test_strip_auto.sh
+    bash tests/test_strip_cues.sh
+    bash test-fader.sh
+    bash test-transport.sh
+    bash test5.sh
+    bash tests/run_cue_files.sh
+
+Build ARM64 and ARM32 using build_sc1000.sh and build32.sh. Generate the skin
+with node skin.cjs; run node verify-ui.cjs to validate all tab visibility modes,
+then run python3 tests/check_battle_baseline.py --skin for the waveform binding
+and gesture-overlay guard. See WAVEFORM-SCRATCH-TEST.txt for physical checks
+and fallback. Do not merge, tag or release before both MPC devices have been
+tested and the owner expressly authorizes release.

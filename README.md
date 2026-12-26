@@ -1,6 +1,6 @@
 # MPC DJ Battle Edition — development
 
-> **Development branch — MPC DJ Battle Edition 2.0.1, build 2010 / Metallic Skin R2.** This is unreleased source for the physical-device test on MPC Key 37 G2 and MPC Live III. The 2.0.0 download below remains the published release. Do not merge, tag, or publish 2.0.1 until both hardware tests pass and the owner explicitly approves release. See [test instructions](BATTLE-TEST-2010.txt) and [Skin R2](SKIN-REVISION-2.txt).
+> **Development branch — MPC DJ Battle Edition 2.0.1, build 2012 / Metallic Skin R2 + Precision Waveform Scratching.** Unreleased source for physical testing on MPC Key 37 G2 and MPC Live III. The 2.0.0 download below remains the published release. Do not merge, tag, or publish 2.0.1 until both hardware tests pass and the owner explicitly approves release. See [Build 2012 test instructions](WAVEFORM-SCRATCH-TEST.txt), [Precision Display](PRECISION-WAVEFORM-TEST.txt), and [protected baseline](AGENTS.md).
 
 Scratch your own samples, record a performance as MIDI and turn a phrase into a reusable gesture or a stereo WAV. MPC DJ runs as a standalone MPC instrument on Gen 2 hardware. The upgrade and project playback have been tested on MPC Key 37 G2 and MPC Live III.
 
@@ -21,14 +21,14 @@ Scratch your own samples, record a performance as MIDI and turn a phrase into a 
 
 1. Open **Samples → Import**. Choose a WAV or MP3 and tap **Load to Platter**. Try **Internal → Storage** or **User Data** on the Key 37 G2, or **NVMe** on the Live III. The player uses the first 45 seconds of each source. Supply your own audio.
 2. On **Deck**, move the record to a phrase. Tap **Arm** and hit **A01**. Find another phrase and repeat on **A02**. Load a different file and set **A03**. A01 and A02 still recall the first file. The single platter plays one source at a time.
-3. Press the MPC's **Play** button. Move the platter with one hand and cut with the crossfader. With **Slip** enabled, the record returns to the position it would have reached while you were scratching. **BPM Sync** follows host tempo for timing. It leaves the audio at its original length.
+3. Press the MPC's **Play** button. Move the platter or drag the Deck waveform left/right with one hand, and cut with the crossfader. Both surfaces record the same scratch MIDI protocol. The 531-column Deck and 883-column Samples waveforms show signed extrema of decoded PCM. The Samples waveform remains edit-only. With **Slip** enabled, the record returns to the position it would have reached while you were scratching. **BPM Sync** follows host tempo for timing. It leaves the audio at its original length.
 4. Use **Deck → FX** for Echo Out, Low Pass, High Pass, Vinyl Brake, Backspin, Beat Repeat or Vinyl Wear. Use **FX Off** to clear the effect.
 
 ## Five tabs
 
 | Tab | What to try |
 | --- | --- |
-| Deck | Scratch, juggle cues, ride the crossfader or switch between 33⅓ and 45 RPM. |
+| Deck | Scratch the platter or precision waveform, juggle cues, ride the crossfader or switch between 33⅓ and 45 RPM. |
 | Scratch | Use banks A–F. Choose 16 favorites from the 87 factory patterns and four user gestures. |
 | Samples | Adjust start and end, gain, pitch, reverse, attack, release, scratch depth, return, color and name per cue. Save a kit to carry audio and settings to another MPC. |
 | Studio | Capture 1, 2, 4 or 8 bars, preview the pass, store a scratch, build a 16-step routine or export a stereo 24-bit WAV. |

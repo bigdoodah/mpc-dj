@@ -36,7 +36,7 @@ int main(int argc,char**argv){
   FILE*f=fopen(j?"linked.bin":"plain.bin","wb");T(f&&fwrite(buf,bytes,1,f)==1);fclose(f);
  }
  }else{
- T(e->parameters==573&&e->version>=2000);
+ T(e->parameters==3403&&e->version>=2000);
  for(int j=0;j<=1;j++){
   FILE*f=fopen(j?"linked.bin":"plain.bin","rb");T(f);vs_project_snapshot buf={0};size_t n=fread(&buf,1,sizeof buf,f);fclose(f);
   T(n==buf.bytes);T(e->dispatch(e,24,0,n,&buf,0));

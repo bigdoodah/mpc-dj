@@ -52,7 +52,7 @@ int main(int argc,char**argv){
     T(argc==2);
     void*lib=dlopen(argv[1],RTLD_NOW);T(lib);
     Effect*(*factory)(Master)=dlsym(lib,"VSTPluginMain");T(factory);
-    Effect*e=factory(host);T(e&&e->id==0x566e5254&&e->parameters==573);
+    Effect*e=factory(host);T(e&&e->id==0x566e5254&&e->parameters==3403);
     e->dispatch(e,0,0,0,NULL,0);
     for(int i=0;i<100;i++){pump(e);wait_ms(5);}
     has(e,18,"1.wav");

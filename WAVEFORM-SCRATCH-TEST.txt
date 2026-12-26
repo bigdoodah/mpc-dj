@@ -1,0 +1,49 @@
+MPC DJ Battle Edition 2.0.1 — PRIVATE TEST Build 2012
+Deck Precision Waveform Scratching
+
+Based on Build 2011. Official release remains on hold. The Deck waveform
+is now a touch surface in both normal Deck and Deck FX views.
+Touch without jumping to a new playback position. Drag right for forward
+scratch, left for reverse. Speed is driven by finger movement. Lift to
+release with existing SC1000 momentum. If motor was running it resumes;
+if stopped, a deliberate flick can coast naturally. Hold a stationary
+finger to brake. The waveform stays fixed, and its playhead follows PCM.
+Vertical travel is not scratch motion. Touch away from the very bottom/
+top edge: the native XY pad Y=0 reset is reserved for finger release.
+A two-second missing-lift safety timeout prevents a stuck hold on the
+host XY fallback. At that timeout a held finger must re-grab, so the
+MPC hardware release/hold behavior must still be tested.
+
+Crossfader, pitch, cues, touch-strip, MIDI learn, all existing mapping,
+project state and SC1000 engine remain unchanged. Existing scratch MIDI
+events record the waveform gestures; new touch axes are not automatable.
+Two gesture controls are appended after the 3401 existing parameters,
+which are byte-for-byte unchanged. The Samples tab remains edit-only.
+No file seek, no automatic waveform zoom. All prior UI components and
+rendered views are identical to Build 2011 (new transparent XY overlays).
+The original 573 parameter indices and 2828 read-only PCM peak outputs
+remain exactly the same. Nonlinear tactile feel and hardware delivery of
+separate X/Y resets still require physical validation.
+
+VALIDATION: ARM64/ARM32 cross compilation, software native waveform
+scratch test, six matched MIDI grab/lift pairs, signed rate and motor
+events, no accidental tap seek, independent fader, motor hold/resume,
+platter control, both reset orders; PCM precision regression, fader/
+pitch/bend, strip protection, cue files, transport and five-tab tests.
+UI verifier covered every visibility state; renders pixel-identical.
+Physical MPC tests and on-device MIDI recording/playback not performed.
+
+INSTALL: back up your complete Build 2011 plugin directory and projects.
+Use the installation steps in START-HERE.txt; keep new binaries and new
+skin together. Reuse the original sample folder and settings as directed.
+TEST BOTH Key 37 G2 and Live III:
+1. Test forward/reverse baby scratches on a loaded sample, motor off/on.
+2. Tap waveform: no seek. Hold still briefly. Release, both slowly and
+   after a fast swipe. Check that the cursor and platter remain synced.
+3. Scratch on the waveform and cut using assigned fader, strip or pads.
+   Switch between waveform and platter, test cues and FX.
+4. Record waveform scratching in the MPC sequencer and play it back.
+5. Verify sample switching and Samples IN/OUT/duration/preview editing.
+6. If touch is unresponsive, lift produces a jump, the deck sticks,
+   or performance regresses, restore the entire backed up Build 2011.
+No official release or GitHub development branch update has been made.

@@ -1,0 +1,38 @@
+MPC DJ Battle Edition 2.0.1 — PRIVATE PRECISION TEST Build 2011
+Based on Build 2010 Skin R2, official release remains on hold.
+
+Deck: 531 columns; Samples: 883 columns. Each column stores the signed
+minimum and maximum of every decoded PCM frame in its time interval,
+across both stereo channels. No peak normalization, synthetic shape,
+or sample skipping. Silent regions remain at the center. This is a
+full-record overview, not sample-by-sample zoom. Amplitude is discretized
+by the skin's filmstrip frames. Both views show the existing playhead;
+the Samples view retains IN/OUT and all edit controls.
+
+The native skin does not offer a custom waveform canvas. This test uses
+read-only image filmstrips with appended parameters 573–3400. The first
+573 controls, VST ID, state schema, MIDI bindings, audio DSP and metallic
+layout remain unchanged. PCM peak analysis is cached on decoding, and
+notifications are only sent when source changes, outside the audio callback.
+
+Desktop native regression suites: strip assignment and cue protection,
+strip smoothing, fader / pitch / bend record and replay, transport,
+five-tab controls, cue files, precision peak math and read-only outputs.
+Both ARM targets compiled; UI renderer checked all visibility modes.
+Actual MPC host compatibility, UI load and responsiveness are NOT yet
+verified. Many more visual handles may exceed a host limit or slow
+sample switching; use your 2010 candidate backup if necessary.
+No waveform scratching or zoom yet; platter scratch remains unchanged.
+
+Install per START-HERE.txt using a BACKUP of your 2010 plugin, sample
+folder and projects, with the 2011 skin and binaries together. The
+plugin retains its 2.0.1 public identity. Test each MPC separately:
+1. Load a known waveform; compare a quiet, sharp, asymmetric or silent
+   sample to a reference editor. Confirm both views follow cue changes.
+2. Import samples and switch all eight cues; check IN/OUT alignment,
+   audition, reverse, save/reopen, and kit recall.
+3. Test scratch, transport, wheel, strip, cues, MIDI record/playback and
+   FX. Look for touchscreen lag or audio glitches while switching samples.
+4. If the MPC fails to load, becomes slow, or displays incorrectly, move
+   this build out and restore the complete Build 2010 Skin R2 folder.
+No official release or GitHub branch update was performed.

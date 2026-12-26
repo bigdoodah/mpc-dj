@@ -9,7 +9,7 @@ static unsigned char logdata[2048][3];
 
 static Effect *open_case(int rate) {
     Effect *e=make(host);
-    T(e && e->version==2010 && e->id==0x566e5254 && e->parameters==573);
+    T(e && e->version==2012 && e->id==0x566e5254 && e->parameters==3403);
     e->dispatch(e,0,0,0,NULL,0);
     e->dispatch(e,10,0,0,NULL,rate);
     wait_ms(180);

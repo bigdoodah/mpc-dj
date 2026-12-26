@@ -76,7 +76,7 @@ int main(int argc,char**argv){
             send(e,0xb0,2,127);void*buf=NULL;intptr_t n=e->dispatch(e,23,0,0,&buf,0);T(n>0);
             FILE*f=fopen("strip.bin","wb");T(f&&fwrite(buf,n,1,f)==1);fclose(f);
         }else{
-            T(e->version==2010);check(e,DJ_STRIP_STATUS,"24-39 busy > 0-15");
+            T(e->version==2012);check(e,DJ_STRIP_STATUS,"24-39 busy > 0-15");
             mode(e,1,0);mode(e,2,0);hit8(e,defaults,1);
             learn_range(e,39,23);check(e,DJ_STRIP_STATUS,"busy");
             mode(e,2,0);hit8(e,defaults,1);

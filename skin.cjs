@@ -186,6 +186,32 @@ function meter(x,y,w,hg,num,p,clr){
   }});
  for(let i=0;i<num;i++)pic([Math.round(x+i*w/num),y,Math.ceil(w/num),hg],f,p+i,32)
 }
+// Pixel columns on a fixed dark field. Each high frame draws red from the
+// signed upper peak down; its paired low frame masks below the lower peak.
+// Markers/cursor/grid are later layers; all precision widgets are read-only.
+function precisionDisplay(x,y,w,hg,first,tag){
+ const frames=hg+1,fh=tag==='deck'?hg:80,bg='#101316';
+ box(x,y,w,hg,bg);
+ const hi=paint('prec-'+tag+'-hi.png',2,fh*frames,()=>{
+  for(let i=0;i<frames;i++){let top=fh*(1-i/(frames-1));if(top<fh)box(0,i*fh+top,2,fh-top,red)}
+ });
+ const lo=paint('prec-'+tag+'-lo.png',2,fh*frames,()=>{
+  for(let i=0;i<frames;i++){let top=Math.min(fh,fh*(1-i/(frames-1))+fh/hg);if(top<fh)box(0,i*fh+top,2,fh-top,bg)}
+ });
+ for(let i=0;i<w;i++){
+  pic([x+i,y,1,hg],hi,first+i*2+1,frames);
+  pic([x+i,y,1,hg],lo,first+i*2,frames);
+ }
+ const grid=paint('prec-'+tag+'-grid.png',w,hg,()=>{
+  for(let j=0;j<=6;j++)path(`M${j*(w-1)/6+.5} 1V${hg-1}`,'#76838f',.7,'none',.22);
+  path(`M0 ${hg/2}H${w}`,'#75808a',.8,'none',.45);
+ });
+ pic([x,y,w,hg],grid);
+ const cursor=paint('prec-'+tag+'-cursor.png',w,16*w,()=>{
+  for(let i=0;i<w;i++)rule(i+.5,i*16,i+.5,i*16+16,white,1.2);
+ });
+ pic([x,y,w,hg],cursor,493,w);
+}
 function makeBasics(){
  paint('empty.png',8,8,()=>box(0,0,8,8,'#ffffff',0,'none',0,.004));paint('press.png',8,8,()=>box(0,0,8,8,white,0,'none',0,.24));paint('blank.png',32,32,()=>box(0,0,32,32,bg));
  paint('pitch.png',54,30,()=>{box(1,1,52,28,'url(#steel)',3,'#0b0c10');box(5,5,44,20,'url(#brushed)',2);rule(4,15,50,15,'#a91e2b',2.5)});
@@ -219,8 +245,8 @@ function deckView(fx){
  btn(3,444,554,100,51,'33⅓',0,3,{selected:green});btn(3,551,554,106,51,'45',1,3,{selected:green});tap(30,562,466,88,52,'');
  box(690,11,574,139,'url(#metal)',12,'#92999f',1);box(694,15,566,131,'url(#recess)',10,'#0c0f12',1.7);box(709,30,62,37,red,5);
  txt(383,705,25,70,45,21,black,'horizontallyCentred');txt(390,787,23,315,50,28);txt(384,1104,25,139,46,24,text,'right');
- meter(711,76,531,57,24,50,red);
- pic([711,74,531,61],paint('needle.png',330,40*101,()=>{for(let i=0;i<=100;i++){let x=2+i*3.25;rule(x,40*i+1,x,40*i+39,white,1.3)}}),493,101);
+ precisionDisplay(711,76,531,57,573,'deck');
+ widget('XYPad','Precision waveform scratch surface',[711,76,531,57],{version:1,xPositionHandle:'ResetOnGestureEnd/Parameter 3401',yPositionHandle:'ResetOnGestureEnd/Parameter 3402',image:'wave-touch.png'});
  box(694,159,234,59,'#1b3449',8,'#578ab5',1.5);icon('sync',718,189,22,blue);txt(396,736,163,117,50,22,blue);txt(388,853,163,70,50,16,blue,'horizontallyCentred');
  pic([694,159,234,59],paint('sync_lit.png',234,118,()=>box(2,61,230,55,'none',7,blue,3)),357,2);
  btn(357,694,159,234,59,'');btn(358,939,159,155,59,'SLIP');go(fx?0:1,1105,159,155,59,fx?'CLOSE':'FX',{ic:'fx'});
@@ -257,8 +283,7 @@ function sampleMain(deckMode){
  txt(390,344,21,344,58,28);txt(389,704,24,156,51,22,gray);
  go(root+1,876,17,181,62,'IMPORT',{ic:'folder',is:24,fs:20});go(root+2,1069,17,192,62,'SAVE KIT',{ic:'save',is:23,fs:20});
  metalDisplay(339,98,922,260,9);
- for(let i=0;i<=24;i++)rule(358+i*36.8,119,358+i*36.8,324,i%6===0?'#3d4751':'#1e2630',1);
- rule(358,219,1242,219,'#44333d',1);meter(358,128,883,183,24,50,red);
+ precisionDisplay(358,128,883,183,1635,'samples');
  slide(362,339,109,922,113,'mark0.png');slide(363,339,226,922,113,'mark1.png');
  ['Start','End','Gain','Pitch'].forEach((t,i)=>{
   let x=339+i*233.5;metalPlate(x,377,221,106,9,'padmetal');cap(x+16,402,t,gray,17);
@@ -421,6 +446,7 @@ function more(){
 async function main(){
 await prepareLegacyMetal();
 makeBasics();
+paint('wave-touch.png',4,4,()=>box(0,0,4,4,white,0,'none',0,.004));
 paint('invis.png',4,8,()=>box(0,0,4,8,white,0,'none',0,.004));
 setup(0,['Deck','FX','Cue','Import','Kits','More','Assign','Load','Banks']);
 view(0,()=>deckView(false));view(1,()=>deckView(true));sampleViews(true);

@@ -33,6 +33,15 @@ put("follow",d=1);label("transport")
 a.append(dict(key="dj5_bend_mode",name="Pitch wheel",options=["Off","Pitch Fader","Pitch Nudge"],default="Off",automatable=False))
 a.append(dict(key="dj5_strip_mode",name="Strip release",options=["Off","Hold","Snap Open"],default="Off",automatable=False))
 tap("strip_learn");tap("strip_cancel");label("strip_status")
+# Append display-only values. The existing 573 definitions remain byte-for-byte.
+assert len(a)==573
+for view,num in [('deck',531),('samples',883)]:
+ for col in range(num):
+  for edge in ('lo','hi'):
+   a.append(dict(key=f'precision_{view}_{col:03d}_{edge}',name=f'P {view[0].upper()}{col:03d} {edge}',min=0,max=1,default=.5,automatable=False))
+# Non-automatable gesture input; existing scratch MIDI captures the resulting motion.
+a += [dict(key="wave_touch_x",name="Wave touch X",min=0,max=1,default=.5,automatable=False),
+      dict(key="wave_touch_y",name="Wave touch Y",min=0,max=1,default=0,automatable=False)]
 for i in a:
  if i['key']=='dj5_fx':i['max']=8
  if i['key'].startswith('dj5_step'):i['max']=93
@@ -41,6 +50,6 @@ for i in a:
 
 (p/'params.json').write_text(json.dumps(a,indent=2)+'\n')
 (p/'params.lock').write_text(''.join(r['key']+'\n' for r in a))
-(p/'five_index.h').write_text('#pragma once\n'+''.join(f'#define DJ_{r["key"][4:].upper() if i!=379 else "PLAY_CUSTOM"} {i}\n' for i,r in enumerate(a) if i>=357))
+(p/'five_index.h').write_text('#pragma once\n'+''.join(f'#define DJ_{r["key"][4:].upper() if i!=379 else "PLAY_CUSTOM"} {i}\n' for i,r in enumerate(a) if 357<=i<573))
 print(len(a))
 

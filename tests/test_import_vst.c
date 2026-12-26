@@ -16,7 +16,7 @@ int main(int argc,char **argv){
     T(argc==2);
     void *lib=dlopen(argv[1],RTLD_NOW);T(lib);
     Effect*(*factory)(Master)=dlsym(lib,"VSTPluginMain");T(factory);
-    Effect *e=factory(host);T(e&&e->version==2010);
+    Effect *e=factory(host);T(e&&e->version==2012);
     expect_text(e,13,"Samples");
     e->set(e,13,1.f/3);expect_text(e,150,"DJ Internal");expect_text(e,19,"NVMe");expect_text(e,20,"Storage");
     e->set(e,92,1);expect_text(e,18,"key.wav");

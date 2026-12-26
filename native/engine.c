@@ -38,6 +38,7 @@
 #define PI 3.14159265358979323846
 
 #define WAVE_BINS 24
+#include "precision_wave.h"
 #include "five_live.h"
 typedef struct {
     int mode, channel, bottom, top, phase, retry, learn_channel, first, last;
@@ -58,7 +59,7 @@ static const unsigned char kDefaultBankANotes[16]={
 };
 static const unsigned char default_b[16]={52,53,55,57,59,60,62,64,65,67,69,71,72,74,76,77};
 static const int b_pattern[16]={5,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23};
-typedef struct sample { float *data; uint32_t frames; struct sample *next; _Atomic unsigned refs; char path[VS_SOURCE_PATH_MAX]; char name[128]; float wave[WAVE_BINS]; } sample_t;
+typedef struct sample { float *data; uint32_t frames; struct sample *next; _Atomic unsigned refs; char path[VS_SOURCE_PATH_MAX]; char name[128]; float wave[WAVE_BINS]; VSPrecisionPeak deck_peaks[VS_PRECISION_DECK], sample_peaks[VS_PRECISION_SAMPLES]; } sample_t;
 typedef struct {
     sample_t *slots[ALL_SLOTS];
     _Atomic(sample_t*) pending[ALL_SLOTS];
@@ -120,6 +121,9 @@ typedef struct {
     int wave_seek_seen, wave_control;
     double last_wave_frame;
     float touch_x,touch_y;
+    float wave_touch_x,wave_touch_y,wave_last_x;
+    int wave_pending,wave_held;
+    double wave_at;
     double audio_clock;  /* rendered frame count, used to time platter-angle gestures */
     int dj_held;
     int raw_held; /* kernel-confirmed contact, not the host XY idle heuristic */
@@ -199,6 +203,8 @@ static int load_wav(sample_t *s, const char *path) {
  * Computed only by a loader worker, never by audio render(). */
 static void compute_waveform(sample_t *s) {
     if(!s||!s->data||s->frames<4)return;
+    vs_precision_peaks(s->data,s->frames,s->deck_peaks,VS_PRECISION_DECK);
+    vs_precision_peaks(s->data,s->frames,s->sample_peaks,VS_PRECISION_SAMPLES);
     float largest=0.f;
     for(int bin=0;bin<WAVE_BINS;bin++){
         size_t start=(size_t)s->frames*bin/WAVE_BINS;
@@ -295,7 +301,7 @@ static void *create(const char *dir){
     d->live_gain=d->gain_target=1.f;d->cut_in=.035f;d->voice.rng=0xbeefface;
     atomic_init(&d->pending_audition,NULL);
     atomic_init(&d->cancel_audition,0);
-    d->touch_x=d->touch_y=.5f;
+    d->touch_x=d->touch_y=.5f;d->wave_touch_x=.5f;
     d->bank_number=1;d->active_bank=0;d->midi_pattern_selected=1;
     memcpy(d->bank_a_note,kDefaultBankANotes,sizeof d->bank_a_note);
     memcpy(d->b_note,default_b,16);
@@ -359,7 +365,7 @@ static inline void reset_voice(deck_t *d){
     d->carry_active=d->carry_prime=0;
 }
 static inline void clear_grip(deck_t *d){
-    d->platter=(VSPlatter){0};d->hand=(VSHandVelocity){0};d->raw_held=0;d->dj_held=0;d->replay_grab=0;d->xy_pending=0;d->slip_left=0;
+    d->platter=(VSPlatter){0};d->hand=(VSHandVelocity){0};d->raw_held=0;d->dj_held=0;d->replay_grab=0;d->xy_pending=0;d->wave_pending=d->wave_held=0;d->wave_touch_x=.5f;d->wave_touch_y=0.f;d->slip_left=0;
     d->carry_active=d->carry_prime=0;
     d->wave_control=d->wave_seek_seen=d->scratch_control=0;
 }
@@ -863,6 +869,10 @@ static void apply_xy_motion(deck_t*d,double motion,double dt,int grab,int geomet
 static void apply_pending_xy(deck_t *d){
     if(!d->xy_pending)return;
     if(d->dj_held){d->xy_pending=0;return;}
+    if(d->wave_held){
+        if(fabsf(d->touch_x-.5f)<.001f&&fabsf(d->touch_y-.5f)<.001f){d->xy_pending=0;return;}
+        clear_grip(d); /* platter owns a new non-neutral touch */
+    }
     const double now=clock_seconds(d);
     const int x_center=fabsf(d->touch_x-.5f)<.001f, y_center=fabsf(d->touch_y-.5f)<.001f;
     if(d->platter.held && now-d->xy_at<.010 &&
@@ -879,6 +889,48 @@ static void apply_pending_xy(deck_t *d){
     const int old_rebase=d->platter.rebase;
     const double motion=vs_platter_xy(&d->platter,d->touch_x,d->touch_y,d->head,now,d->touch,d->motor);
     apply_xy_motion(d,motion,dt,grab,old_rebase||d->platter.rebase);
+}
+/* Linear deck waveform gesture. Horizontal drag is relative, not a file seek.
+ * Y's default (zero) is the reset-on-lift indicator; X defaults to midpoint.
+ * Both axes are independent VST writes, so suppress a split midpoint reset.
+ * All hand motion/release uses the existing SC1000 velocity and MIDI capture. */
+static void wave_touch_end(deck_t*d,int coast){
+    if(d->wave_held&&d->platter.held){
+        double now=clock_seconds(d),rate=coast?vs_platter_xy_flick(&d->platter,now):0.;
+        vs_platter_end(&d->platter);d->platter.last=d->platter.last_motion=now;
+        d->platter.xy_release_rps=rate;d->quantum=0;
+    }
+    d->wave_held=0;
+}
+static void apply_pending_wave_touch(deck_t*d){
+    if(!d->wave_pending)return;
+    double now=clock_seconds(d);
+    if(d->wave_touch_y<=.0001f){
+        /* X and Y reset may arrive in either order. Never apply reset as motion. */
+        if(d->wave_pending==1&&now-d->wave_at<.010)return;
+        d->wave_pending=0;wave_touch_end(d,1);return;
+    }
+    if(d->wave_pending==1&&fabsf(d->wave_touch_x-.5f)<.0001f&&now-d->wave_at<.010)return;
+    if(!d->wave_held&&d->wave_pending==2&&now-d->wave_at<.010)return;
+    int pending=d->wave_pending;d->wave_pending=0;
+    if(d->pattern||d->hold_cue||d->touch||d->raw_held||d->dj_held||
+       (d->platter.held&&!d->replay_grab&&!d->wave_held))return;
+    if(!d->wave_held||!d->platter.held){
+        if(!d->slots[d->slot]||!d->slots[d->slot]->data)return;
+        float x=d->wave_touch_x,y=d->wave_touch_y;
+        clear_grip(d);d->wave_touch_x=x;d->wave_touch_y=y;
+        vs_platter_move(&d->platter,0.,d->head,now,1,d->motor);
+        d->wave_held=1;d->wave_last_x=x;apply_xy_motion(d,0.,0.,1,0);return;
+    }
+    if(!(pending&1))return; /* vertical movement is not scratch motion */
+    double delta=(d->wave_touch_x-d->wave_last_x)*(.8); /* 1.44s at 33 1/3 */
+    d->wave_last_x=d->wave_touch_x;
+    if(fabs(delta)<.00001)return;
+    double dt=fmax(.004,now-d->platter.last);
+    d->platter.angle=vs_turn_wrap(d->platter.angle+delta);
+    d->platter.last=d->platter.last_motion=now;
+    vs_platter_stroke(&d->platter,delta,.4,now,dt);
+    apply_xy_motion(d,delta,dt,0,0);
 }
 void vs_raw_platter(void *inst,int event,double x,double y,double t){
     deck_t*d=inst;
@@ -1239,6 +1291,12 @@ static void set_param(void*inst,const char*k,const char*v){
             d->wave_cursor=now;
         }
     }
+    else if(!strcmp(k,"wave_touch_x")||!strcmp(k,"wave_touch_y")){
+        float x=strtof(v,NULL);if(!isfinite(x))return;x=clampf(x,0.f,1.f);
+        if(!d->wave_pending)d->wave_at=clock_seconds(d);
+        if(!strcmp(k,"wave_touch_x")){d->wave_touch_x=x;d->wave_pending|=1;}
+        else{d->wave_touch_y=x;d->wave_pending|=2;}
+    }
     else if(!strcmp(k,"touch_x")||!strcmp(k,"touch_y")){
         float now=strtof(v,NULL);if(!isfinite(now))return;now=clampf(now,0.f,1.f);
         if(!d->xy_pending)d->xy_at=clock_seconds(d);
@@ -1363,6 +1421,8 @@ static int get_param(void*inst,const char*k,char*b,int n){
     if(!strcmp(k,"tempo"))return snprintf(b,n,"%.1f",d->bpm);
     if(!strcmp(k,"reset"))return snprintf(b,n,"0");
     if(!strcmp(k,"platter"))return snprintf(b,n,"%.3f",d->platter.angle);
+    if(!strcmp(k,"wave_touch_x"))return snprintf(b,n,"%.5f",d->wave_touch_x);
+    if(!strcmp(k,"wave_touch_y"))return snprintf(b,n,"%.5f",d->wave_touch_y);
     if(!strcmp(k,"touch_x"))return snprintf(b,n,"%.4f",d->touch_x);
     if(!strcmp(k,"touch_y"))return snprintf(b,n,"%.4f",d->touch_y);
     if(!strcmp(k,"spin_phase"))return snprintf(b,n,"%.5f",d->visual_phase);
@@ -1383,6 +1443,26 @@ static int get_param(void*inst,const char*k,char*b,int n){
     if(!strcmp(k,"status"))return snprintf(b,n,"%s",d->slots[d->slot]&&d->slots[d->slot]->data?"Loaded":"No sample");
     if(!strcmp(k,"loaded_name"))return snprintf(b,n,"%s",d->slots[d->slot]?d->slots[d->slot]->name:"No sample");
     return 0;
+}
+/* Read-only visual outputs. Called only with the bridge deck lock held.
+ * No allocation, scan or mutation of audio state. */
+float vs_precision_value(void *deck,int offset){
+    deck_t *d=deck;const sample_t *s=d->slots[d->slot];
+    if(offset<0||offset>=VS_PRECISION_COUNT||!s||!s->data)return .5f;
+    unsigned bin=(unsigned)offset/2;const VSPrecisionPeak *p=bin<VS_PRECISION_DECK?
+        &s->deck_peaks[bin]:&s->sample_peaks[bin-VS_PRECISION_DECK];
+    return .5f+.5f*((offset&1)?p->high:p->low);
+}
+void vs_precision_copy(void *deck,float *out){
+    deck_t *d=deck;const sample_t *s=d->slots[d->slot];
+    if(!s||!s->data){for(int i=0;i<VS_PRECISION_COUNT;i++)out[i]=.5f;return;}
+    for(unsigned i=0;i<VS_PRECISION_DECK;i++){
+        out[2*i]=.5f+.5f*s->deck_peaks[i].low;out[2*i+1]=.5f+.5f*s->deck_peaks[i].high;
+    }
+    for(unsigned i=0;i<VS_PRECISION_SAMPLES;i++){
+        int j=2*(VS_PRECISION_DECK+i);
+        out[j]=.5f+.5f*s->sample_peaks[i].low;out[j+1]=.5f+.5f*s->sample_peaks[i].high;
+    }
 }
 /* Screen-side parameter control, audio-side interpolation. Cut-in lives close
  * to the closed edge, as it does on a performance DJ crossfader. */
@@ -1433,6 +1513,7 @@ static void render_chunk(deck_t*d,float*out,int frames){
         retire_sample(d,d->audition);d->audition=NULL;
     }
     apply_pending_xy(d);
+    apply_pending_wave_touch(d);
     sample_t*s=d->slots[d->slot];
     const int have_sample=s&&s->data&&s->frames>=4;
     if(!have_sample)trigger_pattern(d,0);
@@ -1506,7 +1587,7 @@ static void render_chunk(deck_t*d,float*out,int frames){
         if(pattern!=d->last_pattern){
             if(pattern){
                 vs_platter_end(&d->platter);
-                d->raw_held=d->dj_held=d->replay_grab=0;
+                d->raw_held=d->dj_held=d->replay_grab=d->wave_held=d->wave_pending=0;d->wave_touch_y=0.f;
                 d->platter.release=0;
                 d->pad_gain=0.f;
             }else{
@@ -1521,8 +1602,8 @@ static void render_chunk(deck_t*d,float*out,int frames){
             }
             d->last_pattern=pattern;
         }
-        if(d->platter.held&&!d->raw_held&&!d->dj_held&&!d->replay_grab&&!d->touch&&d->audio_clock>grip_timeout){
-            vs_platter_end(&d->platter);
+        if(d->platter.held&&!d->raw_held&&!d->dj_held&&!d->replay_grab&&!d->touch&&d->audio_clock>(d->wave_held?(d->platter.last+2.)*d->host_rate:grip_timeout)){
+            vs_platter_end(&d->platter);d->wave_held=0;d->wave_touch_y=0.f;
             /* Infer a lift only from a sustained, fast XY stroke.
              * Taking the last moving value avoids friction before lift. */
             d->platter.xy_release_rps=idle_flick;

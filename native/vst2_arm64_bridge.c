@@ -47,7 +47,10 @@ enum {
     DJP_PROFILE=171,DJP_TARGET,DJP_LEARN,DJP_CLEAR,DJP_SAVE,DJP_CANCEL,
     DJP_MODE,DJP_SENSITIVITY,DJP_INVERT,DJP_STATUS,DJP_BINDING
 };
-_Static_assert(DJP_BINDING==181 && DJ_BEND_MODE==568 && DJ_STRIP_MODE==569 && DJ_STRIP_STATUS==572 && VS_PARAM_COUNT==573,"DJ parameter indexes changed");
+#include "precision_wave.h"
+extern float vs_precision_value(void*,int);
+extern void vs_precision_copy(void*,float*);
+_Static_assert(DJP_BINDING==181 && DJ_BEND_MODE==568 && DJ_STRIP_MODE==569 && DJ_STRIP_STATUS==572 && VS_PARAM_COUNT==VS_WAVE_TOUCH_TOTAL,"DJ parameter indexes changed");
 
 #define VS_RAW_NAME "MPC DJ"
 void vs_raw_platter(void*,int,double,double,double);
@@ -254,6 +257,7 @@ static void dj_display(vs_instance*s,int i,char*out,size_t n){
 }
 static float engine_value_locked(vs_instance *s,int32_t i){
     const vs_param *p=param(i);if(!p)return 0.f;
+    if(i>=VS_PRECISION_FIRST&&i<VS_PRECISION_TOTAL)return vs_precision_value(s->deck,i-VS_PRECISION_FIRST);
     if(i>=DJP_PROFILE&&i<=DJP_BINDING)return dj_value(s,i);
     if(i>=VS_AUTO_FIRST&&i<VS_AUTO_FIRST+VS_AUTO_COUNT)return s->auto_lane[i-VS_AUTO_FIRST];
     if(i==247)return vs_fader_display(s->deck);
@@ -493,7 +497,7 @@ static void raw_input(void *arg,const VSRawPoint *p){
 static void set_float(AEffect *fx,int32_t i,float v){
     if(i>=162&&i<=170)return;
     vs_instance *s=instance(fx);const vs_param *p=param(i);if(!s||!p)return;
-    if(i==247||!isfinite(v))return;
+    if(i==247||(i>=VS_PRECISION_FIRST&&i<VS_PRECISION_TOTAL)||!isfinite(v))return;
     if(i>=DJ_SYNC&&(auto_notify==s||p->is_text||(i>=DJ_PEAK0&&i<=DJ_CUE_NO)||(i>=DJ_PAINT0&&i<=DJ_PAINT7)))return;
     v=clamp01(v);
     if(i>=DJP_PROFILE&&i<=DJP_BINDING){
@@ -536,7 +540,7 @@ static void set_float(AEffect *fx,int32_t i,float v){
         if(p->integer)snprintf(b,sizeof(b),"%.0f",number);
         else snprintf(b,sizeof(b),"%.5f",number);
     }
-    int live=(i>=DJ_HIT0&&i<=DJ_HIT15)||(i>=DJ_PUNCH1&&i<=DJ_PUNCH8)||i==48||i==49||i==139||i==4||i==30||i==7||i==11||i==36||i==37||
+    int live=(i==VS_WAVE_TOUCH_X||i==VS_WAVE_TOUCH_Y)||(i>=DJ_HIT0&&i<=DJ_HIT15)||(i>=DJ_PUNCH1&&i<=DJ_PUNCH8)||i==48||i==49||i==139||i==4||i==30||i==7||i==11||i==36||i==37||
              (i>=82&&i<=88)||(i>=182&&i<=185)||!strncmp(p->key,"pattern_tap",11);
     double stamp=(i==48||i==49)?vs_rt_now():0.;
     if(live && atomic_load_explicit(&s->rendering,memory_order_acquire) &&
@@ -951,7 +955,7 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
         }
         /* Corresponds to SDK notifyHostParameterChanged() after resetting a
          * trigger. Never call into the MPC host with our audio mutex held. */
-        for(int i=0;i<VS_PARAM_COUNT;i++){
+        for(int i=0;i<VS_PRECISION_FIRST;i++){
             if(atomic_load_explicit(&s->pending_reset[i],memory_order_relaxed) &&
                atomic_exchange_explicit(&s->pending_reset[i],0,memory_order_acq_rel))
                 s->master(fx,0,i,0,NULL,0.f); /* audioMasterAutomate */
@@ -1022,14 +1026,16 @@ static void *vs_display_worker(void *arg){
     unsigned old_revision=UINT32_MAX,old_browser_revision=UINT32_MAX;
     int old_raw=-1;
     unsigned old_five=~0u,tick=0;
-    float seen[VS_PARAM_COUNT]={0};
+    float seen[VS_PRECISION_FIRST]={0};
+    float precision_seen[VS_PRECISION_COUNT];
+    for(int i=0;i<VS_PRECISION_COUNT;i++)precision_seen[i]=.5f;
     char old_cue_info[64]={0};unsigned old_midi_rev=UINT32_MAX;
     unsigned old_cut_rev=UINT32_MAX,old_dj_rev=UINT32_MAX;
     const struct timespec sleep_for={0,24000000};
     while(!atomic_load_explicit(&s->display_stop,memory_order_acquire)){
         nanosleep(&sleep_for,NULL);
         if(atomic_load_explicit(&s->display_stop,memory_order_acquire))break;
-        float wave[24]={0};unsigned revision=0,browser_rev=0,midi_rev=0,cut_rev=0;
+        float wave[24]={0};float precision[VS_PRECISION_COUNT];unsigned revision=0,browser_rev=0,midi_rev=0,cut_rev=0;
         float pattern=0.f,hot_store=0.f,extended=0.f;char cue_info[64]={0};
         pthread_mutex_lock(&s->lock);
         char b[64];
@@ -1045,6 +1051,7 @@ static void *vs_display_worker(void *arg){
         /* Expose active grabs on query without redrawing the deck per touch. */
         if(raw_status==VS_RT_ACTIVE)raw_status=old_raw;
         int redraw=revision!=old_revision;
+        if(redraw)vs_precision_copy(s->deck,precision);
         if(redraw)for(int i=0;i<24;i++){
             char key[32];snprintf(key,sizeof key,"wave_bin_%02d",i);
             get_string_locked(s,key,b,sizeof b);wave[i]=clamp01(strtof(b,NULL));
@@ -1053,7 +1060,7 @@ static void *vs_display_worker(void *arg){
         dj_flush(s);
         five_worker(s->deck,&s->lock);
         if(!s->master||!s->fx)continue;
-        float next[VS_PARAM_COUNT];int todo[VS_PARAM_COUNT],count=0;
+        float next[VS_PRECISION_FIRST];int todo[VS_PRECISION_FIRST],count=0;
         pthread_mutex_lock(&s->lock);
         unsigned revision5=five_rev(s->deck);
         int full=revision5!=old_five||midi_rev!=old_midi_rev||redraw;
@@ -1114,6 +1121,13 @@ static void *vs_display_worker(void *arg){
         if(redraw){
             old_revision=revision;
             for(int i=0;i<24;i++)s->master(s->fx,0,50+i,0,NULL,wave[i]);
+            /* All peaks computed before this worker. Notify a complete frame
+             * only on source change, out of lock and off the audio callback. */
+            vs_instance *prior=auto_notify;auto_notify=s;
+            for(int i=0;i<VS_PRECISION_COUNT;i++)if(fabsf(precision[i]-precision_seen[i])>1e-7f){
+                precision_seen[i]=precision[i];s->master(s->fx,0,VS_PRECISION_FIRST+i,0,NULL,precision[i]);
+            }
+            auto_notify=prior;
             s->master(s->fx,42,0,0,NULL,0.f); /* update loaded sample/readouts */
         }
 
@@ -1426,7 +1440,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
     case 45: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
     case 47: if(ptr){snprintf((char*)ptr,64,"VinylG2");return 1;}return 0;
     case 48: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
-    case 49: return 2010;
+    case 49: return 2012;
     case 51: /* effCanDo */
         if(ptr){const char *q=(const char*)ptr;
             if(!strcmp(q,"receiveVstEvents")||!strcmp(q,"receiveVstMidiEvent"))return 1;
@@ -1494,7 +1508,7 @@ __attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallbac
     fx->uniqueID=('V'<<24)|('n'<<16)|('R'<<8)|'T';
     s->cap_frame=-1;s->spin_frame=-1;
     s->pitch_in=8192;
-    fx->version=2010;fx->object=s;fx->user=(void*)master;
+    fx->version=2012;fx->object=s;fx->user=(void*)master;
     for(int i=0;i<VS_PARAM_COUNT;i++)s->values[i]=VS_PARAMS[i].default_norm;
     for(int i=0;i<VS_AUTO_COUNT;i++)s->auto_lane[i]=s->midi_lane[i]=VS_PARAMS[VS_AUTO_FIRST+i].default_norm;
     s->sample_rate=44100;s->block_size=128;
