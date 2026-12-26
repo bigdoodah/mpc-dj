@@ -29,6 +29,10 @@ for j in range(8):put('paint'+str(j),0,7)
 for j in range(1,9):put('punch'+str(j))
 for j in range(16):label('favorite'+str(j))
 put("follow",d=1);label("transport")
+# Keep every existing index. The choice travels with the instance.
+a.append(dict(key="dj5_bend_mode",name="Pitch wheel",options=["Off","Pitch Fader","Pitch Nudge"],default="Off",automatable=False))
+a.append(dict(key="dj5_strip_mode",name="Strip release",options=["Off","Hold","Snap Open"],default="Off",automatable=False))
+tap("strip_learn");tap("strip_cancel");label("strip_status")
 for i in a:
  if i['key']=='dj5_fx':i['max']=8
  if i['key'].startswith('dj5_step'):i['max']=93

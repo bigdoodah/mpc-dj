@@ -1,0 +1,71 @@
+MPC DJ BATTLE EDITION
+Private hardware test | version 2.0.1 | internal VST build 2010
+Targets: MPC Key 37 G2 and MPC Live III (Gen 2 ARM64).
+
+BASE: verified 2.0.1 Cues build 2009 (private test), not the public
+2.0.0 release. Includes the previously reviewed all-profile automatic
+note-range hardening. No public release or replacement of the main branch.
+
+WHAT CHANGED
+* Gunmetal titanium hardware-style panel, red/black rotating platter label,
+  metallic pitch fader and more tactile button and pad graphics.
+* Entire 2.0.1 UI/Q-Link/parameter map preserved byte-for-byte. Same 573
+  parameter indexes, VST ID 0x566e5254, version-11 project format, sample
+  location and plugin name. Existing cue/pad/transport/gesture behavior retained.
+* Auto-range recommendations reserve external MIDI Note addresses in all
+  four profiles. Short/exhausted ranges are explicit; active-profile-only
+  safe learned assignments are allowed with an alternate-profile warning.
+  Conflicting profile switches still fail closed. No hardware note range
+  is changed by the plugin itself.
+
+INSTALL (portable; no terminal required)
+1. Back up your working MPC DJ folder INCLUDING hidden files under VST/samples,
+   kit folders, projects/ProjectData, and any linked samples.
+2. Close the project and move all old copies of "VinylG2 - VST - MPC DJ"
+   out of VST2 Plugins/other scanned storage to a backup folder. Do not rename
+   or alter the test plugin folder.
+3. Copy the entire same-named folder inside portable/ to VST2 Plugins on
+   the target drive. Restore your backed-up VST/samples contents (including
+   hidden settings) and any custom VST/controller configuration files.
+   Leave linked audio at its original path.
+4. Restart the MPC with External Plugin Support enabled. The instrument
+   still appears as MPC DJ. The record label says BATTLE EDITION.
+5. Open a COPY of an existing project, then use Save As if needed.
+   Keep only one scanned copy of the shared plugin identity.
+
+HARDWARE TEST CHECKLIST
+Both devices:
+[ ] Open a prior project copy: eight cue names, audio, positions and pad maps.
+[ ] Play/stop, follow host transport, A01-A08, A13 cut, banks A-F, FX.
+[ ] Scratch/platter momentum, reversal, pitch reset, crossfader.
+[ ] Record isolated crossfader (ch16 CC110), pitch (CC26/58), then scratch.
+[ ] Replay and overdub in both orders; verify no duplicated events.
+[ ] Studio capture, gesture, routine, WAV export, kit save/load.
+[ ] Save project copy and reopen, check all mappings and audio.
+Key 37 G2:
+[ ] Pitch wheel OFF / PITCH FADER / PITCH NUDGE; center return.
+[ ] Mod-wheel fader and pitch wheel independently; record and replay.
+Live III:
+[ ] Touch strip Notes mode, Learn Ends, HOLD and SNAP OPEN.
+[ ] Learn on unused notes; deliberately try conflict with A01 on a test
+    project; A01 still selects its cue and strip refuses conflict.
+[ ] Auto-range suggestion considers all four DJ controller profiles;
+    confirm suggested range on hardware. On profile conflict, verify
+    safe disable rather than stealing a cue. Relearn after hardware changes.
+[ ] Sweep slowly/quickly, reverse direction, lift between held notes;
+    record, replay and combine with platter.
+
+ROLLBACK
+Close the test project, back up any new sample/kit data separately, remove
+the test folder from scan locations and restore your full previous folder.
+Restart and open the original project backup.
+
+VALIDATION
+Built ARM64 and ARM32 with Zig 0.15.2 targeting glibc 2.17. ARM64 ELF,
+VSTPluginMain export, GLIBC version and descriptor identity verified.
+Native simulated regression tests and all 38 UI visibility states checked.
+All 519 skin files present; dimensions identical; only 186 PNGs differ.
+Real device testing and ARM64 execution/emulation are still pending in
+this environment. This is a private test, not an official release.
+Corresponding-Source.zip provides the actual source, tests and licenses.
+See START-HERE.txt for the earlier detailed MIDI recording instructions.

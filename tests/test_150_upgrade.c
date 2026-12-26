@@ -36,7 +36,7 @@ int main(int argc,char**argv){
   FILE*f=fopen(j?"linked.bin":"plain.bin","wb");T(f&&fwrite(buf,bytes,1,f)==1);fclose(f);
  }
  }else{
- T(e->parameters==568&&e->version>=2000);
+ T(e->parameters==573&&e->version>=2000);
  for(int j=0;j<=1;j++){
   FILE*f=fopen(j?"linked.bin":"plain.bin","rb");T(f);vs_project_snapshot buf={0};size_t n=fread(&buf,1,sizeof buf,f);fclose(f);
   T(n==buf.bytes);T(e->dispatch(e,24,0,n,&buf,0));
@@ -47,7 +47,7 @@ int main(int argc,char**argv){
    char wav[24];snprintf(wav,sizeof wav,"cue%d.wav",i+1);
    note(e,24+i);check(e,31,j?wav:"1.wav");pos(e,j?.5f+.03f*i:.05f*(i+1));
   }
-  T(e->get(e,566)==1.f);
+  T(e->get(e,566)==1.f && e->get(e,568)==0.f);
   printf("PASS direct restore v%d: all 8 cue positions, file assignments, pad mapping, BPM and fader. Follow = %f\n",buf.version,e->get(e,566));
  }
  unsigned char play[]={0xbf,109,126},stop[]={0xbf,109,1};

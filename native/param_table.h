@@ -1,6 +1,6 @@
 /* Generated from params.json. Do not edit manually. */
 #pragma once
-#define VS_PARAM_COUNT 568
+#define VS_PARAM_COUNT 573
 typedef struct {const char*key; const char*name; float minval,maxval,defval,default_norm; const char* const *choices; int nchoices,is_text,integer,momentary,automatable;} vs_param;
 static const char*const CHOICES_1[]={"Manual", "Baby", "Forward", "Chirp", "Transform", "Flare", "Crab", "Tear"};
 static const char*const CHOICES_2[]={"Off", "On"};
@@ -229,6 +229,8 @@ static const char*const CHOICES_344[]={"Off", "On"};
 static const char*const CHOICES_345[]={"Off", "On"};
 static const char*const CHOICES_346[]={"Off", "On"};
 static const char*const CHOICES_355[]={"Off", "On"};
+static const char*const CHOICES_568[]={"Off", "Pitch Fader", "Pitch Nudge"};
+static const char*const CHOICES_569[]={"Off", "Hold", "Snap Open"};
 static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"slot","Record Slot",1.0f,8.0f,1.0f,0.0f,NULL,0,0,1,0,1},
  {"pattern","Scratch Pattern",0.0f,7.0f,0.0f,0.0f,CHOICES_1,8,0,1,0,1},
@@ -797,5 +799,10 @@ static const vs_param VS_PARAMS[VS_PARAM_COUNT]={
  {"dj5_favorite14","Favorite14",0.0f,91.0f,0.0f,0.0f,NULL,0,1,0,0,0},
  {"dj5_favorite15","Favorite15",0.0f,91.0f,0.0f,0.0f,NULL,0,1,0,0,0},
  {"dj5_follow","Follow",0.0f,1.0f,1.0f,1.0f,NULL,0,0,0,0,0},
- {"dj5_transport","Transport",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0}
+ {"dj5_transport","Transport",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0},
+ {"dj5_bend_mode","Pitch wheel",0.0f,2.0f,0.0f,0.0f,CHOICES_568,3,0,1,0,0},
+ {"dj5_strip_mode","Strip release",0.0f,2.0f,0.0f,0.0f,CHOICES_569,3,0,1,0,0},
+ {"dj5_strip_learn","Strip Learn",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,1,0},
+ {"dj5_strip_cancel","Strip Cancel",0.0f,1.0f,0.0f,0.0f,NULL,0,0,0,1,0},
+ {"dj5_strip_status","Strip Status",0.0f,1.0f,0.0f,0.0f,NULL,0,1,0,0,0}
 };

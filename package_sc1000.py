@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 FOLDER = "VinylG2 - VST - MPC DJ"
 LIBRARY = "vinyl_scratch_g2_sc1000_raw-arm64.so"
 DECODER_SHA = "2f83f8a4778d0398e03b61219ca92eaba9bc677444f3254f031ffcda2867fe15"
@@ -71,7 +71,7 @@ def main():
                     descriptor["file32"] = "VST/" + companion
                     data = (json.dumps(descriptor, indent=2) + "\n").encode()
                 if rel == "INSTALL.md":
-                    data = data.replace(b"Tested on an MPC Live III.", b"Manual installation and playback were verified on MPC Key 37 G2 and MPC Live III.")
+                    data = data.replace(b"Tested on an MPC Live III.", b"Private 2.0.1 test for MPC Key 37 G2 and MPC Live III. Hardware verification is pending.")
                 out.writestr(info, data)
                 sums.append(hashlib.sha256(data).hexdigest() + "  " + rel + "\n")
             out.writestr(src.getinfo(top + "/SHA256SUMS"), "".join(sorted(sums, key=lambda s:s[66:])))

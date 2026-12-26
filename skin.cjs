@@ -12,7 +12,35 @@ function label(x,y,t,size=23,c=white,weight=700,align='start',spacing=0){add(`<t
 function cap(x,y,t,c=gray,size=17,align='start'){label(x,y,t.toUpperCase(),size,c,700,align,1.25)}
 function mid(x,y,t,size=23,c=white,weight=700){label(x,y,t,size,c,weight,'middle')}
 function end(x,y,t,size=23,c=white,weight=700){label(x,y,t,size,c,weight,'end')}
-function image(f,x,y,w,h){add(`<image x="${x}" y="${y}" width="${w}" height="${h}" xlink:href="data:image/png;base64,${fs.readFileSync(f).toString('base64')}"/>`)}
+const legacyMetal=new Map();
+function image(f,x,y,w,h){add(`<image x="${x}" y="${y}" width="${w}" height="${h}" xlink:href="data:image/png;base64,${(legacyMetal.get(f)||fs.readFileSync(f)).toString('base64')}"/>`)}
+// Only remap large, flat background fills of the legacy screen artwork.
+// Color-coded indicators and the original text, boundaries and controls are retained.
+async function prepareLegacyMetal(){
+ for(const j of [6,7,8,9,10,11]){
+  const f=base+orig.tabs[j].componentDefinition.backgroundData.focussed.image;
+  if(legacyMetal.has(f))continue;
+  const {data,info}=await sharp(f).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  const counts=new Map();
+  for(let i=0;i<data.length;i+=4){const k=data.readUInt32BE(i);counts.set(k,(counts.get(k)||0)+1)}
+  const fills=new Map();
+  for(const [k,n] of counts){const r=k>>>24,g=(k>>>16)&255,b=(k>>>8)&255,a=k&255;
+   if(a===255&&n>info.width*info.height*.025&&Math.max(r,g,b)<75){
+    const lum=.2126*r+.7152*g+.0722*b;
+    fills.set(k,Math.round(41+(lum-20)*1.15));
+   }
+  }
+  for(let y=0;y<info.height;y++){
+   const shade=6*Math.cos(y/info.height*Math.PI*2.2)+((y%4===0)?2.5:-.8);
+   for(let x=0;x<info.width;x++){
+    const i=(y*info.width+x)*4,k=data.readUInt32BE(i);if(!fills.has(k))continue;
+    const c=Math.max(25,Math.min(82,Math.round(fills.get(k)+shade+5*x/info.width)));
+    data[i]=c;data[i+1]=c+3;data[i+2]=c+7;
+   }
+  }
+  legacyMetal.set(f,await sharp(data,{raw:info}).png().toBuffer());
+ }
+}
 function link(x,y,w,h,dest){links.push([x,y,w,h,dest])}
 function g(t){add(`<g transform="${t}">`)}function close(){add('</g>')}
 const icons={
@@ -25,6 +53,10 @@ add(`<defs>
 <linearGradient id="key" x2="0%" y2="100%"><stop stop-color="#575d64"/><stop offset=".08" stop-color="#41464c"/><stop offset=".52" stop-color="#292e33"/><stop offset="1" stop-color="#1b1e22"/></linearGradient>
 <linearGradient id="pad" x2="0%" y2="100%"><stop stop-color="#41464d"/><stop offset=".10" stop-color="#353a40"/><stop offset="1" stop-color="#202429"/></linearGradient>
 <linearGradient id="metal" x2="35%" y2="100%"><stop stop-color="#777e85"/><stop offset=".23" stop-color="#555b62"/><stop offset=".49" stop-color="#626970"/><stop offset=".82" stop-color="#42484f"/><stop offset="1" stop-color="#343a40"/></linearGradient>
+<linearGradient id="faceplate" x2="24%" y2="100%"><stop stop-color="#626970"/><stop offset=".18" stop-color="#485057"/><stop offset=".46" stop-color="#555d64"/><stop offset=".72" stop-color="#3a4148"/><stop offset="1" stop-color="#2c3238"/></linearGradient>
+<linearGradient id="panelmetal" x2="20%" y2="100%"><stop stop-color="#515960"/><stop offset=".16" stop-color="#41484e"/><stop offset=".48" stop-color="#3c434b"/><stop offset=".85" stop-color="#30363c"/><stop offset="1" stop-color="#292f35"/></linearGradient>
+<linearGradient id="padmetal" x2="0%" y2="100%"><stop stop-color="#555d65"/><stop offset=".07" stop-color="#494f56"/><stop offset=".4" stop-color="#353c43"/><stop offset=".85" stop-color="#2a3036"/><stop offset="1" stop-color="#20252a"/></linearGradient>
+<linearGradient id="bezelmetal" x2="0%" y2="100%"><stop stop-color="#c5cbd0"/><stop offset=".25" stop-color="#75818a"/><stop offset=".53" stop-color="#515b64"/><stop offset=".8" stop-color="#858c92"/><stop offset="1" stop-color="#3b4147"/></linearGradient>
 <linearGradient id="chassis" x2="25%" y2="100%"><stop stop-color="#303439"/><stop offset=".48" stop-color="#23272b"/><stop offset="1" stop-color="#181b1e"/></linearGradient>
 <linearGradient id="recess" x2="0%" y2="100%"><stop stop-color="#0a0c0f"/><stop offset="1" stop-color="#171b1e"/></linearGradient>
 <linearGradient id="ring" x2="100%" y2="100%"><stop stop-color="#e3e7eb"/><stop offset=".27" stop-color="#858a90"/><stop offset=".5" stop-color="#31363a"/><stop offset=".77" stop-color="#c2c6c9"/><stop offset="1" stop-color="#5d6268"/></linearGradient>
@@ -33,6 +65,23 @@ add(`<defs>
 <linearGradient id="rubber" x2="100%" y2="0%"><stop stop-color="#101316"/><stop offset=".3" stop-color="#43494e"/><stop offset=".68" stop-color="#272b30"/><stop offset="1" stop-color="#0e1116"/></linearGradient>
 <pattern id="brushed" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0H4M0 2H4" stroke="#fff" stroke-width=".45" opacity=".11"/></pattern>
 </defs>`)}
+function shellRim(){
+ box(3,3,1274,622,'none',12,'#969da4',1.3);box(6,6,1268,616,'none',10,'#262c32',1.1);
+ for(const [x,y] of [[9,9],[1271,9],[9,619],[1271,619]]){
+  circle(x,y,3.5,'#656d74','#b3b9bf',.8);rule(x-1.5,y+1.5,x+1.5,y-1.5,'#292f35',.9);
+ }
+}
+function metalPlate(x,y,w,h,r=10,kind='panelmetal'){
+ box(x,y+2,w,h,'#171b1e',r);
+ box(x,y,w,h,'url(#bezelmetal)',r,'#20252a',1);
+ box(x+2,y+2,w-4,h-4,'url(#'+kind+')',Math.max(2,r-2),'#20262b',.7);
+ box(x+3,y+3,w-6,h-6,'url(#brushed)',Math.max(2,r-3));
+ rule(x+8,y+3,x+w-8,y+3,'#abb2b9',.65);
+}
+function metalDisplay(x,y,w,h,r=9){
+ metalPlate(x,y,w,h,r,'panelmetal');
+ box(x+5,y+5,w-10,h-10,'url(#recess)',Math.max(2,r-3),'#181b1e',1);
+}
 function deck(){
  // turntable
  box(12,12,660,604,'#07090c',16,'#050609',2);box(12,10,660,605,'url(#metal)',14,'#aeb4ba',2);
@@ -101,7 +150,7 @@ function slide(p,x,y,w,hg,img='kn.png',vertical=false){
 }
 function view(id,draw){
  selector=id;let ix=list.length;let name='p'+sub.length+'_'+id+'.png';pic([0,0,1280,628],name);
- paint(name,1280,628,()=>{box(0,0,1280,628,'url(#chassis)');box(0,0,1280,628,'url(#brushed)');draw()});
+ paint(name,1280,628,()=>{const isDeck=sub.length===1&&id<2;box(0,0,1280,628,isDeck?'url(#chassis)':'url(#faceplate)');box(0,0,1280,628,'url(#brushed)');if(!isDeck)shellRim();draw()});
  if(list.length==ix+1)throw Error('empty '+name)
 }
 function setup(i,arr){
@@ -111,22 +160,22 @@ function setup(i,arr){
 }
 function old(j,ret=0,y=9,x=15){
  let tab=structuredClone(orig.tabs[j]).componentDefinition;
- image(base+tab.backgroundData.focussed.image,0,0,1280,628);
+ image(base+tab.backgroundData.focussed.image,0,0,1280,628);shellRim();
  for(let a of tab.componentsData){const c=a.componentData;if(c.data.textStyle)c.data.textStyle.font.height=Math.max(22,c.data.textStyle.font.height);let w=widget(c.type,c.name,a.bounds.bounds.split(' ').map(Number),c.data,a.bounds.acceptsHWFocus=='Yes');w['handle remapping']=a['handle remapping']}
- box(0,0,j==6?1280:j==7?955:j==9?832:j==12||j==13?810:1280,j==6?104:j==8?131:70,bg);
+ box(0,0,j==6?1280:j==7?955:j==9?832:j==12||j==13?810:1280,j==6?104:j==8?131:70,'url(#faceplate)');
  if(j==6){label(374,36,'Select a file to audition or load',22,gray,400);rule(18,85,1262,85)}
  if(j==8){label(27,94,'Legacy banks store the eight main record slots. Use a portable kit for linked cues.',23,gray,400);box(19,546,1242,62,'#182328');label(40,573,'Save a project copy before loading a bank.',21,gray)}
  go(ret,x,y,145,54,'BACK',{ic:'left',fs:18});
  cap(184,35,tab===undefined?'':orig.tabs[j].tabName,white,20)
 }
 function head(t,ret=0){
- go(ret,18,14,148,58,'BACK',{ic:'left'});label(190,43,t,29);txt(385,832,18,418,47,22,orange,'right');rule(18,87,1262,87)
+ metalPlate(12,10,1256,72,9);go(ret,18,14,148,58,'BACK',{ic:'left'});label(190,43,t,29);txt(385,832,18,418,47,22,orange,'right');rule(18,87,1262,87)
 }
 function field(p,x,y,w,t,ht=103,sz=26){
- box(x,y,w,ht,'url(#pad)',8,'#454e5a',1.4);cap(x+14,y+23,t,gray,16);icon('down',x+w-24,y+ht*.65,18,gray);val(p,x+10,y+32,w-50,Math.max(48,ht-36),sz,text,'left')
+ metalPlate(x,y,w,ht,8,'padmetal');cap(x+14,y+23,t,gray,16);icon('down',x+w-24,y+ht*.65,18,gray);val(p,x+10,y+32,w-50,Math.max(48,ht-36),sz,text,'left')
 }
 function row(p,x,y,w,t){
- label(x,y,t,23,text);box(x+w-543,y-4,390,8,black,4,line);
+ label(x,y,t,23,text);box(x+w-545,y-7,394,14,'url(#bezelmetal)',5,'#24292e',1);box(x+w-543,y-4,390,8,black,4,'#090c0e');
  slide(p,x+w-556,y-25,416,50);txt(p,x+w-132,y-25,132,50,24,white,'right')
 }
 function meter(x,y,w,hg,num,p,clr){
@@ -197,22 +246,22 @@ function deckView(fx){
 
 function sampleMain(deckMode){
  const root=deckMode?2:0;
- box(18,16,300,593,'#1b2028',10,line,1.5);cap(37,51,'Cue slots',text,20);txt(383,200,26,92,50,21,orange,'right');
+ metalPlate(18,16,300,593,10);cap(37,51,'Cue slots',text,20);txt(383,200,26,92,50,21,orange,'right');
  for(let j=0;j<8;j++){
   let y=83+65*j;
-  box(26,y,284,60,'#202730',6,line);box(37,y+12,66,36,black,5);
+  metalPlate(26,y,284,60,6,'padmetal');box(37,y+12,66,36,black,5);
   mid(70,y+30,'A0'+(j+1),19,white);pic([25,y,285,60],'active.png',485+j,2);
   pic([108,y+9,9,42],'palette.png',534+j,8);txt(397+j,128,y+7,167,46,24);
   tap(j<4?85+j:182+j-4,26,y,284,60,'');
  }
  txt(390,344,21,344,58,28);txt(389,704,24,156,51,22,gray);
  go(root+1,876,17,181,62,'IMPORT',{ic:'folder',is:24,fs:20});go(root+2,1069,17,192,62,'SAVE KIT',{ic:'save',is:23,fs:20});
- box(339,98,922,260,black,9,line,1.6);
+ metalDisplay(339,98,922,260,9);
  for(let i=0;i<=24;i++)rule(358+i*36.8,119,358+i*36.8,324,i%6===0?'#3d4751':'#1e2630',1);
  rule(358,219,1242,219,'#44333d',1);meter(358,128,883,183,24,50,red);
  slide(362,339,109,922,113,'mark0.png');slide(363,339,226,922,113,'mark1.png');
  ['Start','End','Gain','Pitch'].forEach((t,i)=>{
-  let x=339+i*233.5;box(x,377,221,106,'#222830',9,'#434b58',1.5);cap(x+16,402,t,gray,17);
+  let x=339+i*233.5;metalPlate(x,377,221,106,9,'padmetal');cap(x+16,402,t,gray,17);
   txt(391+i,x+16,421,176,50,28);icon('down',x+190,446,20,gray);
   widget('Knob','Fine '+t,[x,377,221,106],{version:5,knobType:'FilmStrip',filmStrip:'invis.png',numFrames:2,invert:false,dragOrientation:'Vertical',handleName:h([362,363,364,365][i])})
  });
@@ -258,14 +307,14 @@ const allNames=[...fs.readFileSync('native/engine.c','utf8').split('extended_pat
 allNames.push(...[...fs.readFileSync('native/sc1000/battle.h','utf8').matchAll(/SCORE\("([^"]+)"/g)].map(m=>m[1]));
 if(allNames.length!=88)throw Error('names '+allNames.length);
 function cuts(bank){
- box(18,17,222,65,black,8,line,1);box(31,29,62,41,red,5);txt(383,31,29,62,41,20,black,'horizontallyCentred');txt(390,104,24,124,51,21);
+ metalDisplay(18,17,222,65,8);box(31,29,62,41,red,5);txt(383,31,29,62,41,20,black,'horizontallyCentred');txt(390,104,24,124,51,21);
  for(let i=0;i<6;i++)go(i+1,262+78*i,17,70,65,'ABCDEF'[i],{fs:24});
  go(0,734,17,199,65,'FAVORITES',{ic:'star',is:22,solid:true,fs:18});go(7,944,17,85,65,'EDIT',{fs:18});tap(74,1042,17,220,65,'STOP CUTS',{ic:'stop',is:21,c:'#ff8390',solid:true});
  for(let i=0;i<16;i++){
   let j=(3-Math.floor(i/4))*4+i%4,x=18+i%4*314,y=101+Math.floor(i/4)*129;
   let no='ABCDEF'[bank-1]+String(j+1).padStart(2,'0');
   let t=bank===1?[0,0,0,0,0,0,0,0,1,2,3,4,0,6,7,8][j]:bank===2?(j?j+8:5):24+16*(bank-3)+j;
-  box(x,y+3,301,117,'#050709',10);box(x,y,301,117,'url(#pad)',10,'#48505a',1.5);
+  metalPlate(x,y,301,117,10,'padmetal');
   if(bank==0){
    cap(x+17,y+25,'FAV '+String(j+1).padStart(2,'0'),gray,17);scratchShape(x+207,y+16,j,'#98a9ba');
    txt(550+j,x+16,y+38,275,43,25);txt(495+j,x+17,y+81,256,33,18,gray);
@@ -286,9 +335,9 @@ function favorites(){
  for(let j=0;j<16;j++)field(421+j,18+(j%4)*314,100+(3-Math.floor(j/4))*128,302,'Favorite '+(j+1),115,23)
 }
 function studio5(){
- box(18,16,1244,357,panel,11,'#404853',1.5);label(42,59,'Last performance',30);circle(326,59,5,green);txt(396,344,38,170,42,21);
+ metalPlate(18,16,1244,357,11);label(42,59,'Last performance',30);circle(326,59,5,green);txt(396,344,38,170,42,21);
  cap(792,59,'Bars',gray,19);for(let k=0;k<4;k++)btn(366,864+k*94,31,85,56,String(1<<k),k,4,{fs:24});
- box(39,106,1202,152,black,8,'#3d444e',1);
+ metalDisplay(39,106,1202,152,8);
  for(let j=0;j<16;j++){let t=51+j*1178/16;rule(t,122,t,246,j%4?'#28323a':'#53616e',1.5)}
  rule(51,187,1228,187,'#465b68',1);
  meter(51,122,1178,130,32,453,'#76c9f4');
@@ -297,7 +346,7 @@ function studio5(){
  let actions=[['disc','Create scratch','Save platter and fader moves',orange],['pen','Edit routine','Arrange cuts on a beat grid','#bb9eee'],['export','Export audio','Save a WAV file',blue]];
  actions.forEach(([k,t,v,c],i)=>{
   let x=18+i*419;
-  box(x,394,406,215,'url(#pad)',11,'#495260',1.5);box(x+24,416,61,61,'#171d25',11,'#404753',1);
+  metalPlate(x,394,406,215,11,'padmetal');metalDisplay(x+24,416,61,61,11);
   icon(k,x+54.5,446.5,36,c,1.9);icon('right',x+371,449,24,gray,2);
   label(x+24,518,t,30);label(x+24,564,v,22,gray,400);go(i+1,x,394,406,215,'')
  })
@@ -329,38 +378,48 @@ function export5(){
 
 
 function prefs(){
- box(18,17,350,592,'#1b2028',10,line,1.5);cap(39,53,'Setup',gray,19);
- let left=[['disc','Platter & fader'],['grid','Pad mapping'],['controller','MIDI controllers'],['sliders','Preferences']];
+ metalPlate(18,17,350,592,10);cap(39,53,'Setup',gray,19);
+ let left=[['disc','Platter & fader'],['grid','Pad mapping'],['controller','MIDI controllers'],['sliders','Preferences'],['fader','Touch strip']];
  left.forEach(([k,t],j)=>{
-  let x=28,y=87+j*86,on=j===0;
-  if(on){box(x,y,330,75,'#3c3126',8,'#cc8b43',1.6);box(x+1,y+10,5,55,orange,2)}
-  else if(j>1)rule(x+12,y-6,x+316,y-6,'#343b46');
-  icon(k,65,y+37,29,on?orange:gray,1.9);label(98,y+37,t,24,on?orange:text);icon('right',326,y+37,21,on?orange:dim,2.4);
-  if(j)go(j,x,y,330,75,'')
+  let x=28,y=73+j*72,on=j===0;
+  if(on){box(x,y,330,64,'#3c3126',8,'#cc8b43',1.6);box(x+1,y+9,5,46,orange,2)}
+  else if(j>1)rule(x+12,y-4,x+316,y-4,'#343b46');
+  if(j===4){
+   box(60,y+16,10,32,'none',3,gray,2);box(57,y+23,16,5,orange,2)
+  }else icon(k,65,y+32,29,on?orange:gray,1.9);
+  label(98,y+32,t,24,on?orange:text);icon('right',326,y+32,21,on?orange:dim,2.4);
+  if(j)go(j===4?7:j,x,y,330,64,'')
  });
  btn(566,35,442,315,61,'FOLLOW MPC PLAY',1,1,{fs:19,selected:green});
  tap(372,36,532,312,58,'RESTORE DEFAULTS',{ic:'reset',fs:18,is:21,c:text});
- box(391,17,870,339,panel,10,'#3e4754',1.4);
+ metalPlate(391,17,870,339,10);
  cap(415,51,'Crossfader',gray,19);rule(415,81,1237,81);
  label(415,129,'Curve',24);for(let i=0;i<2;i++)btn(8,781+231*i,99,220,60,i?'SMOOTH':'SHARP',i,2);
  row(118,415,208,817,'Cut-in distance (%)');rule(415,249,1237,249,'#39424e');
  label(415,301,'Reverse fader',24);label(617,302,'Hamster mode',20,gray,400);
  btn(9,968,271,126,60,'OFF',0,2);btn(9,1106,271,126,60,'ON',1,2);
- box(391,373,870,236,panel,10,'#3e4754',1.4);cap(415,408,'Platter',gray,19);rule(415,439,1237,439);
+ metalPlate(391,373,870,236,10);cap(415,408,'Platter',gray,19);rule(415,439,1237,439);
  row(360,415,485,817,'Momentum');row(361,415,562,817,'Touch sensitivity')
 }
 function more(){
  head('Preferences');
- btn(566,19,107,319,74,'FOLLOW MPC PLAY',1,1,{selected:green});txt(567,354,118,304,52,23,green);
- btn(357,694,107,234,74,'BPM SYNC',1,1,{selected:blue});field(10,952,104,310,'Manual BPM',85,24);
- cap(23,238,'Pattern speed');['½ TIME','NORMAL','2× TIME'].forEach((k,j)=>btn(511,253+j*206,207,190,66,k,j,3));
- field(513,890,197,372,'Swing',83,24);
- cap(23,338,'Quantize');['OFF','1/4','1/8','1/16','1/8 T'].forEach((k,j)=>btn(512,253+j*205,305,188,66,k,j,5));
- cap(23,430,'Mod wheel');['SCRATCH','FADER'].forEach((k,j)=>btn(96,253+j*205,394,188,66,k,j,2));
- tap(82,698,394,237,66,'SET MAIN CUE',{fs:18});btn(83,956,394,305,66,'HOLD MAIN CUE',1,1,{hold:true,fs:18});
- rule(24,490,1254,490);txt(39,28,526,410,55,21,gray);
- go(5,476,517,368,71,'FULL DECK CONTROLS',{fs:18});go(6,861,517,399,71,'E + F MIDI LEARN',{fs:18})
+ metalPlate(15,92,1250,88,9);metalPlate(15,184,1250,83,8);metalPlate(15,270,1250,77,8);metalPlate(15,353,1250,75,8);metalPlate(15,437,1250,76,8);metalPlate(15,535,1250,81,8);
+ btn(566,19,103,319,68,'FOLLOW MPC PLAY',1,1,{selected:green});txt(567,354,115,304,44,23,green);
+ btn(357,694,103,234,68,'BPM SYNC',1,1,{selected:blue});field(10,952,96,310,'Manual BPM',80,23);
+ cap(23,222,'Pattern speed');['½ TIME','NORMAL','2× TIME'].forEach((k,j)=>btn(511,253+j*206,188,190,66,k,j,3));
+ field(513,890,181,372,'Swing',80,23);
+ cap(23,306,'Quantize');['OFF','1/4','1/8','1/16','1/8 T'].forEach((k,j)=>btn(512,253+j*205,272,188,66,k,j,5));
+ cap(23,390,'Mod wheel');['SCRATCH','FADER'].forEach((k,j)=>btn(96,253+j*205,356,188,66,k,j,2));
+ tap(82,698,356,237,66,'SET MAIN CUE',{fs:18});btn(83,956,356,305,66,'HOLD MAIN CUE',1,1,{hold:true,fs:18});
+ cap(23,474,'Pitch wheel');
+ btn(568,253,440,188,66,'OFF',0,3);
+ btn(568,458,440,394,66,'PITCH FADER',1,3);
+ btn(568,869,440,392,66,'PITCH NUDGE  ±2%',2,3);
+ rule(24,524,1254,524);txt(39,28,549,410,55,21,gray);
+ go(5,476,542,368,70,'FULL DECK CONTROLS',{fs:18});go(6,861,542,399,70,'E + F MIDI LEARN',{fs:18})
 }
+async function main(){
+await prepareLegacyMetal();
 makeBasics();
 paint('invis.png',4,8,()=>box(0,0,4,8,white,0,'none',0,.004));
 setup(0,['Deck','FX','Cue','Import','Kits','More','Assign','Load','Banks']);
@@ -371,7 +430,7 @@ setup(3,['Studio','Create','Edit','Export','Step','Clear']);
 view(0,studio5);view(1,creator);view(2,sequence);view(3,export5);view(4,details);
 view(5,()=>{head('Clear the 16 steps?',2);label(38,223,'Custom gestures and favorites will stay in the project.',26,text);
 tap(382,31,337,565,110,'CLEAR ALL STEPS',{c:red});go(2,625,337,624,110,'RETURN TO EDITOR')});
-setup(4,['Setup','Map','MIDI','Preferences','Manual','Controls','Learn']);
+setup(4,['Setup','Map','MIDI','Preferences','Manual','Controls','Learn','Strip']);
 view(0,prefs);
 view(1,()=>{old(9,0);go(4,505,10,324,55,'MANUAL LEARN')});view(2,()=>old(11,0));view(3,more);
 view(4,()=>old(10,1));
@@ -381,8 +440,29 @@ view(5,()=>{head('Full deck controls',3);[0,3,4,29,5,6,7,10,2,8,9,118].forEach((
 view(6,()=>{head('Learn E and F',3);for(let j=0;j<2;j++){let y=130+j*217;
  label(38,y+44,'Bank '+(j?'F':'E'),29);for(let i=0;i<3;i++)tap(323+j*4+i,207+i*211,y,194,88,['LEARN','CANCEL','DISABLE'][i]);
  txt(326+4*j,856,y,390,86,22,orange);rule(26,y+142,1254,y+142)}});
+view(7,()=>{
+ head('Live III touch strip');
+ metalPlate(22,100,1236,150,11);
+ cap(31,153,'Crossfader',gray,20);
+ btn(569,254,110,216,84,'OFF',0,3,{fs:23});
+ btn(569,489,110,320,84,'HOLD',1,3,{fs:23});
+ btn(569,828,110,424,84,'SNAP OPEN',2,3,{fs:23,selected:green});
+ label(649,221,'Stay where you lift',22,gray,400,'middle');
+ label(1040,221,'Bring the sample back in',22,gray,400,'middle');
+ metalPlate(22,269,1236,335,11);
+ cap(51,310,'Strip setup',orange,20);
+ label(52,364,'1',25,orange);
+ label(98,364,'Select Notes. Press Shift + Touch Strip to set the strip octave and note count.',23,text,400);
+ label(52,411,'2',25,orange);
+ label(98,411,'Tap Learn Ends. Tap the bottom of the strip, lift, then tap the top and lift.',23,text,400);
+ rule(50,450,1230,450);
+ tap(570,50,470,307,73,'LEARN ENDS',{fs:21});
+ tap(571,376,470,207,73,'CANCEL',{fs:20});
+ txt(572,619,471,609,72,28,orange,'horizontallyCentred');
+ label(52,572,'Busy means the strip stays off. Try the MIDI range after the arrow and learn again.',21,gray,400);
+});
 const oldRepl=orig.replacementStrings;
-for(let i of [172,357,358,359,366,367,511,512,517,518,519,520,521,522,528,566]){
+for(let i of [172,357,358,359,366,367,511,512,517,518,519,520,521,522,528,566,568,569]){
  const vals=ps[i].options||Array.from({length:1+ps[i].max},(_,k)=>String(k));
  let entry=oldRepl.find(x=>x.key==h(i));if(entry)entry.value=vals;else oldRepl.push({key:h(i),value:vals})
 }
@@ -392,7 +472,6 @@ const groups=[[7,4,10,368,3,0,96,118,511,513,512,359,367,514,360,361],[10,513,51
 ql['Screen Mode Q-Links'].map=groups.map((g,i)=>{let a=structuredClone(map[0]);a.Tab=i+1;a.SubTab=1;
  g.forEach((p,k)=>a['Q-Links']['Q-Link '+(k+1)]=p);return a});
 const refs=new Set(JSON.stringify(orig).match(/[^"/ ]+\.png/g));
-(async()=>{
  fs.mkdirSync(output,{recursive:true});
  for(let f of refs){
   if(imgs.has(f))await sharp(Buffer.from(imgs.get(f)),{limitInputPixels:false}).png().toFile(output+f);
@@ -401,4 +480,6 @@ const refs=new Set(JSON.stringify(orig).match(/[^"/ ]+\.png/g));
  fs.writeFileSync(output+'TUI.json',JSON.stringify({pageData:orig},null,2));
  fs.writeFileSync(output+'Q-Links.json',JSON.stringify(ql,null,2));
  console.log(refs.size+' images',sub.map(a=>a.tabName+' '+a.componentDefinition.componentsData.length))
-})()
+}
+main().catch(e=>{console.error(e);process.exitCode=1});
+

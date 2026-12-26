@@ -47,6 +47,15 @@ static inline int dj_kind_allowed(int action,int type){
 static inline int dj_match(const DJBinding*b,const DJMessage*q){
  return b->enabled&&b->channel==q->channel&&b->type==q->type&&b->number==q->number;
 }
+/* Collect only NOTE addresses. CC and Pitch Bend with the same number are
+ * distinct MIDI message types and must not block a note-strip range. */
+static inline void dj_note_addresses(const DJMap*m,uint16_t notes[128]){
+ for(int i=0;i<DJ_COUNT;i++){
+  const DJBinding*b=&m->b[i];
+  if(b->enabled&&b->type==DJ_NOTE&&b->channel>=1&&b->channel<=16&&b->number>=0&&b->number<128)
+   notes[b->number]|=(uint16_t)(1u<<(b->channel-1));
+ }
+}
 /* One MIDI address per action, one action per MIDI address. */
 static inline int dj_bind(DJMap*m,int a,const DJMessage*q){
  if(!dj_kind_allowed(a,q->type)||(q->channel==16&&(a!=DJ_FADER||q->type!=DJ_CC||q->number!=8)))return -1;

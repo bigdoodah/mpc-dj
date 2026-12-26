@@ -1,4 +1,6 @@
-# MPC DJ 2.0
+# MPC DJ Battle Edition — development
+
+> **Development branch — MPC DJ Battle Edition 2.0.1, build 2010 / Metallic Skin R2.** This is unreleased source for the physical-device test on MPC Key 37 G2 and MPC Live III. The 2.0.0 download below remains the published release. Do not merge, tag, or publish 2.0.1 until both hardware tests pass and the owner explicitly approves release. See [test instructions](BATTLE-TEST-2010.txt) and [Skin R2](SKIN-REVISION-2.txt).
 
 Scratch your own samples, record a performance as MIDI and turn a phrase into a reusable gesture or a stereo WAV. MPC DJ runs as a standalone MPC instrument on Gen 2 hardware. The upgrade and project playback have been tested on MPC Key 37 G2 and MPC Live III.
 

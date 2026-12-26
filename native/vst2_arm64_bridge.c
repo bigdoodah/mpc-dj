@@ -38,11 +38,16 @@ extern int vs_dj_grab(void*);
 extern void vs_dj_delta(void*,double);
 extern void vs_dj_release(void*,int);
 extern void vs_dj_fader(void*,double);
+extern float vs_deck_pitch(const void*);
+extern void vs_release_controllers(void*);
+extern int vs_strip_note(void*,const unsigned char*);
+extern void vs_strip_profile(void*,const uint16_t*,const uint16_t*);
+extern void vs_deck_set_pitch(void*,float);
 enum {
     DJP_PROFILE=171,DJP_TARGET,DJP_LEARN,DJP_CLEAR,DJP_SAVE,DJP_CANCEL,
     DJP_MODE,DJP_SENSITIVITY,DJP_INVERT,DJP_STATUS,DJP_BINDING
 };
-_Static_assert(DJP_BINDING==181 && VS_PARAM_COUNT==568,"DJ parameter indexes changed");
+_Static_assert(DJP_BINDING==181 && DJ_BEND_MODE==568 && DJ_STRIP_MODE==569 && DJ_STRIP_STATUS==572 && VS_PARAM_COUNT==573,"DJ parameter indexes changed");
 
 #define VS_RAW_NAME "MPC DJ"
 void vs_raw_platter(void*,int,double,double,double);
@@ -75,6 +80,13 @@ typedef struct {
     VSRawReader raw;
     VSMidiOut midi_out;
     int tap_phase,screen_cut,screen_hold;
+    /* Only a real change on parameter 7 arms this lane. The read-only cap,
+       project recall and incoming CC110 never set it. Protected by lock. */
+    int touch_fader_pending;
+    float touch_fader_value;
+    /* Pitch replay and outgoing touch data must remain independent. */
+    unsigned pitch_in, pitch_pending;
+    uint8_t pitch_out[4];
     float midi_lane[VS_AUTO_COUNT];
     unsigned midi_high[3],midi_start_parts;
     int midi_held;
@@ -165,7 +177,14 @@ static float dj_value(vs_instance*s,int i){
     default:return 0.f;
     }
 }
+static void strip_sync_profile(vs_instance*s){
+    uint16_t active[128]={0},all[128]={0};
+    dj_note_addresses(dj_active(s),active);
+    for(int i=0;i<DJ_PROFILES;i++)dj_note_addresses(&s->dj[i],all);
+    vs_strip_profile(s->deck,active,all);
+}
 static void dj_status(vs_instance*s,const char*text){
+    strip_sync_profile(s);
     snprintf(s->dj_status,sizeof s->dj_status,"%s",text);
     s->dj_revision++;
     s->refresh_pending=1;
@@ -205,6 +224,7 @@ static void dj_param(vs_instance*s,int i,float v){
     }else if(v>.5f && i>=DJP_LEARN&&i<=DJP_CANCEL){
         atomic_store_explicit(&s->pending_reset[i],1,memory_order_release);
         if(i==DJP_LEARN){
+            s->api->set_param(s->deck,"dj5_strip_cancel","1");
             dj_abort(s);s->dj_learn=1;dj_status(s,"Move / press control");
         }else if(i==DJP_CLEAR){
             dj_abort(s);s->dj_learn=0;m->b[s->dj_target].enabled=0;
@@ -264,7 +284,63 @@ static void capture_command(vs_instance*s,int cc,int armed_cue){
     }
     (void)vs_midi_out(&s->midi_out,message,1);
 }
+/* Bipolar, with both endpoints and neutral represented exactly. The
+   engine limits motor speed to the selected range after applying pitch. */
+static unsigned pitch_code(float percent){
+    return (unsigned)(8192+lrintf(percent*(percent<0.f?512.f:8191.f/16.f)));
+}
+static float pitch_percent(unsigned code){
+    return ((int)code-8192)*(code<8192?1.f/512.f:16.f/8191.f);
+}
+static void flush_pitch_locked(vs_instance*s){
+    if(s->pitch_pending&&vs_midi_out(&s->midi_out,s->pitch_out,s->pitch_pending))
+        s->pitch_pending=0;
+}
+/* The producer lock makes a coarse/fine pair one queue transaction.
+   Retry the last position if the output queue was full. A later RESET
+   supersedes an unsent position, including within one audio callback. */
+static void queue_pitch_locked(vs_instance*s,const uint8_t *data,unsigned n){
+    if(atomic_load_explicit(&s->midi_out.ready,memory_order_acquire)!=1)return;
+    memcpy(s->pitch_out,data,2*n);
+    s->pitch_pending=n;
+    flush_pitch_locked(s);
+}
+static void set_pitch_locked(vs_instance*s,float v,int capture){
+    const unsigned prior=pitch_code(vs_deck_pitch(s->deck));
+    const vs_param *p=param(4);
+    vs_deck_set_pitch(s->deck,p->minval+v*(p->maxval-p->minval));
+    s->values[4]=v;
+    const unsigned code=pitch_code(vs_deck_pitch(s->deck));
+    if(capture&&code!=prior){
+        const uint8_t pair[]={VS_CC_PITCH_HI,(uint8_t)(code>>7),
+                              VS_CC_PITCH_LO,(uint8_t)(code&127)};
+        queue_pitch_locked(s,pair,2);
+    }
+}
+static uint8_t fader_cc(float v){return (uint8_t)lrintf(clamp01(v)*127.f);}
+
+static void touch_fader_locked(vs_instance*s,float value){
+    VSScratchState before;
+    vs_auto_state(s->deck,&before);
+    vs_dj_fader(s->deck,value);
+    s->values[7]=value;
+    if(atomic_load_explicit(&s->midi_out.ready,memory_order_acquire)!=1)return;
+    /* Always move the audio fader at full precision. A repeated MIDI value
+       needs no new event. Preserve fast cuts even within one host block. */
+    if(fader_cc((float)before.fader)==fader_cc(value)){
+        if(s->touch_fader_pending)s->touch_fader_value=value;
+        return;
+    }
+    if(s->touch_fader_pending){
+        const uint8_t cc[]={VS_CC_FADER,fader_cc(s->touch_fader_value)};
+        (void)vs_midi_out(&s->midi_out,cc,1);
+    }
+    s->touch_fader_value=value;
+    s->touch_fader_pending=1;
+}
 static void apply_control_locked(vs_instance*s,int i,float v,char *b,double stamp){
+    if(i==4){set_pitch_locked(s,v,1);return;}
+    if(i==7){touch_fader_locked(s,v);return;}
     const vs_param *p=param(i);
     if((i==48||i==49) && s->raw.route.status &&
        vs_rt_host(&s->raw.route,i-48,v,stamp,vs_raw_platter,s->deck)){
@@ -297,6 +373,9 @@ static void apply_control_locked(vs_instance*s,int i,float v,char *b,double stam
     const int cue_index=(i>=85&&i<=88)?i-85:(i>=182&&i<=185)?i-182+4:-1;
     const int armed_cue=cue_index>=0&&v>.5f&&engine_value_locked(s,84)>.5f;
     int rpm_changed=i==3&&fabsf(v-engine_value_locked(s,3))>.001f;
+    if(i==DJ_STRIP_LEARN && v>.5f && s->dj_learn){
+        s->dj_learn=0;dj_status(s,"Learn cancelled");
+    }
     s->api->set_param(s->deck,p->key,b);
     int cc=-1;
     if(v>.5f){
@@ -313,7 +392,13 @@ static void apply_control_locked(vs_instance*s,int i,float v,char *b,double stam
         s->screen_hold=v>.5f;command=s->screen_hold?57:58;
     }
     if(i==82&&v>.5f)command=59;
-    if(i==30&&v>.5f)command=60;
+    if(i==30&&v>.5f){
+        const uint8_t reset[]={118,(uint8_t)(60+s->tap_phase)};
+        if(atomic_load_explicit(&s->midi_out.ready,memory_order_acquire)==1){
+            queue_pitch_locked(s,reset,1);
+            s->tap_phase^=64;
+        }
+    }
     if(rpm_changed)command=61+(int)lrintf(v*2.f);
     if(v>.5f&&((pat_tap>=88&&pat_tap<=91)||i==DJ_PLAY_CUSTOM||i==DJ_EDIT_PLAY||i==DJ_HALT)){
         int code=pat_tap>=88?pat_tap-87:i==DJ_PLAY_CUSTOM?5:i==DJ_EDIT_PLAY?6:7;
@@ -415,7 +500,7 @@ static void set_float(AEffect *fx,int32_t i,float v){
         if(auto_notify==s)return;
         pthread_mutex_lock(&s->lock);dj_param(s,i,v);pthread_mutex_unlock(&s->lock);return;
     }
-    if((i==2||i==7)&&auto_notify==s)return;
+    if((i==2||i==4||i==7)&&auto_notify==s)return;
     if(i>=VS_AUTO_FIRST&&i<VS_AUTO_FIRST+VS_AUTO_COUNT){
         if(auto_notify==s)return;
         const int k=i-VS_AUTO_FIRST;
@@ -451,7 +536,7 @@ static void set_float(AEffect *fx,int32_t i,float v){
         if(p->integer)snprintf(b,sizeof(b),"%.0f",number);
         else snprintf(b,sizeof(b),"%.5f",number);
     }
-    int live=(i>=DJ_HIT0&&i<=DJ_HIT15)||(i>=DJ_PUNCH1&&i<=DJ_PUNCH8)||i==48||i==49||i==139||i==7||i==11||i==36||i==37||
+    int live=(i>=DJ_HIT0&&i<=DJ_HIT15)||(i>=DJ_PUNCH1&&i<=DJ_PUNCH8)||i==48||i==49||i==139||i==4||i==30||i==7||i==11||i==36||i==37||
              (i>=82&&i<=88)||(i>=182&&i<=185)||!strncmp(p->key,"pattern_tap",11);
     double stamp=(i==48||i==49)?vs_rt_now():0.;
     if(live && atomic_load_explicit(&s->rendering,memory_order_acquire) &&
@@ -485,7 +570,10 @@ static void auto_emit(vs_instance*s,VSAutoOut*out,int k,float v){
     s->auto_echo_until[k]=s->auto_frames+(uint64_t)s->sample_rate/12u;
     out->mask|=VS_AUTO_BIT(k);
 }
-static VSAutoOut read_live_for_sequencer(vs_instance*s,const VSScratchState*q){
+/* The legacy host automation fallback snapshots all lanes. With Touch MIDI
+ * the fader is event-driven, so scratching over a recorded fade never
+ * prints CC110 from the playback or from an unchanged fader. */
+static VSAutoOut read_live_for_sequencer(vs_instance*s,const VSScratchState*q,int snapshot_fader){
     VSAutoOut out={0};
     const float rate=norm_speed(q->rate),fader=clamp01((float)q->fader);
     const uint64_t frame=s->auto_frames;
@@ -502,7 +590,7 @@ static VSAutoOut read_live_for_sequencer(vs_instance*s,const VSScratchState*q){
             auto_emit(s,&out,VS_AUTO_MOTOR,q->motor?1.f:0.f);
             auto_emit(s,&out,VS_AUTO_RATE,rate);
             auto_emit(s,&out,VS_AUTO_LIFT,.5f);
-            auto_emit(s,&out,VS_AUTO_FADER,fader);
+            if(snapshot_fader)auto_emit(s,&out,VS_AUTO_FADER,fader);
             auto_emit(s,&out,VS_AUTO_GRAB,1.f);
             s->auto_rate_at=s->auto_fader_at=frame;
         }else{
@@ -518,7 +606,7 @@ static VSAutoOut read_live_for_sequencer(vs_instance*s,const VSScratchState*q){
             }
             const float previous=s->auto_lane[VS_AUTO_FADER];
             const int cut=(fader<=.01f)!=(previous<=.01f)||(fader>=.99f)!=(previous>=.99f);
-            if(fabsf(fader-previous)>.001f&&(frame-s->auto_fader_at>=cadence||cut)){
+            if(snapshot_fader&&fabsf(fader-previous)>.001f&&(frame-s->auto_fader_at>=cadence||cut)){
                 auto_emit(s,&out,VS_AUTO_FADER,fader);
                 s->auto_fader_at=frame;
             }
@@ -528,12 +616,12 @@ static VSAutoOut read_live_for_sequencer(vs_instance*s,const VSScratchState*q){
         s->auto_tail=q->carry;
         out.end=1;
         auto_emit(s,&out,VS_AUTO_LIFT,norm_speed(q->lift));
-        if(fabsf(fader-s->auto_lane[VS_AUTO_FADER])>.001f)
+        if(snapshot_fader&&fabsf(fader-s->auto_lane[VS_AUTO_FADER])>.001f)
             auto_emit(s,&out,VS_AUTO_FADER,fader);
         auto_emit(s,&out,VS_AUTO_GRAB,0.f);
     }else if(s->auto_tail){
         s->auto_tail=q->carry;
-        if(fabsf(fader-s->auto_lane[VS_AUTO_FADER])>.001f &&
+        if(snapshot_fader&&fabsf(fader-s->auto_lane[VS_AUTO_FADER])>.001f &&
            (frame-s->auto_fader_at>=cadence||fader<=.01f||fader>=.99f)){
             auto_emit(s,&out,VS_AUTO_FADER,fader);
             s->auto_fader_at=frame;
@@ -541,8 +629,8 @@ static VSAutoOut read_live_for_sequencer(vs_instance*s,const VSScratchState*q){
     }
     return out;
 }
-static void send_motion(vs_instance*s,const VSAutoOut*out){
-    if(!out->mask)return;
+static int send_motion(vs_instance*s,const VSAutoOut*out){
+    if(!out->mask)return 1;
     uint8_t data[22];unsigned n=0;
     static const unsigned cc[]={VS_CC_START_HI,VS_CC_MOTOR,VS_CC_RATE_HI,
                                 VS_CC_LIFT_HI,VS_CC_FADER,VS_CC_GRAB};
@@ -557,10 +645,12 @@ static void send_motion(vs_instance*s,const VSAutoOut*out){
             data[n++]=cc[k];data[n++]=(uint8_t)lrintf(v*127.f);
         }
     }
-    (void)vs_midi_out(&s->midi_out,data,n/2);
+    return vs_midi_out(&s->midi_out,data,n/2);
 }
 /* Do not feed sequencer playback back into the recording port. */
 static int priority_release(vs_instance*s,const unsigned char*m){
+    /* A pitch wheel returning to center must survive a full MIDI buffer. */
+    if((m[0]&0xf0)==0xe0&&m[1]==0&&m[2]==64)return 1;
     return (m[0]==0xbf&&m[1]==VS_CC_GRAB&&m[2]<64)||vs_cut_release(s->deck,m);
 }
 static void replay_transport(vs_instance*s,int play){
@@ -571,6 +661,15 @@ static void replay_transport(vs_instance*s,int play){
 static int receive_motion(vs_instance*s,const unsigned char*m){
     const unsigned cc=m[1],v=m[2]&127u;
     if(m[0]!=0xbf)return 0;
+    if(cc==VS_CC_PITCH_HI||cc==VS_CC_PITCH_LO){
+        /* Accept either event order at the same sample offset and retain
+           the other half if the sequencer removes redundant values.
+           No platter state, cut, trigger or outgoing MIDI is involved. */
+        if(cc==VS_CC_PITCH_HI)s->pitch_in=(v<<7)|(s->pitch_in&127u);
+        else s->pitch_in=(s->pitch_in&~127u)|v;
+        vs_deck_set_pitch(s->deck,pitch_percent(s->pitch_in));
+        return 1;
+    }
     if(cc==86){
         int code=v&63;
         if(code>=1&&code<=4)s->api->set_param(s->deck,"dj5_memory",(const char*[]){"0","1","2","3"}[code-1]);
@@ -615,6 +714,11 @@ static int receive_motion(vs_instance*s,const unsigned char*m){
             if(s->midi_start_parts==2){
                 if(s->midi_held){a[VS_AUTO_GRAB]=0.f;a[VS_AUTO_LIFT]=.5f;
                    vs_auto_apply(s->deck,a,VS_AUTO_BIT(VS_AUTO_GRAB));}
+                /* New grabs leave the fader alone. Legacy CC110 snapshots
+                   already set this same position before their grab. */
+                VSScratchState now;
+                vs_auto_state(s->deck,&now);
+                a[VS_AUTO_FADER]=(float)now.fader;
                 a[VS_AUTO_GRAB]=1.f;s->midi_held=1;
                 vs_auto_apply(s->deck,a,VS_AUTO_BIT(VS_AUTO_GRAB));
             }
@@ -632,7 +736,10 @@ static int receive_motion(vs_instance*s,const unsigned char*m){
         if(s->midi_held)vs_auto_apply(s->deck,a,VS_AUTO_BIT(VS_AUTO_MOTOR));
     }else if(cc==VS_CC_FADER){
         a[VS_AUTO_FADER]=(float)v/127.f;
-        vs_auto_apply(s->deck,a,VS_AUTO_BIT(VS_AUTO_FADER));
+        /* The live platter has priority over scratch replay only. A fader
+           overdub still plays while the performer is holding the vinyl. */
+        vs_dj_fader(s->deck,a[VS_AUTO_FADER]);
+        if(!s->touch_fader_pending)s->auto_lane[VS_AUTO_FADER]=a[VS_AUTO_FADER];
     }else if(v>=64){
         if(cc==VS_CC_PLAY||cc==VS_CC_STOP){
             replay_transport(s,cc==VS_CC_PLAY);
@@ -735,7 +842,7 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
                 if(go>=0){atomic_store(&s->pending_motor,go);if(!go){dj_abort(s);s->screen_cut=0;}}
                 continue;
             }
-            if(!receive_motion(s,m)&&!receive_dj(s,m,s->auto_frames+pos))s->api->midi(s->deck,m,3);
+            if(!receive_motion(s,m)&&(s->dj_learn||!vs_strip_note(s->deck,m))&&!receive_dj(s,m,s->auto_frames+pos))s->api->midi(s->deck,m,3);
         }
         uint64_t now=s->auto_frames+(uint64_t)pos;
         if(s->dj_deadline&&now>=s->dj_deadline){vs_dj_release(s->deck,1);s->dj_deadline=0;}
@@ -802,7 +909,8 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
     s->auto_frames+=(uint64_t)frames;
     VSScratchState scratch;
     vs_auto_state(s->deck,&scratch);
-    VSAutoOut write=read_live_for_sequencer(s,&scratch);
+    const int midi_ready=atomic_load(&s->midi_out.ready)==1;
+    VSAutoOut write=read_live_for_sequencer(s,&scratch,!midi_ready);
     float dj_fader=-1.f;
     if(s->dj_fader_dirty){
         float fader=clamp01((float)scratch.fader);
@@ -815,8 +923,17 @@ static void render(AEffect *fx,float **input,float **output,int32_t frames){
             s->auto_fader_at=s->auto_frames;s->dj_fader_dirty=0;dj_fader=fader;
         }
     }
-    const int midi_ready=atomic_load(&s->midi_out.ready)==1;
-    if(midi_ready)send_motion(s,&write);
+    if(midi_ready){
+        /* Merge with the grab snapshot or lift, so a simultaneous move is
+           present exactly once. The independent path never creates a grab.
+           If the MIDI queue is full, retry the latest position next block. */
+        if(s->touch_fader_pending){
+            auto_emit(s,&write,VS_AUTO_FADER,s->touch_fader_value);
+            s->auto_fader_at=s->auto_frames;
+        }
+        if(send_motion(s,&write))s->touch_fader_pending=0;
+        flush_pitch_locked(s);
+    }
     pthread_mutex_unlock(&s->lock);
     if(s->master){
         if(write.mask&&!midi_ready){
@@ -940,11 +1057,16 @@ static void *vs_display_worker(void *arg){
         pthread_mutex_lock(&s->lock);
         unsigned revision5=five_rev(s->deck);
         int full=revision5!=old_five||midi_rev!=old_midi_rev||redraw;
-        int ids[]={DJ_CURSOR,DJ_FOLLOW,DJ_SYNC,DJ_SLIP,DJ_RATE,DJ_SWING,DJ_GRID,DJ_SPAN,DJ_CUE_NO,DJ_START,DJ_END,DJ_LEVEL,DJ_TUNE,DJ_REVERSE,DJ_MEMORY,DJ_FX,DJ_DEPTH,DJ_ATTACK,DJ_RELEASE,DJ_RETURN,DJ_COLOR,DJ_SPEED,DJ_ACCEL,DJ_GATE,DJ_LENGTH,8,9,118,DJ_SENSITIVITY,DJ_MOMENTUM,2,4};
+        int ids[]={DJ_CURSOR,DJ_FOLLOW,DJ_SYNC,DJ_SLIP,DJ_RATE,DJ_SWING,DJ_GRID,DJ_SPAN,DJ_CUE_NO,DJ_START,DJ_END,DJ_LEVEL,DJ_TUNE,DJ_REVERSE,DJ_MEMORY,DJ_FX,DJ_DEPTH,DJ_ATTACK,DJ_RELEASE,DJ_RETURN,DJ_COLOR,DJ_SPEED,DJ_ACCEL,DJ_GATE,DJ_LENGTH,8,9,118,DJ_SENSITIVITY,DJ_MOMENTUM,2,4,DJ_BEND_MODE,DJ_STRIP_MODE};
         for(size_t j=0;j<sizeof ids/sizeof *ids;j++){
-            int i=ids[j];if(!full&&i!=DJ_CURSOR)continue;
+            int i=ids[j];if(!full&&i!=DJ_CURSOR&&i!=4)continue;
             float u=engine_value_locked(s,i);
-            if(fabsf(u-seen[i])>(i==DJ_CURSOR?.002f:.0001f)){todo[count++]=i;seen[i]=next[i]=u;}
+            /* If a conflicting request was refused, clear the cached host button too. */
+            if(fabsf(u-seen[i])>(i==DJ_CURSOR?.002f:.0001f) ||
+               (i==DJ_STRIP_MODE && s->values[i]!=u)){
+                if(i==DJ_STRIP_MODE)s->values[i]=u;
+                todo[count++]=i;seen[i]=next[i]=u;
+            }
         }
         if(full)for(int i=DJ_PEAK0;i<=DJ_PUNCH8;i++){
             if(!((i>=DJ_PEAK0&&i<=DJ_LIT7)||(i>=DJ_PAINT0&&i<=DJ_PUNCH8)))continue;
@@ -1138,6 +1260,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
            pthread_mutex_lock(&s->lock);
            char b[256];
            if(index>=DJ_FAV0&&index<=DJ_STEP15)snprintf(b,sizeof b,"%s",five_name(s->deck,(index-DJ_FAV0)%16,index>=DJ_STEP0));
+           else if(index==DJ_BEND_MODE||index==DJ_STRIP_MODE)get_string_locked(s,VS_PARAMS[index].key,b,sizeof b);
            else if(index==DJ_WHEEL)get_string_locked(s,"dj5_letter",b,sizeof b);
            else if(index>=DJ_SYNC&&!VS_PARAMS[index].is_text&&!VS_PARAMS[index].momentary){
                float u=engine_value_locked(s,index);
@@ -1165,7 +1288,9 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
         if(ptr && param(index)){snprintf((char*)ptr,16,"%.15s",VS_PARAMS[index].name);return 1;}return 0;
     case 10: if(s){pthread_mutex_lock(&s->lock);s->sample_rate=(int)opt;vs_set_output_rate(s->deck,opt);pthread_mutex_unlock(&s->lock);}return 1;
     case 11: if(s)s->block_size=(int)value;return 1;
-    case 12: return 1; /* effMainsChanged */
+    case 12: /* effMainsChanged */
+        if(!value&&s){pthread_mutex_lock(&s->lock);vs_release_controllers(s->deck);pthread_mutex_unlock(&s->lock);}
+        return 1;
     case 23: /* effGetChunk: saved inside MPC project by the host */
         if(!s || !ptr)return 0;
         pthread_mutex_lock(&s->lock);
@@ -1178,6 +1303,12 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
         /* Pattern presses are transient performances, not saved as a latch.
          * Older projects still restore correctly; CC1 mode uses reserved slot 12. */
         s->chunk.controls[1]=0.f;
+        /* Slot 15 was zero-filled in regular projects. Save the assignment
+           and the underlying pitch, never the temporary wheel deflection. */
+        _Static_assert(VS_N_SAVED==15 && VS_CONTROL_SLOTS==16,"pitch wheel state slot moved");
+        s->chunk.controls[15]=engine_value_locked(s,DJ_BEND_MODE);
+        s->chunk.controls[4]=clamp01((vs_deck_pitch(s->deck)-VS_PARAMS[4].minval)/
+                                   (VS_PARAMS[4].maxval-VS_PARAMS[4].minval));
         vs_snapshot_sources(s->deck,&s->chunk);
         int linked=0;
         for(int i=0;i<8;i++)linked|=s->chunk.cue_paths[i][0]!=0;
@@ -1230,8 +1361,23 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
             memcpy(restored.paths,old.paths,sizeof old.paths);
         }else return 0;
         for(int i=0;i<(restored.version>=3u?VS_N_SAVED:VS_OLD_N_SAVED);i++)
-            fx->setParameter(fx,saved_controls[i],restored.controls[i]);
+            if(saved_controls[i]!=4&&saved_controls[i]!=7)
+                fx->setParameter(fx,saved_controls[i],restored.controls[i]);
         pthread_mutex_lock(&s->lock);
+        /* Ignore unused slot contents from older snapshots. */
+        float bm=restored.version>=9u?restored.controls[15]:0.f;
+        int mode=bm==1.f?2:bm==.5f?1:0;
+        vs_release_controllers(s->deck);
+        s->api->set_param(s->deck,VS_PARAMS[DJ_BEND_MODE].key,VS_PARAMS[DJ_BEND_MODE].choices[mode]);
+        s->values[DJ_BEND_MODE]=mode*.5f;
+        /* Restore both faders without recording a touch. */
+        s->pitch_pending=0;
+        set_pitch_locked(s,restored.controls[4],0);
+        s->pitch_in=pitch_code(vs_deck_pitch(s->deck));
+        s->touch_fader_pending=0;
+        s->dj_fader_dirty=0;
+        s->values[7]=s->auto_lane[VS_AUTO_FADER]=s->midi_lane[VS_AUTO_FADER]=restored.controls[7];
+        vs_dj_fader(s->deck,restored.controls[7]);
         vs_restore_sources(s->deck,&restored);
         pthread_mutex_unlock(&s->lock);
         return 1;
@@ -1280,7 +1426,7 @@ static intptr_t dispatch(AEffect*fx,int32_t opcode,int32_t index,intptr_t value,
     case 45: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
     case 47: if(ptr){snprintf((char*)ptr,64,"VinylG2");return 1;}return 0;
     case 48: if(ptr){snprintf((char*)ptr,64,VS_RAW_NAME);return 1;}return 0;
-    case 49: return 2003;
+    case 49: return 2010;
     case 51: /* effCanDo */
         if(ptr){const char *q=(const char*)ptr;
             if(!strcmp(q,"receiveVstEvents")||!strcmp(q,"receiveVstMidiEvent"))return 1;
@@ -1337,6 +1483,7 @@ __attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallbac
     }
     s->deck=s->api->create(sampledir[0]?sampledir:NULL);
     if(!s->deck){pthread_mutex_destroy(&s->lock);free(fx);free(s);return NULL;}
+    strip_sync_profile(s);
     fx->magic=0x56737450;
     fx->dispatcher=dispatch;
     fx->process=process;fx->processReplacing=render;
@@ -1346,7 +1493,8 @@ __attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallbac
     fx->flags=(1<<4)|(1<<5)|(1<<8); /* replacing, program chunks, instrument */
     fx->uniqueID=('V'<<24)|('n'<<16)|('R'<<8)|'T';
     s->cap_frame=-1;s->spin_frame=-1;
-    fx->version=2003;fx->object=s;fx->user=(void*)master;
+    s->pitch_in=8192;
+    fx->version=2010;fx->object=s;fx->user=(void*)master;
     for(int i=0;i<VS_PARAM_COUNT;i++)s->values[i]=VS_PARAMS[i].default_norm;
     for(int i=0;i<VS_AUTO_COUNT;i++)s->auto_lane[i]=s->midi_lane[i]=VS_PARAMS[VS_AUTO_FIRST+i].default_norm;
     s->sample_rate=44100;s->block_size=128;

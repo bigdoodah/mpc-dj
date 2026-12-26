@@ -20,7 +20,7 @@ typedef struct {
     double cue_frames[VS_SLOTS][5]; /* sample-frame positions at 44.1k */
     uint8_t bank_a_note[16]; /* physical A01..A16 note numbers (0..127) */
     uint8_t bank_a_custom;
-    uint8_t reserved_midi[7]; /* v5: [0]=CUT override enabled, [1]=CUT note 0..127 */
+    uint8_t reserved_midi[7]; /* v5: [0]=CUT override enabled, [1]=CUT note 0..127. [2..6] optional strip marker, mode, channel, bottom, top. */
     double extra_cue_frames[VS_SLOTS][4]; /* v6 append: hot cues 5–8 */
     uint8_t bank_b_note[16], bank_b_custom, bank_b_reserved[7];
     uint8_t extra[2][16],enabled[2],reserved_cd[6];

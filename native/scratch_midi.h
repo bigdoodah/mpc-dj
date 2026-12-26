@@ -9,6 +9,9 @@
  * alternate on one lane without depending on a grab or a second CC. */
 enum { VS_MOTOR_STOP=1, VS_MOTOR_PLAY=126 };
 enum {
+    /* The pitch slider travels separately from the motor and scratch rate.
+       CC8 remains free for legacy inputs and the optional Numark mapping. */
+    VS_CC_PITCH_HI=26,VS_CC_PITCH_LO=58,
     VS_CC_START_HI=102,VS_CC_START_LO,VS_CC_RATE_HI,VS_CC_RATE_LO,
     VS_CC_LIFT_HI,VS_CC_LIFT_LO,VS_CC_GRAB,VS_CC_MOTOR,VS_CC_FADER,
     VS_CC_PLAY,VS_CC_STOP,VS_CC_CUE,VS_CC_HOT1,VS_CC_HOT2,VS_CC_HOT3,VS_CC_HOT4,

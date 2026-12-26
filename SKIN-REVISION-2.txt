@@ -1,0 +1,28 @@
+MPC DJ BATTLE EDITION — 2.0.1 build 2010, Skin Revision 2
+
+This is an artwork-only update to the Battle Edition private test build.
+Scratch, Samples, Studio and Settings (including inherited file browser,
+cue assignment, bank, pad map, MIDI controller, and manual learn screens)
+now use brushed gunmetal faceplates, metallic bevels and recessed controls.
+
+The primary Deck and FX screens and every shared control image are unchanged.
+All 36 changed image files are page backgrounds; no touchscreen geometry,
+hit target, mapping, parameter, Q-Link, plug-in descriptor, VST binary,
+FFmpeg helper, project state, or user-data path has been altered. All 519 skin
+files are present and image dimensions match build 2010. ARM64 and ARM32
+binaries match build 2010 byte-for-byte; the existing native test results
+remain applicable to those exact binaries.
+
+All 38 UI visibility states were rendered and checked. No new hardware test
+was performed; this remains a private 2.0.1 test build.
+
+INSTALL:
+Follow BATTLE-TEST-2010.txt for a complete safe install and rollback. If build
+2010 is already installed, you can instead back up and replace the entire
+Plugin Skins subfolder in the existing plug-in while the MPC is not running.
+Do this only if you have verified the installed build is the original 2010
+Battle Edition test, not 2.0.0 or an earlier 2.0.1. Do not overwrite VST/samples.
+Restart with External Plugin Support enabled; the plug-in name stays MPC DJ.
+
+The ZIP includes corresponding source, the original regression logs and
+new UI validation/preview images.
