@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Verify Build 2034 and package corresponding source
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "016fa73f3ed57d055ec511bcaa279a16b912684e"
-          test "$(git rev-parse HEAD^:native/skin_m7g)" = "504e40878e5a9c21f87b8bb9dd5e02b43e42ac5a"
-          test "$(git rev-parse HEAD^:third_party)" = "897a86cc2040e0561364df0690090a8e1d6f8e35"
+          test "$(git rev-parse HEAD~2)" = "016fa73f3ed57d055ec511bcaa279a16b912684e"
+          test "$(git rev-parse HEAD~2:native/skin_m7g)" = "504e40878e5a9c21f87b8bb9dd5e02b43e42ac5a"
+          test "$(git rev-parse HEAD~2:third_party)" = "897a86cc2040e0561364df0690090a8e1d6f8e35"
           echo 'c78b6d882e66b39162d3366be7f745c35a7fea5e7d96f438d4f5722d31256161  MPC-DJ-2.0.1-mpc-aarch64.zip' | sha256sum -c -
           unzip -q MPC-DJ-2.0.1-mpc-aarch64.zip -d "$RUNNER_TEMP/package"
           (cd "$RUNNER_TEMP/package/MPC-DJ-2.0.1" && sha256sum --quiet -c SHA256SUMS)
