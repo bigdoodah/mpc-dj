@@ -19,7 +19,7 @@ jobs:
         run: |
           set -euo pipefail
           gh release view v2.0.1 --json url,isDraft,assets --jq '{url,isDraft,files:[.assets[].name]}'
-          gh api "repos/$GH_REPO/contents/docs/$PDF?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > "$PDF"
+          gh api "repos/$GH_REPO/contents/docs/$PDF?ref=$GITHUB_SHA" --jq '.content' | base64 --decode > "$PDF"
           echo "$DIGEST  $PDF" | sha256sum -c -
           if ! gh release view v2.0.1 --json assets --jq '.assets[].name' | grep -Fxq "$PDF"; then
             gh release upload v2.0.1 "$PDF"
