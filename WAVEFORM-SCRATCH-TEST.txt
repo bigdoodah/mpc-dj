@@ -1,4 +1,4 @@
-MPC DJ Battle Edition 2.0.1 — PRIVATE TEST Build 2012
+MPC DJ 2.0.1 — PRIVATE TEST Build 2012
 Deck Precision Waveform Scratching
 
 Based on Build 2011. Official release remains on hold. The Deck waveform

@@ -1,6 +1,6 @@
-# MPC DJ Battle Edition — protected development baseline
+# MPC DJ — protected development baseline
 
-Owner direction: keep the final metallic Battle Edition design as the default
+Owner direction: the product name is MPC DJ. Keep the previously named Battle Edition metallic design as the default
 for all five tabs and preserve all validated 2.0.1 improvements in future
 updates. Build 2012 includes the Precision Waveform Display and Deck waveform
 scratch gesture. Do not remove, silently replace, or remap any of these

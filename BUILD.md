@@ -24,7 +24,7 @@ Build 2009 uses the audio clock for a finite linear transition in fader position
 
 ## Cue protection
 
-The strip checks the entire interval on learn, activation, pad remapping, profile change and project restore. Cue and pad routing wins. The warning suggests a contiguous free interval in the current control map. The plug-in cannot distinguish two controllers that transmit identical note events or rewrite earlier sequences. The Battle Edition skin retains all five tabs and their control bindings.
+The strip checks the entire interval on learn, activation, pad remapping, profile change and project restore. Cue and pad routing wins. The warning suggests a contiguous free interval in the current control map. The plug-in cannot distinguish two controllers that transmit identical note events or rewrite earlier sequences. The metallic Skin R2 retains all five tabs and their control bindings.
 
 ## Tests
 
@@ -62,7 +62,7 @@ with ZIG, QEMU, and SYSROOT configured for aarch64.
 ## Skin Revision 2
 Brushed metal extends to all 36 non-Deck/FX screen backgrounds. The generated TUI and Q-Link definitions are byte-for-byte identical to build 2010. No executable code changed.
 
-## Battle Edition private test build 2012
+## MPC DJ private test build 2012
 
 The Build 2012 development baseline is the metallic Skin R2 plus exact signed
 PCM extrema on Deck (531 columns) and Samples (883 columns), and an invisible

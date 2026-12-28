@@ -94,10 +94,9 @@ function deck(){
  circle(cx,cy,236,'none','#33363c',1);
  for(let i of [108,111,120,148,149,151,172,188,189,218,220,232])circle(cx,cy,i,'none','#1c1d20',1.7)
  for(let i=0;i<39;i++){let a=(i-19)/55;let x=(d,t)=>cx+Math.cos(a+t)*d,y=(d,t)=>cy+Math.sin(a+t)*d;for(let t of [-.97,2.17])path(`M${x(112,t)} ${y(112,t)}L${x(235,t)} ${y(235,t)}`,'#ddddf0',2.2,'none',.003*(20-Math.abs(i-19)))}
- // Battle Edition: an original armless performance deck with engraved branding.
+ // MPC DJ: an original armless performance deck with engraved branding.
  box(564,48,90,76,'#22262b',6,'#a0a5aa',1.2);
- mid(609,65,'MPC DJ',18,white);mid(609,84,'BATTLE',14,red);
- mid(609,102,'EDITION',12,gray);rule(575,111,643,111,'#575e65',1);
+ mid(609,84,'MPC DJ',18,white);rule(575,111,643,111,'#575e65',1);
  let ink='#f3f5f7';
  cap(607,166,'Pitch',ink,17,'middle');
  box(580,196,26,247,'url(#recess)',4,'#a3aab6',1);box(589,201,8,237,'#050608',4);
@@ -223,7 +222,7 @@ function makeBasics(){
   g('translate(96 '+(96+i*192)+') rotate('+i*4.5+')');circle(0,0,93,'#202329','#06080a',3);path('M-93 0A93 93 0 0 1 93 0Z','none',0,'#b32132');
   circle(0,0,91,'none','#a8aeb5',1.5);circle(0,0,80,'none','#5a6065',1);box(-6,-86,12,17,'#f7f3eb',3);rule(-88,0,88,0,'#74313b',1);
   label(0,-39,'MPC DJ',30,white,700,'middle',1.1);
-  label(0,26,'BATTLE EDITION',14,white,700,'middle',.85);label(0,59,'SIDE A',12,gray,700,'middle',4);
+  label(0,59,'SIDE A',12,gray,700,'middle',4);
   circle(0,0,10,'url(#steel)','#0b0b0d',3);circle(0,0,3,'#565a63');close()
  }})
 }
