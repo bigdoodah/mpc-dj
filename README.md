@@ -54,6 +54,8 @@ For a fresh mapping, set Pad Perform to **Chromatic**, root **C**, octave **0** 
 
 ## MIDI reference
 
+[Download the MIDI implementation chart (PDF, 7 pages)](https://github.com/bigdoodah/mpc-dj/releases/download/v2.0.1/MPC-DJ-2.0.1-MIDI-Implementation-Chart.pdf) for all 96 pad assignments, channel 16 capture messages, direct MIDI controls and MIDI Learn settings on MPC Key 37 G2 and Live III.
+
 Channel 16 CC118 sends a single command per press. Subtract 64 if the value
 is 64 or greater. This alternating offset keeps repeated taps distinct.
 1 stops cuts, 2–5 trigger A09–A12, 6 triggers B01, 7–9 trigger A14–A16,
