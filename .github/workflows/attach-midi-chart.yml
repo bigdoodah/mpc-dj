@@ -1,0 +1,28 @@
+name: Attach MIDI chart to v2.0.1
+on:
+  push:
+    branches: ['docs/midi-chart-2034']
+    paths: ['.github/workflows/attach-midi-chart.yml']
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: bigdoodah/mpc-dj
+      PDF: MPC-DJ-2.0.1-MIDI-Implementation-Chart.pdf
+      DIGEST: e9b925f62198d3b37814a91c9d3d3eef717acae997b79591e283987868c650e4
+    steps:
+      - name: Add only the verified chart and check the release download
+        run: |
+          set -euo pipefail
+          gh release view v2.0.1 --json url,isDraft,assets --jq '{url,isDraft,files:[.assets[].name]}'
+          gh api "repos/$GH_REPO/contents/docs/$PDF?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > "$PDF"
+          echo "$DIGEST  $PDF" | sha256sum -c -
+          if ! gh release view v2.0.1 --json assets --jq '.assets[].name' | grep -Fxq "$PDF"; then
+            gh release upload v2.0.1 "$PDF"
+          fi
+          gh release download v2.0.1 -p "$PDF" -D verify
+          echo "$DIGEST  verify/$PDF" | sha256sum -c -
+          gh release view v2.0.1 --json assets --jq '.assets[].url'
