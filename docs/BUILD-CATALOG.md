@@ -15,4 +15,4 @@ The script builds the ARM64 instrument and its ARM32 companion, renders the five
 
 The OpenMPC checker reports the same two runtime capabilities as 1.5.0. The instrument opens libasound.so.2 for MIDI and starts the separate offline FFmpeg executable for compressed audio. See native/scratch_midi.c and native/decode_ffmpeg.h.
 
-The installer is written under dist. The release also includes a separate source ZIP made with git archive from the tagged commit. It includes the skin generator and its inputs, the plug-in code, the test suite and the corresponding FFmpeg sources.
+The installer is written under dist.

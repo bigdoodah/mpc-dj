@@ -330,13 +330,16 @@ function export5(){
 
 function prefs(){
  box(18,17,350,592,'#1b2028',10,line,1.5);cap(39,53,'Setup',gray,19);
- let left=[['disc','Platter & fader'],['grid','Pad mapping'],['controller','MIDI controllers'],['sliders','Preferences']];
+ let left=[['disc','Platter & fader'],['grid','Pad mapping'],['controller','MIDI controllers'],['sliders','Preferences'],['fader','Touch strip']];
  left.forEach(([k,t],j)=>{
-  let x=28,y=87+j*86,on=j===0;
-  if(on){box(x,y,330,75,'#3c3126',8,'#cc8b43',1.6);box(x+1,y+10,5,55,orange,2)}
-  else if(j>1)rule(x+12,y-6,x+316,y-6,'#343b46');
-  icon(k,65,y+37,29,on?orange:gray,1.9);label(98,y+37,t,24,on?orange:text);icon('right',326,y+37,21,on?orange:dim,2.4);
-  if(j)go(j,x,y,330,75,'')
+  let x=28,y=73+j*72,on=j===0;
+  if(on){box(x,y,330,64,'#3c3126',8,'#cc8b43',1.6);box(x+1,y+9,5,46,orange,2)}
+  else if(j>1)rule(x+12,y-4,x+316,y-4,'#343b46');
+  if(j===4){
+   box(60,y+16,10,32,'none',3,gray,2);box(57,y+23,16,5,orange,2)
+  }else icon(k,65,y+32,29,on?orange:gray,1.9);
+  label(98,y+32,t,24,on?orange:text);icon('right',326,y+32,21,on?orange:dim,2.4);
+  if(j)go(j===4?7:j,x,y,330,64,'')
  });
  btn(566,35,442,315,61,'FOLLOW MPC PLAY',1,1,{fs:19,selected:green});
  tap(372,36,532,312,58,'RESTORE DEFAULTS',{ic:'reset',fs:18,is:21,c:text});
@@ -351,15 +354,19 @@ function prefs(){
 }
 function more(){
  head('Preferences');
- btn(566,19,107,319,74,'FOLLOW MPC PLAY',1,1,{selected:green});txt(567,354,118,304,52,23,green);
- btn(357,694,107,234,74,'BPM SYNC',1,1,{selected:blue});field(10,952,104,310,'Manual BPM',85,24);
- cap(23,238,'Pattern speed');['½ TIME','NORMAL','2× TIME'].forEach((k,j)=>btn(511,253+j*206,207,190,66,k,j,3));
- field(513,890,197,372,'Swing',83,24);
- cap(23,338,'Quantize');['OFF','1/4','1/8','1/16','1/8 T'].forEach((k,j)=>btn(512,253+j*205,305,188,66,k,j,5));
- cap(23,430,'Mod wheel');['SCRATCH','FADER'].forEach((k,j)=>btn(96,253+j*205,394,188,66,k,j,2));
- tap(82,698,394,237,66,'SET MAIN CUE',{fs:18});btn(83,956,394,305,66,'HOLD MAIN CUE',1,1,{hold:true,fs:18});
- rule(24,490,1254,490);txt(39,28,526,410,55,21,gray);
- go(5,476,517,368,71,'FULL DECK CONTROLS',{fs:18});go(6,861,517,399,71,'E + F MIDI LEARN',{fs:18})
+ btn(566,19,103,319,68,'FOLLOW MPC PLAY',1,1,{selected:green});txt(567,354,115,304,44,23,green);
+ btn(357,694,103,234,68,'BPM SYNC',1,1,{selected:blue});field(10,952,96,310,'Manual BPM',80,23);
+ cap(23,222,'Pattern speed');['½ TIME','NORMAL','2× TIME'].forEach((k,j)=>btn(511,253+j*206,188,190,66,k,j,3));
+ field(513,890,181,372,'Swing',80,23);
+ cap(23,306,'Quantize');['OFF','1/4','1/8','1/16','1/8 T'].forEach((k,j)=>btn(512,253+j*205,272,188,66,k,j,5));
+ cap(23,390,'Mod wheel');['SCRATCH','FADER'].forEach((k,j)=>btn(96,253+j*205,356,188,66,k,j,2));
+ tap(82,698,356,237,66,'SET MAIN CUE',{fs:18});btn(83,956,356,305,66,'HOLD MAIN CUE',1,1,{hold:true,fs:18});
+ cap(23,474,'Pitch wheel');
+ btn(568,253,440,188,66,'OFF',0,3);
+ btn(568,458,440,394,66,'PITCH FADER',1,3);
+ btn(568,869,440,392,66,'PITCH NUDGE  ±2%',2,3);
+ rule(24,524,1254,524);txt(39,28,549,410,55,21,gray);
+ go(5,476,542,368,70,'FULL DECK CONTROLS',{fs:18});go(6,861,542,399,70,'E + F MIDI LEARN',{fs:18})
 }
 makeBasics();
 paint('invis.png',4,8,()=>box(0,0,4,8,white,0,'none',0,.004));
@@ -371,7 +378,7 @@ setup(3,['Studio','Create','Edit','Export','Step','Clear']);
 view(0,studio5);view(1,creator);view(2,sequence);view(3,export5);view(4,details);
 view(5,()=>{head('Clear the 16 steps?',2);label(38,223,'Custom gestures and favorites will stay in the project.',26,text);
 tap(382,31,337,565,110,'CLEAR ALL STEPS',{c:red});go(2,625,337,624,110,'RETURN TO EDITOR')});
-setup(4,['Setup','Map','MIDI','Preferences','Manual','Controls','Learn']);
+setup(4,['Setup','Map','MIDI','Preferences','Manual','Controls','Learn','Strip']);
 view(0,prefs);
 view(1,()=>{old(9,0);go(4,505,10,324,55,'MANUAL LEARN')});view(2,()=>old(11,0));view(3,more);
 view(4,()=>old(10,1));
@@ -381,8 +388,28 @@ view(5,()=>{head('Full deck controls',3);[0,3,4,29,5,6,7,10,2,8,9,118].forEach((
 view(6,()=>{head('Learn E and F',3);for(let j=0;j<2;j++){let y=130+j*217;
  label(38,y+44,'Bank '+(j?'F':'E'),29);for(let i=0;i<3;i++)tap(323+j*4+i,207+i*211,y,194,88,['LEARN','CANCEL','DISABLE'][i]);
  txt(326+4*j,856,y,390,86,22,orange);rule(26,y+142,1254,y+142)}});
+view(7,()=>{
+ head('Live III touch strip');
+ cap(31,153,'Crossfader',gray,20);
+ btn(569,254,110,216,84,'OFF',0,3,{fs:23});
+ btn(569,489,110,320,84,'HOLD',1,3,{fs:23});
+ btn(569,828,110,424,84,'SNAP OPEN',2,3,{fs:23,selected:green});
+ label(649,221,'Stay where you lift',22,gray,400,'middle');
+ label(1040,221,'Bring the sample back in',22,gray,400,'middle');
+ box(22,269,1236,335,panel,11,line,1.5);
+ cap(51,310,'Strip setup',orange,20);
+ label(52,364,'1',25,orange);
+ label(98,364,'Select Notes. Press Shift + Touch Strip to set the strip octave and note count.',23,text,400);
+ label(52,411,'2',25,orange);
+ label(98,411,'Tap Learn Ends. Tap the bottom of the strip, lift, then tap the top and lift.',23,text,400);
+ rule(50,450,1230,450);
+ tap(570,50,470,307,73,'LEARN ENDS',{fs:21});
+ tap(571,376,470,207,73,'CANCEL',{fs:20});
+ txt(572,619,471,609,72,28,orange,'horizontallyCentred');
+ label(52,572,'Busy means the strip stays off. Try the MIDI range after the arrow and learn again.',21,gray,400);
+});
 const oldRepl=orig.replacementStrings;
-for(let i of [172,357,358,359,366,367,511,512,517,518,519,520,521,522,528,566]){
+for(let i of [172,357,358,359,366,367,511,512,517,518,519,520,521,522,528,566,568,569]){
  const vals=ps[i].options||Array.from({length:1+ps[i].max},(_,k)=>String(k));
  let entry=oldRepl.find(x=>x.key==h(i));if(entry)entry.value=vals;else oldRepl.push({key:h(i),value:vals})
 }

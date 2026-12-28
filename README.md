@@ -1,10 +1,16 @@
-# MPC DJ 2.0
+# MPC DJ 2.0.1
 
 Scratch your own samples, record a performance as MIDI and turn a phrase into a reusable gesture or a stereo WAV. MPC DJ runs as a standalone MPC instrument on Gen 2 hardware. The upgrade and project playback have been tested on MPC Key 37 G2 and MPC Live III.
 
-[Download MPC DJ 2.0.0 for Gen 2](https://github.com/bigdoodah/mpc-dj/releases/download/v2.0.0/MPC-DJ-2.0.0-mpc-aarch64.zip) · [Release notes](docs/Release-2.0.0.md) · [Build from source](BUILD.md)
+[Download MPC DJ 2.0.1 for Gen 2](https://github.com/bigdoodah/mpc-dj/releases/download/v2.0.1/MPC-DJ-2.0.1-mpc-aarch64.zip) · [Release notes](docs/Release-2.0.1.md) · [Build from source](BUILD.md)
 
 ![Deck with the scratch platter, eight hot cues and crossfader](preview.png)
+
+## Build 2034
+
+The selected WAV or MP3 stays highlighted in red in both Import views. Tap a file, then choose **Audition** to listen or **Load to Platter** to use it. Deck, FX, Cue Edit and Samples use a 288-column overview with an independent playhead. Scratch on the platter.
+
+Use Settings to assign the pitch wheel to Pitch Fader or Pitch Nudge and set the touch strip to Hold or Snap Open. Cue and pad assignments take priority if the strip overlaps them. See the [setup and recording guide](INSTALL.txt).
 
 ## Install on MPC OS 3.10.1 or later
 

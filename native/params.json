@@ -5513,5 +5513,2406 @@
     "default": 0,
     "automatable": false,
     "display": "string"
+  },
+  {
+    "key": "dj5_bend_mode",
+    "name": "Pitch wheel",
+    "options": [
+      "Off",
+      "Pitch Fader",
+      "Pitch Nudge"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "dj5_strip_mode",
+    "name": "Strip release",
+    "options": [
+      "Off",
+      "Hold",
+      "Snap Open"
+    ],
+    "default": "Off",
+    "automatable": false
+  },
+  {
+    "key": "dj5_strip_learn",
+    "name": "Strip Learn",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_strip_cancel",
+    "name": "Strip Cancel",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "momentary": true
+  },
+  {
+    "key": "dj5_strip_status",
+    "name": "Strip Status",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false,
+    "display": "string"
+  },
+  {
+    "key": "overview_000",
+    "name": "Overview 1",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_001",
+    "name": "Overview 2",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_002",
+    "name": "Overview 3",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_003",
+    "name": "Overview 4",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_004",
+    "name": "Overview 5",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_005",
+    "name": "Overview 6",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_006",
+    "name": "Overview 7",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_007",
+    "name": "Overview 8",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_008",
+    "name": "Overview 9",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_009",
+    "name": "Overview 10",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_010",
+    "name": "Overview 11",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_011",
+    "name": "Overview 12",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_012",
+    "name": "Overview 13",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_013",
+    "name": "Overview 14",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_014",
+    "name": "Overview 15",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_015",
+    "name": "Overview 16",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_016",
+    "name": "Overview 17",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_017",
+    "name": "Overview 18",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_018",
+    "name": "Overview 19",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_019",
+    "name": "Overview 20",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_020",
+    "name": "Overview 21",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_021",
+    "name": "Overview 22",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_022",
+    "name": "Overview 23",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_023",
+    "name": "Overview 24",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_024",
+    "name": "Overview 25",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_025",
+    "name": "Overview 26",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_026",
+    "name": "Overview 27",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_027",
+    "name": "Overview 28",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_028",
+    "name": "Overview 29",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_029",
+    "name": "Overview 30",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_030",
+    "name": "Overview 31",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_031",
+    "name": "Overview 32",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_032",
+    "name": "Overview 33",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_033",
+    "name": "Overview 34",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_034",
+    "name": "Overview 35",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_035",
+    "name": "Overview 36",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_036",
+    "name": "Overview 37",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_037",
+    "name": "Overview 38",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_038",
+    "name": "Overview 39",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_039",
+    "name": "Overview 40",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_040",
+    "name": "Overview 41",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_041",
+    "name": "Overview 42",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_042",
+    "name": "Overview 43",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_043",
+    "name": "Overview 44",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_044",
+    "name": "Overview 45",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_045",
+    "name": "Overview 46",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_046",
+    "name": "Overview 47",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_047",
+    "name": "Overview 48",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_048",
+    "name": "Overview 49",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_049",
+    "name": "Overview 50",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_050",
+    "name": "Overview 51",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_051",
+    "name": "Overview 52",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_052",
+    "name": "Overview 53",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_053",
+    "name": "Overview 54",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_054",
+    "name": "Overview 55",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_055",
+    "name": "Overview 56",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_056",
+    "name": "Overview 57",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_057",
+    "name": "Overview 58",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_058",
+    "name": "Overview 59",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_059",
+    "name": "Overview 60",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_060",
+    "name": "Overview 61",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_061",
+    "name": "Overview 62",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_062",
+    "name": "Overview 63",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_063",
+    "name": "Overview 64",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_064",
+    "name": "Overview 65",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_065",
+    "name": "Overview 66",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_066",
+    "name": "Overview 67",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_067",
+    "name": "Overview 68",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_068",
+    "name": "Overview 69",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_069",
+    "name": "Overview 70",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_070",
+    "name": "Overview 71",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_071",
+    "name": "Overview 72",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_072",
+    "name": "Overview 73",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_073",
+    "name": "Overview 74",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_074",
+    "name": "Overview 75",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_075",
+    "name": "Overview 76",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_076",
+    "name": "Overview 77",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_077",
+    "name": "Overview 78",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_078",
+    "name": "Overview 79",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_079",
+    "name": "Overview 80",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_080",
+    "name": "Overview 81",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_081",
+    "name": "Overview 82",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_082",
+    "name": "Overview 83",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_083",
+    "name": "Overview 84",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_084",
+    "name": "Overview 85",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_085",
+    "name": "Overview 86",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_086",
+    "name": "Overview 87",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_087",
+    "name": "Overview 88",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_088",
+    "name": "Overview 89",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_089",
+    "name": "Overview 90",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_090",
+    "name": "Overview 91",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_091",
+    "name": "Overview 92",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_092",
+    "name": "Overview 93",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_093",
+    "name": "Overview 94",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_094",
+    "name": "Overview 95",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_095",
+    "name": "Overview 96",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_096",
+    "name": "Overview 97",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_097",
+    "name": "Overview 98",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_098",
+    "name": "Overview 99",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_099",
+    "name": "Overview 100",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_100",
+    "name": "Overview 101",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_101",
+    "name": "Overview 102",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_102",
+    "name": "Overview 103",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_103",
+    "name": "Overview 104",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_104",
+    "name": "Overview 105",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_105",
+    "name": "Overview 106",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_106",
+    "name": "Overview 107",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_107",
+    "name": "Overview 108",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_108",
+    "name": "Overview 109",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_109",
+    "name": "Overview 110",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_110",
+    "name": "Overview 111",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_111",
+    "name": "Overview 112",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_112",
+    "name": "Overview 113",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_113",
+    "name": "Overview 114",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_114",
+    "name": "Overview 115",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_115",
+    "name": "Overview 116",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_116",
+    "name": "Overview 117",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_117",
+    "name": "Overview 118",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_118",
+    "name": "Overview 119",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_119",
+    "name": "Overview 120",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_120",
+    "name": "Overview 121",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_121",
+    "name": "Overview 122",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_122",
+    "name": "Overview 123",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_123",
+    "name": "Overview 124",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_124",
+    "name": "Overview 125",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_125",
+    "name": "Overview 126",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_126",
+    "name": "Overview 127",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_127",
+    "name": "Overview 128",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_128",
+    "name": "Overview 129",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_129",
+    "name": "Overview 130",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_130",
+    "name": "Overview 131",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_131",
+    "name": "Overview 132",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_132",
+    "name": "Overview 133",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_133",
+    "name": "Overview 134",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_134",
+    "name": "Overview 135",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_135",
+    "name": "Overview 136",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_136",
+    "name": "Overview 137",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_137",
+    "name": "Overview 138",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_138",
+    "name": "Overview 139",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_139",
+    "name": "Overview 140",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_140",
+    "name": "Overview 141",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_141",
+    "name": "Overview 142",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_142",
+    "name": "Overview 143",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_143",
+    "name": "Overview 144",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_144",
+    "name": "Overview 145",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_145",
+    "name": "Overview 146",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_146",
+    "name": "Overview 147",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_147",
+    "name": "Overview 148",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_148",
+    "name": "Overview 149",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_149",
+    "name": "Overview 150",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_150",
+    "name": "Overview 151",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_151",
+    "name": "Overview 152",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_152",
+    "name": "Overview 153",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_153",
+    "name": "Overview 154",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_154",
+    "name": "Overview 155",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_155",
+    "name": "Overview 156",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_156",
+    "name": "Overview 157",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_157",
+    "name": "Overview 158",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_158",
+    "name": "Overview 159",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_159",
+    "name": "Overview 160",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_160",
+    "name": "Overview 161",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_161",
+    "name": "Overview 162",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_162",
+    "name": "Overview 163",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_163",
+    "name": "Overview 164",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_164",
+    "name": "Overview 165",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_165",
+    "name": "Overview 166",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_166",
+    "name": "Overview 167",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_167",
+    "name": "Overview 168",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_168",
+    "name": "Overview 169",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_169",
+    "name": "Overview 170",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_170",
+    "name": "Overview 171",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_171",
+    "name": "Overview 172",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_172",
+    "name": "Overview 173",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_173",
+    "name": "Overview 174",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_174",
+    "name": "Overview 175",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_175",
+    "name": "Overview 176",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_176",
+    "name": "Overview 177",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_177",
+    "name": "Overview 178",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_178",
+    "name": "Overview 179",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_179",
+    "name": "Overview 180",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_180",
+    "name": "Overview 181",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_181",
+    "name": "Overview 182",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_182",
+    "name": "Overview 183",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_183",
+    "name": "Overview 184",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_184",
+    "name": "Overview 185",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_185",
+    "name": "Overview 186",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_186",
+    "name": "Overview 187",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_187",
+    "name": "Overview 188",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_188",
+    "name": "Overview 189",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_189",
+    "name": "Overview 190",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_190",
+    "name": "Overview 191",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_191",
+    "name": "Overview 192",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_192",
+    "name": "Overview 193",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_193",
+    "name": "Overview 194",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_194",
+    "name": "Overview 195",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_195",
+    "name": "Overview 196",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_196",
+    "name": "Overview 197",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_197",
+    "name": "Overview 198",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_198",
+    "name": "Overview 199",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_199",
+    "name": "Overview 200",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_200",
+    "name": "Overview 201",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_201",
+    "name": "Overview 202",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_202",
+    "name": "Overview 203",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_203",
+    "name": "Overview 204",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_204",
+    "name": "Overview 205",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_205",
+    "name": "Overview 206",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_206",
+    "name": "Overview 207",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_207",
+    "name": "Overview 208",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_208",
+    "name": "Overview 209",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_209",
+    "name": "Overview 210",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_210",
+    "name": "Overview 211",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_211",
+    "name": "Overview 212",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_212",
+    "name": "Overview 213",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_213",
+    "name": "Overview 214",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_214",
+    "name": "Overview 215",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_215",
+    "name": "Overview 216",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_216",
+    "name": "Overview 217",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_217",
+    "name": "Overview 218",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_218",
+    "name": "Overview 219",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_219",
+    "name": "Overview 220",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_220",
+    "name": "Overview 221",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_221",
+    "name": "Overview 222",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_222",
+    "name": "Overview 223",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_223",
+    "name": "Overview 224",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_224",
+    "name": "Overview 225",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_225",
+    "name": "Overview 226",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_226",
+    "name": "Overview 227",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_227",
+    "name": "Overview 228",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_228",
+    "name": "Overview 229",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_229",
+    "name": "Overview 230",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_230",
+    "name": "Overview 231",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_231",
+    "name": "Overview 232",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_232",
+    "name": "Overview 233",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_233",
+    "name": "Overview 234",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_234",
+    "name": "Overview 235",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_235",
+    "name": "Overview 236",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_236",
+    "name": "Overview 237",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_237",
+    "name": "Overview 238",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_238",
+    "name": "Overview 239",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_239",
+    "name": "Overview 240",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_240",
+    "name": "Overview 241",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_241",
+    "name": "Overview 242",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_242",
+    "name": "Overview 243",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_243",
+    "name": "Overview 244",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_244",
+    "name": "Overview 245",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_245",
+    "name": "Overview 246",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_246",
+    "name": "Overview 247",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_247",
+    "name": "Overview 248",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_248",
+    "name": "Overview 249",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_249",
+    "name": "Overview 250",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_250",
+    "name": "Overview 251",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_251",
+    "name": "Overview 252",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_252",
+    "name": "Overview 253",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_253",
+    "name": "Overview 254",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_254",
+    "name": "Overview 255",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_255",
+    "name": "Overview 256",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_256",
+    "name": "Overview 257",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_257",
+    "name": "Overview 258",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_258",
+    "name": "Overview 259",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_259",
+    "name": "Overview 260",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_260",
+    "name": "Overview 261",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_261",
+    "name": "Overview 262",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_262",
+    "name": "Overview 263",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_263",
+    "name": "Overview 264",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_264",
+    "name": "Overview 265",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_265",
+    "name": "Overview 266",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_266",
+    "name": "Overview 267",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_267",
+    "name": "Overview 268",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_268",
+    "name": "Overview 269",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_269",
+    "name": "Overview 270",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_270",
+    "name": "Overview 271",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_271",
+    "name": "Overview 272",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_272",
+    "name": "Overview 273",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_273",
+    "name": "Overview 274",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_274",
+    "name": "Overview 275",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_275",
+    "name": "Overview 276",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_276",
+    "name": "Overview 277",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_277",
+    "name": "Overview 278",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_278",
+    "name": "Overview 279",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_279",
+    "name": "Overview 280",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_280",
+    "name": "Overview 281",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_281",
+    "name": "Overview 282",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_282",
+    "name": "Overview 283",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_283",
+    "name": "Overview 284",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_284",
+    "name": "Overview 285",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_285",
+    "name": "Overview 286",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_286",
+    "name": "Overview 287",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "overview_287",
+    "name": "Overview 288",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "file_light_1",
+    "name": "File Light 1",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "file_light_2",
+    "name": "File Light 2",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "file_light_3",
+    "name": "File Light 3",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "file_light_4",
+    "name": "File Light 4",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "file_light_5",
+    "name": "File Light 5",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
+  },
+  {
+    "key": "file_light_6",
+    "name": "File Light 6",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "automatable": false
   }
 ]

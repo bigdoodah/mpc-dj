@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include <time.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <limits.h>
@@ -37,8 +38,20 @@
 #define MAX_SECONDS 45
 #define PI 3.14159265358979323846
 
+#include "overview.h"
 #define WAVE_BINS 24
 #include "five_live.h"
+typedef struct {
+    int mode, channel, bottom, top, phase, retry, learn_channel, first, last;
+    int held;
+    uint8_t down[128];
+    double release_at,setup_end;
+    /* Per-instance smoothing runs on the audio clock, never a UI timer. */
+    int tracking,previous_key;
+    double last_note,last_up;
+    unsigned total,left;
+    float from,goal;
+} Strip;
 
 /* Key 37 G2 fresh project: Bank A, Pad Perform Notes, C major, C0.
  * Akai names MIDI note 36 C1, so C0 is MIDI note 24. */
@@ -47,7 +60,7 @@ static const unsigned char kDefaultBankANotes[16]={
 };
 static const unsigned char default_b[16]={52,53,55,57,59,60,62,64,65,67,69,71,72,74,76,77};
 static const int b_pattern[16]={5,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23};
-typedef struct sample { float *data; uint32_t frames; struct sample *next; _Atomic unsigned refs; char path[VS_SOURCE_PATH_MAX]; char name[128]; float wave[WAVE_BINS]; } sample_t;
+typedef struct sample { float *data; uint32_t frames; struct sample *next; _Atomic unsigned refs; char path[VS_SOURCE_PATH_MAX]; char name[128]; float wave[WAVE_BINS],overview[OVERVIEW_COLS]; } sample_t;
 typedef struct {
     sample_t *slots[ALL_SLOTS];
     _Atomic(sample_t*) pending[ALL_SLOTS];
@@ -76,6 +89,9 @@ typedef struct {
     char sources[ALL_SLOTS][VS_SOURCE_PATH_MAX];
     int bank_number, active_bank;
     int slot, pattern, curve, hamster, motor, touch, rpm, reset, pitch_range;
+    Strip strip;
+    uint16_t strip_bindings[128]; /* active external profile, not part of the project */
+    int bend_mode,bend_delta; /* signed 14-bit wheel displacement, never latched in a save */
     int modwheel_mode; /* 0: CC1 scratch, 1: CC1 crossfader */
     unsigned char extra[4][16],stage[16],enabled[4];
     int learning,step,conflict;
@@ -182,8 +198,14 @@ static int load_wav(sample_t *s, const char *path) {
 
 /* Per-sample visual waveform, 24 signed-energy envelopes (no fake peaks).
  * Computed only by a loader worker, never by audio render(). */
-static void compute_waveform(sample_t *s) {
-    if(!s||!s->data||s->frames<4)return;
+static void browser_breathe(void){
+    const struct timespec pause={0,400000};
+    nanosleep(&pause,NULL);
+}
+static void analyze_loaded(sample_t *s,int paced) {
+    if(!s||!s->data)return;
+    overview_scan(s->data,s->frames,s->overview,paced?browser_breathe:NULL);
+    if(s->frames<4)return;
     float largest=0.f;
     for(int bin=0;bin<WAVE_BINS;bin++){
         size_t start=(size_t)s->frames*bin/WAVE_BINS;
@@ -202,6 +224,14 @@ static void compute_waveform(sample_t *s) {
     }
 }
 
+static void compute_waveform(sample_t *s){analyze_loaded(s,0);}
+
+void vs_overview_copy(const void *inst,float *out){
+    const deck_t*d=inst;
+    const sample_t*s=d->slots[d->slot];
+    if(s)memcpy(out,s->overview,sizeof(s->overview));
+    else memset(out,0,OVERVIEW_COLS*sizeof(float));
+}
 static int choose(const char *s,const char *const *arr,int n,int fallback){for(int i=0;i<n;i++)if(!strcmp(s,arr[i]))return i;return fallback;}
 /* All sample buffers are allocated and decoded off the audio thread.
  * A loaded sample is handed to render() with one atomic pointer exchange.
@@ -246,7 +276,7 @@ static int load_from_browser(void *inst,int slot,const char *path){
         if(decoded<=0||!s->data||s->frames<4){free_sample(s);return decoded<0?-1:0;}
         const char *base=strrchr(path,'/');
         snprintf(s->name,sizeof s->name,"%.127s",base?base+1:path);
-        compute_waveform(s);
+        if(slot>=0)analyze_loaded(s,1); /* transient browser audition has no displayed waveform */
     }else snprintf(s->name,sizeof s->name,"Empty");
     if(slot==-1){
         free_sample(atomic_exchange_explicit(&d->pending_audition,s,memory_order_acq_rel));
@@ -384,7 +414,8 @@ static void trigger_pattern(deck_t *d,int pattern){
  * CUE and HOT CUE do not stop/restart the virtual motor. */
 static void cue_jump(deck_t *d,int which){
     sample_t *s=d->slots[d->slot];
-    if(!s||!s->data||s->frames<4)return;
+    if(!s||!s->data)return;
+    if(s->frames<4)return;
     if(which<0||which>8)return;
     stop_custom(&d->studio);d->studio.revision++;
     d->active_cue[d->slot]=(unsigned)which;
@@ -401,7 +432,8 @@ static void cue_jump(deck_t *d,int which){
 }
 static void cue_store(deck_t *d,int which){
     sample_t *s=d->slots[d->slot];
-    if(!s||!s->data||s->frames<4)return;
+    if(!s||!s->data)return;
+    if(s->frames<4)return;
     d->cue_points[d->slot][which]=d->head;
     d->cue_valid[d->slot]|=1u<<which;
     d->active_cue[d->slot]=(unsigned)which;
@@ -537,6 +569,7 @@ int vs_takes_valid(const void*data,size_t n){
     }
     return at==n;
 }
+#include "strip.h"
 void vs_auto_state(const void*inst,VSScratchState*out){
     const deck_t*d=inst;
     *out=(VSScratchState){
@@ -575,9 +608,12 @@ void vs_auto_apply(void*inst,const float in[VS_AUTO_COUNT],unsigned mask){
             d->quantum=0;
         }
     }
+    /* A platter grab may carry a copy of the current fader. It must not
+       interrupt an in-flight slide or swallow its imminent Snap Open. */
     if((mask&VS_AUTO_BIT(VS_AUTO_FADER))||
-       (d->replay_grab&&(mask&VS_AUTO_BIT(VS_AUTO_GRAB))))
-        d->crossfade=in[VS_AUTO_FADER];
+       (d->replay_grab && (mask&VS_AUTO_BIT(VS_AUTO_GRAB)) &&
+        in[VS_AUTO_FADER]!=d->crossfade))
+        strip_external(d,in[VS_AUTO_FADER]);
 }
 static void platter_move(deck_t *d,float angle);
 /* MIDI performance mapping. CCs represent continuous gestures, not just
@@ -589,25 +625,48 @@ int vs_cut_release(void*inst,const unsigned char*m){
     int kind=m[0]&0xf0;
     if(kind==0xb0)return (m[1]==22&&m[2]<64)||
         (m[0]==0xbf&&m[1]==119&&m[2]<64)||
-        m[1]==120||m[1]==123;
+        m[1]==120||m[1]==121||m[1]==123;
     if(kind!=0x80&&(kind!=0x90||m[2]!=0))return 0;
-    return m[1]==d->bank_a_note[12]||(d->cut_note_custom&&m[1]==d->cut_note);
+    return d->strip.phase||strip_range(&d->strip,(m[0]&15)+1,m[1])||m[1]==d->bank_a_note[12]||(d->cut_note_custom&&m[1]==d->cut_note);
 }
 static void clear_cuts(deck_t*d){
     d->a13_down=d->cut_pad=0;
     d->midi_cut_revision++;
 }
-static void midi(void *inst,const uint8_t *m,int len){
+enum { BEND_OFF, BEND_FADER, BEND_NUDGE };
+static const char *const bend_names[]={"Off","Pitch Fader","Pitch Nudge"};
+static inline float deck_pitch_target(const deck_t *d){
+    /* A nudge is relative to the current deck/automation position.
+       Retain the unclipped base even if a nudge hits a speed limit. */
+    if(!d->bend_delta||d->bend_mode==BEND_OFF)return d->pitch;
+    const float range=d->pitch_range?16.f:8.f;
+    const float x=d->bend_delta/(d->bend_delta<0?8192.f:8191.f);
+    if(d->bend_mode==BEND_FADER)return x*range;
+    return clampf(clampf(d->pitch,-range,range)+x*2.f,-range,range);
+}
+void vs_release_controllers(void *inst){ ((deck_t*)inst)->bend_delta=0;strip_abort(inst); }
+void vs_deck_set_pitch(void *inst,float percent);
+static void deck_midi(void *inst,const uint8_t *m,int len){
     deck_t*d=(deck_t*)inst;if(!d||len<3)return;
     const unsigned kind=m[0]&0xf0;
+    /* The MPC records the original pitch bend on the keyboard input.
+       Learned controller bindings were already handled by the bridge.
+       Never mirror playback or the moving thumb to Scratch Capture. */
+    if(kind==0xe0){
+        if(d->bend_mode!=BEND_OFF){
+            d->bend_delta=((int)(m[2]&127u)<<7)+(int)(m[1]&127u)-8192;
+            if(d->bend_mode==BEND_FADER)d->pitch=0.f;
+        }
+        return;
+    }
     if(kind==0xb0){
         const float t=(float)m[2]/127.f;
         switch(m[1]){
             case 1: /* mod wheel is assignable; CC2 always stays a crossfader. */
-                if(d->modwheel_mode)d->crossfade=t;
+                if(d->modwheel_mode)strip_external(d,t);
                 else {d->scratch=t*8.f-4.f;d->scratch_control=1;d->last_scratch_frame=d->audio_clock;}
                 break;
-            case 2: d->crossfade=t;break;                /* cut/mix */
+            case 2: strip_external(d,t);break;                /* cut/mix */
             case 3: d->touch=m[2]>=64;                   /* vinyl grab/release */
                     if(!d->touch){if(d->raw_held)clear_grip(d);else vs_platter_end(&d->platter);d->scratch_control=0;}
                     break;
@@ -623,13 +682,14 @@ static void midi(void *inst,const uint8_t *m,int len){
                 break;
             }
             case 21: d->midi_pattern_selected=1+(m[2]*13)/128;break; /* 1..13 */
-            case 120: case 123: clear_cuts(d);break;
+            case 120: case 123: clear_cuts(d);d->bend_delta=0;strip_abort(d);break;
+            case 121: d->bend_delta=0;strip_abort(d);break;
             case 22: d->cut_pad=m[2]>=64;break; /* optional MIDI CC cut gate */
             case 23: platter_move(d,(float)m[2]/128.f);break; /* full circle, wraps back to 0 */
             case 24: seek_sample(d,t);break; /* absolute sample head, not velocity */
             case 5: d->rpm=(m[2]*3)/128;break;           /* 33/45/78 */
             case 6: d->motor=m[2]>=64;
-                    if(!d->motor)trigger_pattern(d,0);
+                    if(!d->motor){strip_abort(d);trigger_pattern(d,0);d->bend_delta=0;}
                     break; /* motor */
             case 7: if(m[2]>=64)cue_jump(d,0);break; /* main cue */
             case 12: cue_hold(d,m[2]>=64);break;           /* HOLD CUE (on/off gate) */
@@ -639,7 +699,7 @@ static void midi(void *inst,const uint8_t *m,int len){
             case 16: if(m[2]>=64)hot_trigger(d,2);break;
             case 17: if(m[2]>=64)hot_trigger(d,3);break;
             case 18: if(m[2]>=64)hot_trigger(d,4);break;
-            case 8: d->pitch=t*32.f-16.f;break;          /* pitch -16..+16% */
+            case 8: vs_deck_set_pitch(d,t*32.f-16.f);break;          /* pitch -16..+16% */
             case 9: d->hamster=m[2]>=64;break;
             case 10:d->curve=m[2]>=64?1:0;break;
             case 11:d->pitch_range=m[2]>=64;break;
@@ -773,6 +833,12 @@ static void midi(void *inst,const uint8_t *m,int len){
         }
     }
 }
+static void midi(void *inst,const uint8_t *m,int len){
+    deck_t*d=inst;
+    int mapping=d && strip_mapping(d);
+    deck_midi(inst,m,len);
+    if(mapping && !strip_mapping(d))strip_recheck(d);
+}
 static const char *const patterns[]={"Manual","Baby","Forward","Chirp","Transform","Flare","Crab","Tear"};
 static const char *const extended_patterns[]={"Manual","Baby","Forward","Chirp","Transform","Flare","Crab","Tear",
   "Stab","Reverse Stab","2Click Flare","Orbit","Boomerang","Scribble","3Click Flare","Double Chirp","Chirp Flare","Delayed Flare",
@@ -878,8 +944,16 @@ void vs_raw_platter(void *inst,int event,double x,double y,double t){
         d->quantum=0;
     }
 }
+float vs_deck_pitch(const void *inst){
+    return ((const deck_t*)inst)->pitch;
+}
+void vs_deck_set_pitch(void *inst,float percent){
+    deck_t*d=inst;
+    d->pitch=clampf(percent,-16.f,16.f);
+    if(d->bend_mode==BEND_FADER)d->bend_delta=0;
+}
 void vs_dj_fader(void*inst,double position){
-    deck_t*d=inst;d->crossfade=clampf((float)position,0,1);
+    strip_external(inst,clampf((float)position,0,1));
 }
 /* External MIDI uses the same signed velocity and release evidence as raw touch. */
 int vs_dj_grab(void *inst){
@@ -912,6 +986,34 @@ void vs_dj_release(void*inst,int coast){
 #include "five_files.h"
 static void set_param(void*inst,const char*k,const char*v){
     deck_t*d=(deck_t*)inst;if(!d||!k||!v)return;
+    if(!strcmp(k,"dj5_strip_mode")){
+        Strip *s=&d->strip;int next=choose(v,strip_names,3,s->mode);
+        if(next && (!s->channel || strip_conflict(d)))next=STRIP_OFF;
+        if(!next)strip_abort(d);
+        else if(next==STRIP_HOLD)s->release_at=0.;
+        s->mode=next;d->studio.revision++;
+        return;
+    }
+    if(!strcmp(k,"dj5_strip_learn")||!strcmp(k,"dj5_strip_cancel")){
+        if(atof(v)>.5){
+            strip_abort(d);
+            if(!strcmp(k,"dj5_strip_learn")){
+                if(strip_mapping(d))map_cancel(d);
+                d->strip.phase=STRIP_FIRST;d->strip.retry=0;
+                d->strip.setup_end=d->audio_clock+30.*d->host_rate;
+            }
+            d->studio.revision++;
+        }
+        return;
+    }
+    if(!strcmp(k,"dj5_reset") && atof(v)>.5){
+        strip_abort(d);d->strip.mode=STRIP_OFF;
+    }
+    if(!strcmp(k,"dj5_bend_mode")){
+        int next=choose(v,bend_names,3,d->bend_mode);
+        if(next!=d->bend_mode){d->bend_mode=next;d->bend_delta=0;d->studio.revision++;}
+        return;
+    }
     if(!strncmp(k,"dj5_",4)){five_set(d,k+4,strtof(v,NULL));return;}
     if(!strcmp(k,"link_toggle")){
         if(!strcmp(v,"On")||!strcmp(v,"1")){
@@ -925,6 +1027,10 @@ static void set_param(void*inst,const char*k,const char*v){
             vs_browser_set(d->browser,k[5]=='s'?"assign_audio":"unlink_audio","On",8+k[8]-'1');
         return;
     }
+    if((!strcmp(v,"On")||!strcmp(v,"1")) &&
+       (!strncmp(k,"map_",4) || !strncmp(k,"bank_",5) || !strncmp(k,"cut_learn_",10)) &&
+       (strstr(k,"_start") || !strncmp(k,"map_",4)))
+        strip_abort(d);
     if(!strncmp(k,"map_",4)){
         if(!strcmp(v,"On")||!strcmp(v,"1"))map_command(d,k);
         return;
@@ -950,7 +1056,7 @@ static void set_param(void*inst,const char*k,const char*v){
                 for(int i=0;i<16;i++)if(occupied(d,b,maps[b][i]))d->conflict=b+1;
                 if(!d->conflict){memcpy(d->extra[b],maps[b],16);d->enabled[b]=1;}
             }
-            d->bank_a_revision++;
+            d->bank_a_revision++;strip_recheck(d);
         }
         return;
     }
@@ -958,7 +1064,7 @@ static void set_param(void*inst,const char*k,const char*v){
         if(!strcmp(v,"On")||!strcmp(v,"1")){
             d->learning=0;d->b_learning=!strcmp(k,"bank_b_start");d->b_next=d->b_conflict=0;
             if(d->b_learning){d->bank_a_learn_active=d->cut_learn_active=0;}
-            if(!strcmp(k,"bank_b_reset")){memcpy(d->b_note,default_b,16);d->b_custom=0;}
+            if(!strcmp(k,"bank_b_reset")){memcpy(d->b_note,default_b,16);d->b_custom=0;strip_recheck(d);}
             d->bank_a_revision++;
         }
         return;
@@ -984,7 +1090,7 @@ static void set_param(void*inst,const char*k,const char*v){
     if(!strcmp(k,"cut_learn_reset")){
         if(!strcmp(v,"On")||!strcmp(v,"1")){
             d->cut_learn_active=0;
-            d->cut_note_custom=0;
+            d->cut_note_custom=0;strip_recheck(d);
             d->cut_pad=0;
             d->cut_learn_conflict=0;
             d->midi_cut_revision++;
@@ -1013,7 +1119,7 @@ static void set_param(void*inst,const char*k,const char*v){
             d->a13_down=0;d->bank_a_learn_active=0;d->bank_a_custom=0;
             d->bank_a_learn_next=0;d->bank_a_duplicate=0;
             memcpy(d->bank_a_note,kDefaultBankANotes,sizeof d->bank_a_note);
-            d->bank_a_revision++;
+            d->bank_a_revision++;strip_recheck(d);
         }
         return;
     }
@@ -1067,7 +1173,7 @@ static void set_param(void*inst,const char*k,const char*v){
         return;
     }
     if(!strcmp(k,"deck_stop")) {if(!strcmp(v,"On")||!strcmp(v,"1")){
-        clear_cuts(d);
+        clear_cuts(d);d->bend_delta=0;strip_abort(d);
         stop_custom(&d->studio);d->studio.fx=0;d->studio.revision++;
         d->motor=0;trigger_pattern(d,0);
         clear_grip(d);d->touch=0;}return;}
@@ -1101,7 +1207,7 @@ static void set_param(void*inst,const char*k,const char*v){
     else if(!strcmp(k,"cut_in"))d->cut_in=clampf(strtof(v,NULL)/100.f,.005f,.20f);
     else if(!strcmp(k,"hamster"))d->hamster=choose(v,onoff,2,d->hamster);
     else if(!strcmp(k,"motor")){d->motor=choose(v,onoff,2,d->motor);
-        if(!d->motor)trigger_pattern(d,0);}
+        if(!d->motor){strip_abort(d);d->bend_delta=0;trigger_pattern(d,0);}}
     else if(!strcmp(k,"touch")) {
         d->touch=choose(v,onoff,2,d->touch);
         /* Explicit GRAB holds manual velocity. Releasing restores the motor. */
@@ -1109,8 +1215,8 @@ static void set_param(void*inst,const char*k,const char*v){
     }
     else if(!strcmp(k,"rpm"))d->rpm=choose(v,rpms,3,d->rpm);
     else if(!strcmp(k,"pitch_range"))d->pitch_range=(!strcmp(v,"16"));
-    else if(!strcmp(k,"pitch_reset")&&(!strcmp(v,"On")||!strcmp(v,"1")))d->pitch=0;
-    else if(!strcmp(k,"pitch"))d->pitch=clampf(strtof(v,NULL),-16,16);
+    else if(!strcmp(k,"pitch_reset")&&(!strcmp(v,"On")||!strcmp(v,"1"))){d->pitch=0;d->bend_delta=0;}
+    else if(!strcmp(k,"pitch"))vs_deck_set_pitch(d,strtof(v,NULL));
     else if(!strcmp(k,"scratch")){
         float before=d->scratch;
         d->scratch=clampf(strtof(v,NULL),-4,4);
@@ -1120,7 +1226,7 @@ static void set_param(void*inst,const char*k,const char*v){
             d->scratch_control=1;d->last_scratch_frame=d->audio_clock;
         }
     }
-    else if(!strcmp(k,"fader"))d->crossfade=clampf(strtof(v,NULL)/100.f,0,1);
+    else if(!strcmp(k,"fader"))vs_dj_fader(d,strtof(v,NULL)/100.f);
     else if(!strcmp(k,"tempo")){d->studio.manual=clampf(strtof(v,NULL),40,240);if(!d->studio.synced)d->bpm=d->studio.manual;d->studio.revision++;}
     else if(!strcmp(k,"lfo_bpm")) {float b=strtof(v,NULL);if(b>=30&&b<=300)d->bpm=b;}
     else if(!strcmp(k,"platter"))platter_move(d,strtof(v,NULL));
@@ -1160,6 +1266,9 @@ static void set_param(void*inst,const char*k,const char*v){
 }
 static int get_param(void*inst,const char*k,char*b,int n){
     deck_t*d=(deck_t*)inst;if(!d||!k||!b||n<2)return 0;
+    if(!strcmp(k,"dj5_strip_mode"))return snprintf(b,n,"%s",strip_names[d->strip.mode]);
+    if(!strcmp(k,"dj5_strip_status"))return strip_status(d,b,n);
+    if(!strcmp(k,"dj5_bend_mode"))return snprintf(b,n,"%s",bend_names[d->bend_mode]);
     if(!strncmp(k,"dj5_",4))return five_get(d,k+4,b,n);
     if(!strcmp(k,"map_status")){
         if(d->map_msg[0])return snprintf(b,n,"%s",d->map_msg);
@@ -1265,7 +1374,7 @@ static int get_param(void*inst,const char*k,char*b,int n){
     if(!strcmp(k,"rpm"))return snprintf(b,n,"%s",rpms[d->rpm]);
     if(!strcmp(k,"pitch_range"))return snprintf(b,n,"%d",d->pitch_range?16:8);
     if(!strcmp(k,"pitch_reset"))return snprintf(b,n,"0");
-    if(!strcmp(k,"pitch"))return snprintf(b,n,"%.2f",d->pitch);
+    if(!strcmp(k,"pitch"))return snprintf(b,n,"%.2f",deck_pitch_target(d));
     if(!strcmp(k,"scratch"))return snprintf(b,n,"%.2f",d->scratch);
     if(!strcmp(k,"fader"))return snprintf(b,n,"%.1f",d->crossfade*100);
     if(!strcmp(k,"tempo"))return snprintf(b,n,"%.1f",d->bpm);
@@ -1352,11 +1461,12 @@ static void render_chunk(deck_t*d,float*out,int frames){
     double pitch=e.st?exp2(e.st/12.):1;
     double level_db=e.db?pow(10,e.db/20.):1;
     double direction=e.back?-1:1;
-    const double motor=turns/BASE_RPS*(1.+clampf(d->pitch,-(d->pitch_range?16.f:8.f),d->pitch_range?16.f:8.f)/100.);
+    const double motor=turns/BASE_RPS*(1.+clampf(deck_pitch_target(d),-(d->pitch_range?16.f:8.f),d->pitch_range?16.f:8.f)/100.);
     const double a_gain=1.-exp(-1./(.00035*d->host_rate));
     /* The extra coefficient is only evaluated for a released flick.
      * Both audio and display still follow the same signed PCM position. */
     double carry_mix=0.;
+    strip_tick(d);
     const float cut=fader_gain(d),mute_step=(float)(1./(.0015*d->host_rate));
     /* A short independent de-click ramp keeps the crossfader responsive
      * even in the middle of a 256-frame free-running motor quantum. */
@@ -1642,6 +1752,14 @@ static void render_chunk(deck_t*d,float*out,int frames){
         /* Bank A CUT is a finite, 1.5ms ramp, independent of the SC
          * transport and of the physical fader position. MIDI stays sample-timed. */
         d->mute_gain=(d->cut_pad||d->a13_down)?fmaxf(0.f,d->mute_gain-mute_step):fminf(1.f,d->mute_gain+mute_step);
+        if(d->strip.left){
+            /* The reported fader and the input to the original curve share
+               the same position. Keep any pre-existing de-click in flight. */
+            strip_advance(d);
+            d->gain_target=fader_gain(d);
+            if(d->gain_left)d->gain_delta=(d->gain_target-d->live_gain)/d->gain_left;
+            else d->live_gain=d->gain_target;
+        }
         if(d->gain_left){
             d->live_gain+=d->gain_delta;
             if(!--d->gain_left)d->live_gain=d->gain_target;
@@ -1685,7 +1803,7 @@ static void render_chunk(deck_t*d,float*out,int frames){
 void vs_set_output_rate(void *inst,double rate){
     deck_t*d=(deck_t*)inst;
     if(d && rate>=8000. && rate<=192000. && d->host_rate!=rate){
-        d->host_rate=rate;d->audio_clock=0.;
+        strip_abort(d);d->host_rate=rate;d->audio_clock=0.;
         reset_voice(d);clear_grip(d);
     }
 }
@@ -1726,6 +1844,7 @@ void vs_snapshot_sources(void *inst, vs_project_snapshot *snap){
     }
     memcpy(snap->bank_a_note,d->bank_a_note,sizeof d->bank_a_note);
     snap->bank_a_custom=d->bank_a_custom?1u:0u;
+    strip_store(d,snap);
     snap->reserved_midi[0]=(uint8_t)(d->cut_note_custom?1:0);
     snap->reserved_midi[1]=(uint8_t)(d->cut_note_custom?d->cut_note:0);
     for(int slot=0;slot<MAX_SLOTS;slot++){
@@ -1784,6 +1903,8 @@ void vs_restore_sources(void *inst, const vs_project_snapshot *snap){
     d->bank_a_learn_active=0;
     d->bank_a_learn_next=0;
     d->cut_pad=0; /* never restore a held CUT from a saved project */
+    /* Revalidate only after all user maps and their aliases are restored. */
+    strip_load(d,snap);strip_recheck(d);
     d->bank_a_revision++;
     for(int slot=0;slot<MAX_SLOTS;slot++){
         d->cue_valid[slot]=snap->cue_bits[slot]&(snap->version>=6u?511u:31u);
@@ -1809,6 +1930,7 @@ int five_transport(void*p,int known,int running,double tempo,int musical,double 
     if(!known)return -1;
     if(musical&&running&&isfinite(ppq)&&fabs(ppq)<1e10)v->ppq=ppq;
     int changed=v->seen&&(v->transport!=running);
+    if(changed&&!running){d->bend_delta=0;strip_abort(d);}
     if(changed||!v->seen)v->revision++;
     v->seen=1;v->transport=running;
     if(!v->m.follow){v->followed=0;return -1;}

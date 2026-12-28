@@ -9,6 +9,9 @@ catalog=$(realpath "$1")
 decoder=$(realpath "$2")
 python3 native/five_params.py
 node skin.cjs
+node native/overview.cjs
+node native/base_selection.cjs
+node native/selection.cjs
 bash build_sc1000.sh
 bash build32.sh
 node verify-ui.cjs

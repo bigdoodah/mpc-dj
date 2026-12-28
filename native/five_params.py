@@ -29,6 +29,10 @@ for j in range(8):put('paint'+str(j),0,7)
 for j in range(1,9):put('punch'+str(j))
 for j in range(16):label('favorite'+str(j))
 put("follow",d=1);label("transport")
+# Keep every existing index. The choice travels with the instance.
+a.append(dict(key="dj5_bend_mode",name="Pitch wheel",options=["Off","Pitch Fader","Pitch Nudge"],default="Off",automatable=False))
+a.append(dict(key="dj5_strip_mode",name="Strip release",options=["Off","Hold","Snap Open"],default="Off",automatable=False))
+tap("strip_learn");tap("strip_cancel");label("strip_status")
 for i in a:
  if i['key']=='dj5_fx':i['max']=8
  if i['key'].startswith('dj5_step'):i['max']=93
@@ -40,3 +44,11 @@ for i in a:
 (p/'five_index.h').write_text('#pragma once\n'+''.join(f'#define DJ_{r["key"][4:].upper() if i!=379 else "PLAY_CUSTOM"} {i}\n' for i,r in enumerate(a) if i>=357))
 print(len(a))
 
+assert len(a)==573
+for i in range(288):
+ a.append(dict(key=f'overview_{i:03d}',name=f'Overview {i+1}',min=0,max=1,default=0,automatable=False))
+assert len(a)==861
+for i in range(1,7):
+ a.append(dict(key=f'file_light_{i}',name=f'File Light {i}',min=0,max=1,default=0,automatable=False))
+(p/'params.json').write_text(json.dumps(a,indent=2)+'\n')
+(p/'params.lock').write_text(''.join(r['key']+'\n' for r in a))

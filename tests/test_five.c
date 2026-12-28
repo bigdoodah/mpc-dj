@@ -30,7 +30,7 @@ static void wait_write(Effect*e,const char*expected){
 int main(int argc,char**argv){
  T(argc==2);void*lib=dlopen(argv[1],RTLD_NOW);if(!lib)fprintf(stderr,"%s\n",dlerror());T(lib);
  Effect*(*make)(Master)=dlsym(lib,"VSTPluginMain");T(make);
- Effect*e=make(transport);T(e&&e->parameters==568&&e->version==2003&&e->id==0x566e5254);
+ Effect*e=make(transport);T(e&&e->parameters==867&&e->version==2034&&e->id==0x566e5254);
  printf("Loaded %s / %d parameters\n",display(e,31),e->parameters);
  T(e->get(e,DJ_FOLLOW)==1.f);clockdata.rate=48000;clockdata.tempo=85;clockdata.flags=1536;
  e->dispatch(e,10,0,0,NULL,48000);e->dispatch(e,0,0,0,NULL,0);

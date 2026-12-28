@@ -1,7 +1,9 @@
 const fs=require('fs'),sharp=require('sharp');
 const root='art/', data=JSON.parse(fs.readFileSync(root+'TUI.json')).pageData, params=JSON.parse(fs.readFileSync('native/params.json'));
-let fmt={31:'Fresh.wav',39:'RAW READY',383:'A01',384:'00:00.284',385:'Ready',386:'4 bars   11.29 s',387:'OPEN',388:'SYNC',389:'2.500 s',390:'Fresh.wav',391:'0.284 s',392:'2.025 s',393:'−2.0 dB',394:'0 st',395:'Empty slot',396:'85.0 BPM',566:'1',567:'MPC playing',118:'3.50',360:'65%',361:'80%',10:'85.0',513:'0%',369:'Kit 01',533:'File name',529:'A'};
-let values={2:1,7:.75,247:.75,357:1,362:.11,363:.81,366:2/3,485:1,493:.11,511:.5,566:1};
+let fmt={572:'24-39 busy > 0-15',31:'Fresh.wav',39:'RAW READY',383:'A01',384:'00:00.284',385:'Ready',386:'4 bars   11.29 s',387:'OPEN',388:'SYNC',389:'2.500 s',390:'Fresh.wav',391:'0.284 s',392:'2.025 s',393:'−2.0 dB',394:'0 st',395:'Empty slot',396:'85.0 BPM',566:'1',567:'MPC playing',118:'3.50',360:'65%',361:'80%',10:'85.0',513:'0%',369:'Kit 01',533:'File name',529:'A'};
+Object.assign(fmt,{18:"Intro.wav",19:"Drum Break.wav",20:"Vocal Take 03.mp3",21:"Bass Loop.wav",22:"Piano.mp3",23:"Snare.wav",150:"Samples",16:"Select Audition or Load",15:"1/1"});
+let values={863:1,13:0,569:0,2:1,7:.75,247:.75,357:1,362:.11,363:.81,366:2/3,485:1,493:.11,511:.5,566:1};
+for(let x=0;x<288;x++){let a=Math.exp(-(x%24)*.18),b=Math.exp(-(x%12)*.38);values[573+x]=(8*Math.round(25*a+5*b)+3)/255}
 for(let i=0;i<8;i++){fmt[i+397]=['Fresh','Ahhh','Hit It','Snare','Missy','Horn','Break','Yeah'][i];values[534+i]=i/7}
 for(let i=0;i<24;i++)values[50+i]=values[453+i]=.13+.6*Math.abs(Math.sin(i+i*.454));
 for(let i=0;i<16;i++){fmt[550+i]=fmt[421+i]=['Baby','Chirp','Flare','Crab','Orbit','Boomerang','Double Tear','Stab','Swing Chirps','Chirp Flare','Stutter Flare','Scratch Drummer','Crab Swing','Two Click Bounce','Triplet Spiral','Orbit Finale'][i];fmt[495+i]='01  /  1 beat';fmt[437+i]='Rest'}

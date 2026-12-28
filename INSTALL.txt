@@ -1,56 +1,237 @@
-MPC DJ 2.0.0
-MPC Key 37 G2 and MPC Live III
+MPC DJ 2.0.1  |  Build 2034
+MPC Live III and MPC Key 37 G2
 
-This build uses the regular MPC DJ name, folder and instrument ID. It replaces
-MPC DJ 1.5.0 or an earlier regular 2.0 preview. Install only one regular copy
-across connected drives. The five tabs are Deck, Scratch, Samples, Studio and
-Settings. Follow MPC Play starts enabled for new instances.
+This update keeps the regular plug-in ID, existing controls and
+strip smoothing. Cue pads take priority. The plug-in blocks a strip range
+if any note inside it overlaps an assigned pad, cue, cut, sample shortcut
+or active controller note on the same channel. It checks again after
+project recall or mapping changes. A blocked range stays OFF even if you
+tap HOLD or SNAP OPEN. The strip setup suggests available notes.
 
-INSTALL
+INSTALL ON EACH MPC
 
-1. Close the project. Back up the project, its matching _[ProjectData] folder,
-   source audio and the entire older plug-in folder. Include hidden files.
-   Keep the backup outside VST2 Plugins.
+1. Close the project and back up your current plug-in folder, including
+   hidden files. Back up your project, its matching _[ProjectData] folder and
+   linked audio. Keep the backup outside VST2 Plugins.
+2. Move the old VinylG2 - VST - MPC DJ folder out of VST2 Plugins. Copy the
+   folder with that exact name from portable into VST2 Plugins on the same
+   drive. Keep just one regular copy across all mounted drives.
+3. Copy your old VST/samples contents into the new VST/samples, including
+   hidden settings, kits and exports. Keep any custom raw-touch.conf and
+   controller settings. Leave linked samples at their original paths.
+   Keep the new binaries and skin together. Preserve execute permissions.
+4. With External Plugin Support enabled, restart the MPC. Load MPC DJ on
+   an instrument track. Test with a new sequence or a copy of your beat.
+   The scripts and Corresponding-Source.zip can stay on your computer.
 
-2. On the same drive as your regular MPC DJ installation, move the older
-   VinylG2 - VST - MPC DJ folder out of VST2 Plugins. Unzip this package.
-   Copy the entire VinylG2 - VST - MPC DJ folder from portable into VST2 Plugins.
-   Keep that folder name and the files inside it intact.
+RESTORE THE CUE PADS AND TEST THE STRIP
 
-3. Restore your old VST/samples contents to the new VST/samples folder,
-   including hidden files, kits, mappings and exports. Keep all other audio
-   files at their saved locations. If you customized raw-touch.conf or your
-   controller profile, preserve your settings. Keep the new VST binaries and
-   Plugin Skins together. Keep execute permissions on the plug-in and FFmpeg.
+1. In Settings > Touch strip, tap CANCEL and OFF. Open the crossfader,
+   release any cut pad and check A01 through A08 with a sample playing.
+   Keep your existing pad assignments and cue markers.
+2. If you see 24-39 busy > 0-15, for example, the strip overlaps assigned
+   notes. The second range is a suggestion for the physical strip. Your
+   numbers may differ. Set the strip itself to an unused range in Notes
+   mode using Shift + Touch Strip, as described below. Leave the pads'
+   octave and Pad Perform settings alone. The plug-in cannot change the
+   hardware's transmitted notes.
+3. With playback and recording stopped, tap LEARN ENDS. Tap the strip at
+   each end separately. A channel and range without 'busy' means you can
+   select HOLD or SNAP OPEN. If needed, reduce Number of Notes or try
+   another octave. Any contiguous free range of two or more notes works.
+   If none is available, use Mod Wheel for CC1 and select Mod wheel >
+   FADER in Preferences. CC1 has no dedicated release for Snap Open.
+4. Hold the strip at the open end. Play all eight cue pads. Each should
+   select its cue while the crossfader stays open. Now slide the strip.
+   Only the fader should move. Try both release modes. Save as a new
+   project, reopen it and repeat the check.
 
-4. Restart with External Plugin Support enabled. In a blank project, load
-   MPC DJ and check Settings. Restore Defaults sits under Follow MPC Play.
-   If another copy of MPC DJ appears, check other mounted drives.
+IMPORTANT FOR EXISTING SEQUENCES
 
-OPEN SAVED WORK
+The MPC sends ordinary notes to the track. A pad and a strip that send
+the same note on the same channel can be indistinguishable. Until you
+move the hardware strip to a free range, touching it can trigger cues.
+OFF disables strip handling inside MPC DJ. It cannot mute the physical
+strip's own Notes output. Keep your previous build and project backup.
+This update does not rewrite recorded MIDI. Older strip notes in a busy
+range will now behave like pad notes. On a copy, move only identifiable
+strip events to the new range or re-record that part. Check for other
+music in the proposed range before using it.
 
-Open an existing regular 1.5.0 project or a project already saved with the
-regular MPC DJ 2.0 ID. No additional conversion or resave is needed. If you
-already have an updated XPJ, use that copy with the original filename next
-to its matching _[ProjectData] folder. Keep the original backup separate.
+TRY THE FADES
 
-An untouched project saved with the separate Beta instrument still calls for
-that instrument. Keep the old plug-in and any audio it contains backed up until
-you have played through the updated copy. If audio is missing, close without
-saving and check drive and sample locations. If you move to another MPC, also
-bring the project's audio and linked source files.
+In Settings > Platter & fader, choose SHARP for scratching or SMOOTH
+for gradual fades. Interpolation works with either curve.
 
-CHECK ON BOTH UNITS
+1. HOLD. Slide slowly through the middle. Reverse direction before
+   reaching the top. Lift halfway. The fader should finish the short
+   glide to the last note and stay there.
+2. SNAP OPEN. Sweep slowly, hold the closed end still for a few beats,
+   then lift. Expect the sample to come back at full level. Try tapping
+   the closed end quickly while scratching. Try Reverse fader as well.
+3. RECORD. Overdub the strip on a platter performance, play back hands
+   off and save a project copy. Reopen it with the same strip mode.
+4. KEY 37 G2. Check that CC1 cuts, pitch bend and the platter still play
+   independently. To test the new strip logic from the keyboard, choose
+   unused keys on the track, learn two endpoints and play the notes
+   between them. Use connected notes for slides. Disable the strip or
+   use a new test project before using those keys as normal again.
 
-Play the whole sequence, including cue changes and recorded deck Play/Stop
-events. Check the samples, cue points, MIDI mappings and the Follow MPC Play
-setting on each track. New projects default to following the MPC transport.
-Save under a new name for a reload test. Keep a 1.5.0 backup for rollback.
-Projects saved with the newer state format may require 2.0 to reopen.
+The engine follows the timing between nearby notes. Fades take 6 to 40 ms
+for neighboring notes. An isolated touch in the middle takes 8 ms.
+Direct taps on the ends, sharp cuts and the automatic return bypass the
+longer glide. The natural note positions still determine where HOLD rests.
+A slow slide may still have pauses between widely spaced notes. Use more
+notes within an unused range to reduce those gaps. The original CC1 wheel,
+touchscreen and independent MIDI fader paths keep their response.
 
-To roll back, close the project, back up any new user content, move the 2.0
-folder outside VST2 Plugins and restore the previous complete folder. Restart
-the device and open the matching older project backup.
+LIVE III  |  SET UP THE TOUCH STRIP
 
-Manual upgrade and project playback were tested on MPC Key 37 G2 and MPC Live III.
-Use your own audio. The source archive is a separate download on the release page.
+1. Select the MPC DJ instrument track, load a long sample and leave the
+   sequencer stopped. Keep Record off while learning. Select an input that
+   lets the track receive the Live III's internal notes. Avoid a filter
+   limited to the SC1000 Touch MIDI port. Turn Note Repeat and sustain off.
+2. Hold the hardware Touch Strip button and select NOTES. Hold Shift and
+   press Touch Strip for its settings. Choose Chromatic, a root and
+   octave that give you unused notes. Try 16 notes if available. The
+   default Pad A mapping starts at MIDI 24. If possible, keep the entire
+   strip under 24. More notes give smaller steps. Leave velocity above 0.
+3. Open Settings > Touch strip. Tap LEARN ENDS. Touch the very bottom of
+   the strip and lift. Tap the very top and lift again. Do two separate
+   taps. Look for the channel and endpoints, such as Ch1 0-15. If you see
+   Retry top, tap the other end on the same channel. CANCEL keeps the
+   previous range. Learning exits after 30 seconds of inactivity while
+   the audio engine runs.
+4. If 'busy' appears, change the physical strip range and repeat the
+   learning step. The plug-in suggests a free range after the arrow.
+   Avoid selecting a range that contains other recorded notes on the
+   strip's channel. The suggestion considers plug-in controls only.
+5. Select HOLD to keep the last position, or SNAP OPEN for cuts. An unused
+   range defaults to HOLD after learning if the strip was OFF. The buttons
+   work without a change of hardware mode. Save a project copy to keep
+   the mapping and selection. Keep the same Notes configuration on the
+   hardware. Relearn if you change the endpoints or the input channel.
+
+LIVE III  |  PLAY AND RECORD
+
+Start the sample. In normal direction, touch the bottom. With HOLD the
+sample stays cut after you lift. Tap the top to bring it back. With SNAP
+OPEN hold the bottom still for a few beats. It should stay silent until
+you lift, then open fully. Reverse fader swaps the ends, so hold the top
+instead. A separate held CUT pad still mutes the output until released.
+Watch the onscreen fader on Deck. SHARP works well for quick cuts.
+SMOOTH spreads the change in level across the whole interpolated sweep.
+
+Arm the instrument track and try REC or OVERDUB on a fresh sequence with
+Timing Correct off. Release before the loop ends. Look for ordinary MIDI
+notes in List Edit. Replay hands-free with the same mode, note range and
+channel. The original note lengths drive the releases. The strip adds no
+duplicate CC110 events. Changing the mode will reinterpret that instance's
+recorded strip notes. Platter, wheel and screen recording stay independent.
+
+This setup needs the Live III to send a note while touched and release it
+on lift. A short 3 ms window after the last note ends prevents a jump open
+between adjacent notes. No motion timeout runs on a held note. If the
+fader stays closed, check for a sustained note and press Stop. To disable
+the mapping, select OFF. The Mod Wheel setting still provides continuous
+CC1 control but has no dedicated lift message. It cannot trigger this snap.
+
+Hardware reference
+Akai MPC Live III / MPC XL User Guide v3.8, Touch Strip > Notes
+https://cdn.inmusicbrands.com/Software/AM20P3C8FWUPGZL12/MPC%20Live%20III%2C%20MPC%20XL%20-%20User%20Guide%20-%20v3.8.pdf
+
+RECORD THE PITCH WHEEL
+
+1. Start with a fresh sequence. Load a long sample on the MPC DJ instrument
+   track and leave Follow MPC Play enabled. Open Settings > Preferences.
+   The Pitch wheel row is directly below Mod wheel.
+2. On the Key 37 G2, use the keyboard input. On Live III, use a connected
+   MIDI keyboard or controller that sends standard MIDI Pitch Bend. Arm the
+   MPC DJ track, enable that input and monitor it while playing. An input
+   restricted to SC1000 Touch MIDI alone will miss the physical wheel.
+   Keep Pitch Bend enabled in MIDI filters. Leave Automation Write off.
+3. Select PITCH FADER. Record a sweep with REC or OVERDUB and release the
+   wheel before the end of the loop. The deck follows the wheel within the
+   selected pitch range (+/-8% or +/-16%). At center it returns to 0%.
+   Look for Pitch Bend events in List Edit. Play the sequence back.
+4. On another project copy, select PITCH NUDGE. Set the deck pitch to +3%.
+   Record the wheel up, down and back to center. Expect +5%, +1% and +3%.
+   The two percentage point adjustment respects the deck range limit. A
+   touchscreen pitch change while nudging updates the return position.
+5. Set Mod wheel to FADER to try cuts with the wheel on CC1. Pitch Bend,
+   CC1 and the touchscreen CCs remain separate. Check the on-screen pitch
+   slider and replay the recording with your hands off both wheels.
+6. Save as a new project, reopen it and play the sequence. The instrument
+   remembers the selected mode and base pitch. A held nudge is temporary.
+
+OFF is the default. The two modes use the same native Pitch Bend lane.
+The mode belongs to the instrument. Switching it changes how that instance
+plays all its recorded bends. Use separate MPC DJ instances for two different
+interpretations in one project. The wheel does not also send CC26/58.
+If MIDI Learn has already mapped Pitch Bend on your channel to a jog wheel
+or crossfader, that mapping takes priority. Use a free MIDI channel or
+another profile for this test.
+
+RECORD THE TOUCHSCREEN PITCH FADER
+
+1. Load a sample that plays for at least two bars. Use your working Touch
+   MIDI setup. Enable Track for SC1000 Touch MIDI / Scratch Capture. Arm the
+   MPC DJ track and select that input with all channels enabled. Keep MIDI
+   channel 16 intact. For this touchscreen test turn Monitor, Timing Correct
+   and Automation Write off. Use the MPC's REC or OVERDUB.
+2. Leave Follow MPC Play on. Start the sequence and move only the vertical
+   pitch fader on Deck. Sweep up, sweep down and press Pitch Reset. Let the
+   sequence play back hands-free. Listen for the sweep and the return to
+   normal pitch. Try saving as a new project and reopening it.
+3. In List Edit, look for CC26 and CC58 on channel 16. They are the coarse
+   and fine parts of one pitch move. Both record automatically. Keep the pair
+   together when editing or deleting moves. The two messages carry 14 bits
+   of resolution. A value of 64 on CC26 and 0 on CC58 represents zero pitch.
+   Pitch Reset uses the existing CC118 command with value 60 or 124.
+4. The pitch pass alone should create no crossfader CC110, grab CC108 or
+   deck transport CC109. Optional check with the deck stopped. Disable Follow
+   MPC Play and stop the platter, then record a pitch sweep while the MPC
+   sequencer runs. Re-enable Follow MPC Play when finished.
+
+OVERDUB CUTS AND SCRATCHES
+
+Use OVERDUB on the pitch pass. Close the horizontal crossfader on beats 2
+and 4 and reopen it after each cut. Check for channel 16 CC110. The pitch
+sweep should still play. Next, overdub scratches. Try the reverse order on
+a fresh sequence. Scratch-only passes made with 2.0.1 leave the pitch and
+crossfader lanes alone. Older recordings can still contain CC110 snapshots
+at grabs. Those play as recorded.
+
+The deck pitch fader changes the motor speed within the existing pitch
+range. While you hold the record your hand controls its motion. Listen
+for the changed motor speed as the record settles after release. Per-cue
+pitch on the Samples tab is a separate control.
+
+Existing CC8 input remains available for pitch or a learned crossfader
+mapping. The screen fader sends its own CC26 and CC58 pair, so you do
+not need a second hardware controller or a MIDI Learn assignment.
+
+MOD WHEEL
+
+In Settings > Preferences, set Mod wheel to FADER. Use a track input that
+receives the keyboard's CC1 and monitor that controller when playing live.
+On the Live III you can use an external MIDI controller that sends CC1.
+Start with a fresh pass. Move the wheel and record the original CC1.
+The plug-in does not convert it to a second CC110. Keep the assignment on
+FADER for playback. A scratch or cut on screen remains available.
+
+Normal direction is wheel down for closed and up for open. Reverse fader
+swaps the ends. SHARP reaches full level near the closed edge for quick
+cuts. SMOOTH gives you more of the wheel's travel for gradual fades.
+The screen and wheel both set one fader. If both streams are playing, the
+most recent value wins.
+
+FINISH
+
+Check deck Play and Stop, then save as a new project and reopen it. Verify
+the pitch moves, cuts, cues and both wheel assignments. Build 2034 was tested on
+MPC Key 37 G2 and MPC Live III.
+
+To roll back, close the project, back up new audio and settings, move the 2.0.1
+folder out of VST2 Plugins and return your previous backup to its original
+location. Restart and open your matching project backup.

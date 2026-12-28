@@ -1,5 +1,8 @@
 #define _XOPEN_SOURCE 700
 #include "browser.h"
+#ifdef __linux__
+#include <sys/resource.h>
+#endif
 #include <dirent.h>
 #include <errno.h>
 #include <limits.h>
@@ -603,6 +606,12 @@ static void run_job(vs_browser_t*b,job_t job){
     }
 }
 static void *worker_main(void *arg){
+#ifdef __linux__
+    /* Linux nice is per thread. Never raise an inherited nice priority. */
+    errno=0;
+    int current=getpriority(PRIO_PROCESS,0);
+    if(!errno && current<5)(void)setpriority(PRIO_PROCESS,0,5);
+#endif
     vs_browser_t*b=(vs_browser_t*)arg;
     for(;;){
         pthread_mutex_lock(&b->mu);
@@ -714,6 +723,11 @@ int vs_browser_get(vs_browser_t*b,const char*key,char*out,int n){
         if(b->source==1&&b->cwd[0])place="DJ";
         const char*base=strrchr(b->cwd,'/');
         int z=snprintf(out,n,b->source==3||(!strcmp(b->cwd,b->root)&&b->source!=1)||!b->cwd[0]?"%s":"%s / %s",place,base?base+1:b->cwd);
+        pthread_mutex_unlock(&b->mu);return z;
+    }
+    else if(!strcmp(key,"browse_visible_selection")){
+        int i=b->selected-b->page*VS_ROWS;
+        int z=snprintf(out,n,"%d",i>=0&&i<VS_ROWS&&b->selected<b->count?i+1:0);
         pthread_mutex_unlock(&b->mu);return z;
     }
     else if(!strcmp(key,"browse_cursor")){
